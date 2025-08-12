@@ -246,7 +246,7 @@ def _fetch_single_page(
 #         else:
 #             # Save to CSV cache
 #             output_path = "services/bonus/multiplier_sources/sentio.csv"
-#             sentio_df.to_csv(output_path, index=False)
+#             sentio_df.write_csv(output_path, index=False)
 #             logger.info(f"Saved {len(sentio_df)} records to {output_path}")
 
 #     except Exception as e:

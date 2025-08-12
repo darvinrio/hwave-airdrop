@@ -150,7 +150,7 @@ class CSVSanitizer:
             sanitized_df = self.sanitize_dataframe(df)
 
             # Write sanitized CSV
-            sanitized_df.to_csv(output_path, index=False, quoting=1)  # QUOTE_ALL
+            sanitized_df.write_csv_csv(output_path, index=False, quoting=1)  # QUOTE_ALL
             logger.info(f"Sanitized CSV written to {output_path}")
 
         except Exception as e:
