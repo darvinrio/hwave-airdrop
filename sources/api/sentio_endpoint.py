@@ -1,3 +1,4 @@
+import os
 import time
 
 import traceback
@@ -151,18 +152,7 @@ def fetch_sentio_paginated_to_df(
             )
         )
 
-        # Remove duplicates and clean data
-        result_df = (
-            df.unique(subset=["wallet_address"])
-            .drop_nulls(subset=pl.col("wallet_address"))
-            .sort("wallet_address")
-        )
-
-        logger.info(
-            f"Successfully processed {len(result_df)} unique wallet addresses from {page_count} pages"
-        )
-
-        return result_df
+        return df
 
     except Exception as e:
         logger.error(f"Error converting data to DataFrame: {e}")
