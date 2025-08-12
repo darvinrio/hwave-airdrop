@@ -1,5 +1,6 @@
 import time
 
+import traceback
 from typing import Union, List, Optional, Dict, Any
 
 from loguru import logger
@@ -17,9 +18,6 @@ from requests.exceptions import (
 )
 
 from utils.checksum import safe_checksum_address
-
-from utils.sanitization import CSVSanitizer
-
 
 def fetch_sentio_paginated_to_df(
     endpoint_url: str,
@@ -61,11 +59,6 @@ def fetch_sentio_paginated_to_df(
     # Normalize backoff
     if isinstance(backoff, int):
         backoff = [backoff] * (retries - 1)
-
-    # Initialize sanitizer
-    sanitizer = (
-        CSVSanitizer(strict_mode=strict_sanitization) if sanitize_output else None
-    )
 
     all_rows = []
     cursor = None
@@ -165,15 +158,6 @@ def fetch_sentio_paginated_to_df(
             .sort("wallet_address")
         )
 
-        # Sanitize if requested
-        if sanitize_output and sanitizer:
-            result_df = sanitizer.sanitize_dataframe(result_df)
-            validation = sanitizer.validate_sanitization(result_df)
-            if not validation["is_safe"]:
-                logger.warning(
-                    f"Sanitization validation found {validation['issues_found']} issues"
-                )
-
         logger.info(
             f"Successfully processed {len(result_df)} unique wallet addresses from {page_count} pages"
         )
@@ -182,6 +166,7 @@ def fetch_sentio_paginated_to_df(
 
     except Exception as e:
         logger.error(f"Error converting data to DataFrame: {e}")
+        logger.debug(traceback.format_exc())
         return pl.DataFrame(schema={"wallet_address": pl.String})
 
 
