@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
+
 """
 CSV Sanitization Module for API Data
+
 Prevents CSV injection attacks by sanitizing data before writing to CSV files.
 """
 
@@ -34,8 +36,8 @@ class CSVSanitizer:
         Initialize sanitizer.
 
         Args:
-            strict_mode: If True, removes dangerous content entirely.
-                        If False, escapes it to preserve data while preventing execution.
+        strict_mode: If True, removes dangerous content entirely.
+        If False, escapes it to preserve data while preventing execution.
         """
         self.strict_mode = strict_mode
         self.compiled_patterns = [
@@ -47,17 +49,16 @@ class CSVSanitizer:
         Sanitize a single field for CSV safety.
 
         Args:
-            field: The field to sanitize (any type, will be converted to string)
+        field: The field to sanitize (any type, will be converted to string)
 
         Returns:
-            Sanitized string safe for CSV export
+        Sanitized string safe for CSV export
         """
         if field is None:
             return ""
 
         # Convert to string
         field_str = str(field).strip()
-
         if not field_str:
             return ""
 
@@ -108,21 +109,24 @@ class CSVSanitizer:
         Sanitize all fields in a DataFrame.
 
         Args:
-            df: DataFrame to sanitize
+        df: DataFrame to sanitize
 
         Returns:
-            Sanitized DataFrame
+        Sanitized DataFrame
         """
-        if df.empty:
+        if df.is_empty():
             return df
 
-        sanitized_df = df.copy()
+        # Collect expressions for all columns in a single with_columns call
+        exprs = [
+            pl.col(column).map_elements(self.sanitize_field, return_dtype=pl.String)
+            for column in df.columns
+        ]
 
-        # Apply sanitization to all columns
-        for column in sanitized_df.columns:
-            sanitized_df[column] = sanitized_df[column].apply(self.sanitize_field)
+        sanitized_df = df.with_columns(exprs)
 
         # logger.info(f"Sanitized DataFrame with {len(sanitized_df)} rows and {len(sanitized_df.columns)} columns")
+
         return sanitized_df
 
     def sanitize_csv_file(
@@ -132,8 +136,8 @@ class CSVSanitizer:
         Sanitize an existing CSV file.
 
         Args:
-            input_path: Path to input CSV file
-            output_path: Path to output sanitized CSV file (defaults to input_path if None)
+        input_path: Path to input CSV file
+        output_path: Path to output sanitized CSV file (defaults to input_path if None)
         """
         input_path = Path(input_path)
         output_path = Path(output_path) if output_path else input_path
@@ -150,7 +154,7 @@ class CSVSanitizer:
             sanitized_df = self.sanitize_dataframe(df)
 
             # Write sanitized CSV
-            sanitized_df.write_csv_csv(output_path, index=False, quoting=1)  # QUOTE_ALL
+            sanitized_df.write_csv(output_path, quote_style="always")
             logger.info(f"Sanitized CSV written to {output_path}")
 
         except Exception as e:
@@ -162,40 +166,57 @@ class CSVSanitizer:
         Validate that sanitization was effective.
 
         Args:
-            df: DataFrame to validate
+        df: DataFrame to validate
 
         Returns:
-            Dictionary with validation results
+        Dictionary with validation results
         """
+        if df.is_empty():
+            return {
+                "total_fields": 0,
+                "issues_found": 0,
+                "issues": [],
+                "is_safe": True,
+            }
+
         issues = []
-        total_fields = 0
+        total_fields = df.width * len(df)
+
+        # Add row index for reference
+        df_with_idx = df.with_row_index("row_index")
 
         for column in df.columns:
-            for idx, value in df[column].items():
-                total_fields += 1
-                value_str = str(value) if value is not None else ""
+            col_expr = pl.col(column).cast(pl.String).fill_null("")
 
-                # Check for dangerous starting characters
-                if value_str.startswith(self.DANGEROUS_CHARS):
-                    issues.append(
-                        {
-                            "row": idx,
-                            "column": column,
-                            "issue": "dangerous_start_char",
-                            "value": value_str[:50],
-                        }
-                    )
+            # Check for dangerous starting characters
+            dangerous_start = df_with_idx.filter(
+                col_expr.str.starts_with(pl.lit(self.DANGEROUS_CHARS))
+            ).select(
+                [
+                    "row_index",
+                    pl.lit(column).alias("column"),
+                    pl.lit("dangerous_start_char").alias("issue"),
+                    col_expr.str.slice(0, 50).alias("value"),
+                ]
+            )
 
-                # Check for suspicious patterns
-                if self._is_suspicious(value_str):
-                    issues.append(
-                        {
-                            "row": idx,
-                            "column": column,
-                            "issue": "suspicious_pattern",
-                            "value": value_str[:50],
-                        }
-                    )
+            # Check for suspicious patterns (apply to each row via map_elements)
+            suspicious = df_with_idx.filter(
+                col_expr.map_elements(self._is_suspicious, return_dtype=pl.Boolean)
+            ).select(
+                [
+                    "row_index",
+                    pl.lit(column).alias("column"),
+                    pl.lit("suspicious_pattern").alias("issue"),
+                    col_expr.str.slice(0, 50).alias("value"),
+                ]
+            )
+
+            # Collect issues
+            if not dangerous_start.is_empty():
+                issues.extend(dangerous_start.to_dicts())
+            if not suspicious.is_empty():
+                issues.extend(suspicious.to_dicts())
 
         return {
             "total_fields": total_fields,
@@ -212,18 +233,18 @@ def create_cli():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  # Sanitize a single CSV file
-  python sanitization.py sanitize input.csv -o output.csv
-  
-  # Sanitize in strict mode (removes dangerous content)
-  python sanitization.py sanitize input.csv --strict
-  
-  # Validate a CSV file for injection risks
-  python sanitization.py validate input.csv
-  
-  # Sanitize all CSV files in a directory
-  python sanitization.py batch-sanitize /path/to/csv/files/
-        """,
+# Sanitize a single CSV file
+python sanitization.py sanitize input.csv -o output.csv
+
+# Sanitize in strict mode (removes dangerous content)
+python sanitization.py sanitize input.csv --strict
+
+# Validate a CSV file for injection risks
+python sanitization.py validate input.csv
+
+# Sanitize all CSV files in a directory
+python sanitization.py batch-sanitize /path/to/csv/files/
+""",
     )
 
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
@@ -282,22 +303,19 @@ def main():
             sanitizer = CSVSanitizer()
             df = pl.read_csv(args.input_file)
             results = sanitizer.validate_sanitization(df)
-
             print(f"📊 Validation Results for {args.input_file}")
             print(f"Total fields: {results['total_fields']}")
             print(f"Issues found: {results['issues_found']}")
             print(f"Status: {'✅ SAFE' if results['is_safe'] else '⚠️ UNSAFE'}")
-
             if results["issues"]:
                 print("\n🚨 Issues found:")
                 for issue in results["issues"][:10]:  # Show first 10 issues
                     print(
-                        f"  Row {issue['row']}, Column '{issue['column']}': {issue['issue']}"
+                        f" Row {issue['row_index']}, Column '{issue['column']}': {issue['issue']}"
                     )
-                    print(f"    Value: {issue['value']}")
-
+                    print(f" Value: {issue['value']}")
                 if len(results["issues"]) > 10:
-                    print(f"  ... and {len(results['issues']) - 10} more issues")
+                    print(f" ... and {len(results['issues']) - 10} more issues")
 
         elif args.command == "batch-sanitize":
             directory = Path(args.directory)
@@ -307,13 +325,11 @@ def main():
 
             sanitizer = CSVSanitizer(strict_mode=args.strict)
             csv_files = list(directory.glob("*.csv"))
-
             if not csv_files:
                 print(f"❌ No CSV files found in {directory}")
                 return
 
             print(f"🔄 Processing {len(csv_files)} CSV files...")
-
             for csv_file in csv_files:
                 try:
                     if args.backup:
@@ -323,7 +339,6 @@ def main():
 
                     sanitizer.sanitize_csv_file(csv_file)
                     print(f"✅ Sanitized: {csv_file.name}")
-
                 except Exception as e:
                     print(f"❌ Error processing {csv_file.name}: {e}")
 

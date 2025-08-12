@@ -1,8 +1,13 @@
 import time
+
 from typing import Union, List, Optional, Dict, Any
+
 from loguru import logger
+
 import requests
+
 import polars as pl
+
 from requests.exceptions import (
     RequestException,
     HTTPError,
@@ -12,6 +17,7 @@ from requests.exceptions import (
 )
 
 from utils.checksum import safe_checksum_address
+
 from utils.sanitization import CSVSanitizer
 
 
@@ -49,10 +55,9 @@ def fetch_sentio_paginated_to_df(
 
     Returns
     -------
-    pd.DataFrame
+    pl.DataFrame
         DataFrame with wallet_address column and other fields from API.
     """
-
     # Normalize backoff
     if isinstance(backoff, int):
         backoff = [backoff] * (retries - 1)
@@ -115,7 +120,6 @@ def fetch_sentio_paginated_to_df(
 
             all_rows.extend(rows)
             page_count += 1
-
             logger.info(
                 f"Fetched page {page_count} with {len(rows)} rows (total: {len(all_rows)})"
             )
@@ -133,7 +137,7 @@ def fetch_sentio_paginated_to_df(
 
     if not all_rows:
         logger.warning("No data retrieved from Sentio API")
-        return pl.DataFrame(columns=["wallet_address"])
+        return pl.DataFrame(schema={"wallet_address": pl.String})
 
     # Convert to DataFrame
     try:
@@ -141,21 +145,24 @@ def fetch_sentio_paginated_to_df(
 
         # Rename account column to wallet_address for consistency
         if "account" in df.columns:
-            df = df.rename(columns={"account": "wallet_address"})
+            df = df.rename({"account": "wallet_address"})
 
         if "wallet_address" not in df.columns:
             logger.error("No 'account' field found in API response")
-            return pl.DataFrame(columns=["wallet_address"])
+            return pl.DataFrame(schema={"wallet_address": pl.String})
 
         # Apply address checksum
-        df["wallet_address"] = df["wallet_address"].apply(safe_checksum_address)
+        df = df.with_columns(
+            pl.col("wallet_address").map_elements(
+                safe_checksum_address, return_dtype=pl.String
+            )
+        )
 
         # Remove duplicates and clean data
         result_df = (
-            df.drop_duplicates(subset=["wallet_address"])
-            .dropna(subset=["wallet_address"])
-            .sort_values("wallet_address")
-            .reset_index(drop=True)
+            df.unique(subset=["wallet_address"])
+            .drop_nulls(subset=pl.col("wallet_address"))
+            .sort("wallet_address")
         )
 
         # Sanitize if requested
@@ -170,11 +177,12 @@ def fetch_sentio_paginated_to_df(
         logger.info(
             f"Successfully processed {len(result_df)} unique wallet addresses from {page_count} pages"
         )
+
         return result_df
 
     except Exception as e:
         logger.error(f"Error converting data to DataFrame: {e}")
-        return pl.DataFrame(columns=["wallet_address"])
+        return pl.DataFrame(schema={"wallet_address": pl.String})
 
 
 def _fetch_single_page(
@@ -191,17 +199,13 @@ def _fetch_single_page(
     for attempt in range(1, retries + 1):
         try:
             logger.debug(f"Attempting page {page_num}, attempt {attempt}/{retries}")
-
             response = requests.post(url, headers=headers, json=json_body, timeout=30)
             response.raise_for_status()
-
             return response.json()
-
         except (HTTPError, Timeout, ConnectionError, RequestException) as net_err:
             logger.warning(
                 f"[Page {page_num}, Attempt {attempt}/{retries}] Network error: {net_err}"
             )
-
             if attempt < retries:
                 delay = (
                     backoff[attempt - 1] if attempt - 1 < len(backoff) else backoff[-1]
@@ -209,15 +213,12 @@ def _fetch_single_page(
                 time.sleep(delay)
             else:
                 logger.error(f"All retries failed for page {page_num}")
-
         except JSONDecodeError as json_err:
             logger.error(f"JSON decode error for page {page_num}: {json_err}")
             return None
-
         except Exception as unexpected:
             logger.error(f"Unexpected error for page {page_num}: {unexpected}")
             return None
-
     return None
 
 
@@ -228,31 +229,26 @@ def _fetch_single_page(
 #     """
 #     import os
 #     API_KEY = os.getenv('SENTIO_API_KEY')
-
 #     sentio_endpoint = "https://endpoint.sentio.xyz/swell-network/hwhype_999/account_latest_endpoint"
-
 #     try:
 #         sentio_df = fetch_sentio_paginated_to_df(
 #             sentio_endpoint,
 #             API_KEY,
-#             page_size=1000,  # Adjust as needed
-#             max_pages=None,  # Fetch all pages
+#             page_size=1000, # Adjust as needed
+#             max_pages=None, # Fetch all pages
 #             sanitize_output=True,
 #             strict_sanitization=False
 #         )
-
-#         if sentio_df.empty:
+#         if sentio_df.is_empty():
 #             logger.warning("Sentio API returned empty df, not updating data")
 #         else:
 #             # Save to CSV cache
 #             output_path = "services/bonus/multiplier_sources/sentio.csv"
-#             sentio_df.write_csv(output_path, index=False)
+#             sentio_df.write_csv(output_path)
 #             logger.info(f"Saved {len(sentio_df)} records to {output_path}")
-
 #     except Exception as e:
 #         logger.error(f"Error loading Sentio API sources: {e}")
 
-
-# # Example usage
+# Example usage
 # if __name__ == "__main__":
 #     load_sentio_api_sources()

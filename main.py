@@ -16,7 +16,7 @@ hwhype_df = fetch_sentio_paginated_to_df(
     hwhype_endpoint,
     SENTIO_API_KEY,
 )
-if hwhype_df.empty:
+if hwhype_df.is_empty():
     logger.warning("hwhype sentio api return empty df, not updating data")
 else:
     hwhype_df.write_csv("hwhype.csv")

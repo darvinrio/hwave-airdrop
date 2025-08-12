@@ -1,6 +1,7 @@
 from loguru import logger
 from cchecksum import to_checksum_address
 
+
 def safe_checksum_address(address):
     """
     Safely convert address to checksum format with comprehensive validation.
