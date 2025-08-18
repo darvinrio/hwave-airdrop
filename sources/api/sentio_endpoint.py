@@ -1,15 +1,10 @@
 import os
 import time
-
 import traceback
 from typing import Union, List, Optional, Dict, Any
-
 from loguru import logger
-
 import requests
-
 import polars as pl
-
 from requests.exceptions import (
     RequestException,
     HTTPError,
@@ -199,32 +194,36 @@ def _fetch_single_page(
 
 
 # Integration with your existing load_api_sources pattern
-# def load_sentio_api_sources():
-#     """
-#     Load data from Sentio API endpoints and save to CSV cache.
-#     """
-#     import os
-#     API_KEY = os.getenv('SENTIO_API_KEY')
-#     sentio_endpoint = "https://endpoint.sentio.xyz/swell-network/hwhype_999/account_latest_endpoint"
-#     try:
-#         sentio_df = fetch_sentio_paginated_to_df(
-#             sentio_endpoint,
-#             API_KEY,
-#             page_size=1000, # Adjust as needed
-#             max_pages=None, # Fetch all pages
-#             sanitize_output=True,
-#             strict_sanitization=False
-#         )
-#         if sentio_df.is_empty():
-#             logger.warning("Sentio API returned empty df, not updating data")
-#         else:
-#             # Save to CSV cache
-#             output_path = "services/bonus/multiplier_sources/sentio.csv"
-#             sentio_df.write_csv(output_path)
-#             logger.info(f"Saved {len(sentio_df)} records to {output_path}")
-#     except Exception as e:
-#         logger.error(f"Error loading Sentio API sources: {e}")
+def load_sentio_api_sources():
+    """
+    Load data from Sentio API endpoints and save to CSV cache.
+    """
+    import os
+
+    API_KEY = os.getenv("SENTIO_API_KEY")
+    sentio_endpoint = (
+        "https://endpoint.sentio.xyz/swell-network/hwhype_999/account_latest_endpoint"
+    )
+    try:
+        sentio_df = fetch_sentio_paginated_to_df(
+            sentio_endpoint,
+            API_KEY,
+            page_size=1000,  # Adjust as needed
+            max_pages=None,  # Fetch all pages
+            sanitize_output=True,
+            strict_sanitization=False,
+        )
+        if sentio_df.is_empty():
+            logger.warning("Sentio API returned empty df, not updating data")
+        else:
+            # Save to CSV cache
+            output_path = "services/bonus/multiplier_sources/sentio.csv"
+            sentio_df.write_csv(output_path)
+            logger.info(f"Saved {len(sentio_df)} records to {output_path}")
+    except Exception as e:
+        logger.error(f"Error loading Sentio API sources: {e}")
+
 
 # Example usage
-# if __name__ == "__main__":
-#     load_sentio_api_sources()
+if __name__ == "__main__":
+    load_sentio_api_sources()

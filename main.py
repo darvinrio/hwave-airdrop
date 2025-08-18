@@ -4,6 +4,7 @@ import json
 
 from cache.proxy import get_account_endpoint_data, get_referral_map_data
 from calc import destruct
+from calc.community import calculate_community_bonus
 from calc.referral import calculate_referral_data
 
 logger.info("henlo there")
@@ -33,3 +34,18 @@ destructed_df.write_csv("output/3_destructed.csv")
 # calculate referral data
 df_with_referrals = calculate_referral_data(destructed_df, referral_df)
 df_with_referrals.write_csv("output/4_df_with_referrals.csv")
+df_with_referrals.filter(pl.col("referral_rank") <= 100).select(
+    [
+        "wallet_address",
+        "own_referral_code",
+        "total_referred_wave",
+        "total_referred_count",
+        "referral_rank",
+    ]
+).write_csv("output/4a_df_with_referrals_top_100.csv")
+
+# # calculate community bonus data
+# df_with_community_bonus = calculate_community_bonus(
+#     df_with_referrals, refresh=REFRESH, cache_dir=CACHE_DIR
+# )
+# df_with_community_bonus.write_csv("output/5_df_with_community_bonus.csv")
