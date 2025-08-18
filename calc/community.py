@@ -78,16 +78,19 @@ def load_community_data() -> pl.DataFrame:
                     safe_checksum_address, return_dtype=pl.String
                 )
             )
-            temp_df["metadata_id"] = metadata_id
-            temp_df["multiplier"] = multiplier
+            temp_df = temp_df.with_columns(
+                [
+                    pl.lit(metadata_id).alias("metadata_id"),
+                    pl.lit(multiplier).alias("multiplier"),
+                ]
+            )
             multiplier_dfs.append(temp_df)
 
     return (
-        pl.concat(multiplier_dfs, ignore_index=True)
+        pl.concat(multiplier_dfs)
         if multiplier_dfs
-        else pl.DataFrame(columns=["wallet_address", "source", "multiplier"])
+        else pl.DataFrame(columns=["wallet_address", "metadata_id", "multiplier"])
     )
-
 
 def calculate_community_bonus(
     df_with_referrals: pl.DataFrame, refresh=False
