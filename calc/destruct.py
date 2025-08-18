@@ -54,7 +54,7 @@ def destruct_points(df: pl.DataFrame) -> pl.DataFrame:
         [
             pl.col("hype_invariant").sum().alias("hype_invariant"),
             pl.col("hwhlp_invariant").sum().alias("hwhlp_invariant"),
-            pl.col("wave").sum().alias("wave"),
+            pl.col("wave").sum().alias("defi_wave"),
         ]
     )
 

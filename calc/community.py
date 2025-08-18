@@ -147,6 +147,18 @@ def calculate_community_bonus(
     ).with_columns(
         pl.col("metadata_ids").list.join(",").alias("metadata_ids")
     )
-    # community_bonus_agg_df.write_csv("output/5a_community_bonus.csv")
-    return community_bonus_agg_df
+    community_bonus_agg_df.write_csv("output/5b_community_bonus_agg.csv")
+    
+    # join with the input DataFrame
+    df = df_with_referrals.join(
+        community_bonus_agg_df,
+        on="wallet_address",
+        how="left"
+    ).with_columns(
+        pl.col("community_multiplier").fill_null(0.0).cast(pl.Float64),
+    ).with_columns(
+        (pl.col("community_multiplier")*pl.col("defi_wave")).alias("community_bonus_wave")
+    )
+    
+    return df
     

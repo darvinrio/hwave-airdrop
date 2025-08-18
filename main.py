@@ -46,3 +46,13 @@ df_with_referrals.filter(pl.col("referral_rank") <= 100).select(
 # calculate community bonus data
 df_with_community_bonus = calculate_community_bonus(df_with_referrals, refresh=REFRESH)
 df_with_community_bonus.write_csv("output/5_df_with_community_bonus.csv")
+
+final_wave_df = df_with_community_bonus.with_columns(
+    pl.sum_horizontal([
+        "defi_wave", # original wave points from defi positions
+        "referral_bonus_wave", # 5% of total referred wave
+        "referral_code_bonus_wave", # 5% boost on own points if referral code is used
+        "community_bonus_wave" # community boost applied to wave points
+    ]).alias("total_wave")
+)
+final_wave_df.write_csv("output/6_final_wave.csv")
