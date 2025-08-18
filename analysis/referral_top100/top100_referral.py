@@ -41,9 +41,9 @@ top100_df = (
             "total_referred_wave",
             "total_referred_count",
             "referral_rank",
-            "mean_referred_wave",
-            "median_referred_wave",
-            "quantile_referred_wave",
+            # "mean_referred_wave",
+            # "median_referred_wave",
+            # "quantile_referred_wave",
         ]
     )
     .rename({"referrer_address": "wallet_address"})
@@ -172,12 +172,18 @@ allocation_types = [
     },
 ]
 
+
+color_scale = alt.Scale(
+    domain=[alloc["title"] for alloc in allocation_types],
+    range=["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728"],
+)
+
 # Generate charts in a loop
 airdrop_charts = []
-for alloc in allocation_types:
+for idx, alloc in enumerate(allocation_types):
     chart = (
         alt.Chart(top100_df)
-        .mark_bar()
+        .mark_bar(color=color_scale.range[idx])
         .encode(
             x=alt.X("referral_rank").sort("-y"),
             y=alt.Y(alloc["column"]),
@@ -191,6 +197,36 @@ for alloc in allocation_types:
     )
     airdrop_charts.append(chart)
 
+# plotting all 4 airdrop allocations as line charts in a single canvas
+line_charts = []
+for alloc in allocation_types:
+    line = (
+        alt.Chart(top100_df)
+        .mark_line(point=True)
+        .encode(
+            x=alt.X("referral_rank", title="Referral Rank"),
+            y=alt.Y(alloc["column"], title="Airdrop Allocation"),
+            color=alt.value(None),  # We'll set color below
+            tooltip=["referral_rank", "wallet_address", alloc["column"]],
+        )
+        .properties(title=alloc["title"])
+    ).encode(
+        color=alt.value(None)
+    )
+    # Add a label column for legend
+    line = line.transform_calculate(
+        alloc_label=f'"{alloc["title"]}"'
+    ).encode(
+        color=alt.Color("alloc_label:N", scale=color_scale, title="Allocation Type")
+    )
+    line_charts.append(line)
+
+all_lines_chart = alt.layer(*line_charts).properties(
+    title="Airdrop Allocations (Top 100 Referrals)",
+    width=chart_width * 2,
+    height=chart_height * 2,
+)
+
 (
     linear_airdrop_chart,
     linear_airdrop_clipped_chart,
@@ -202,6 +238,8 @@ combined_grid = alt.vconcat(
     alt.hconcat(points_chart, referral_count_chart),
     alt.hconcat(linear_airdrop_chart, linear_airdrop_clipped_chart),
     alt.hconcat(linear_airdrop_scaled_chart, linear_airdrop_clipped_scaled_chart),
+    all_lines_chart
 ).resolve_axis(x="independent", y="independent")
 
 combined_grid.save("analysis/referral_top100/linear_airdrop_top100_referrals.html")
+top100_df.write_csv("analysis/referral_top100/top100_referral.csv")
