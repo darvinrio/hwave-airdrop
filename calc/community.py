@@ -8,6 +8,7 @@ from datetime import datetime
 
 SNAPSHOT_TIMESTAMP = "2025-08-28 00:00:00"
 
+
 def refresh_community_data() -> pl.DataFrame:
     liquidityland_endpoint = (
         "https://api.liquidity.land/project/cmc8vw8gx0002rg0iagv528eh/activities.json"
@@ -28,20 +29,21 @@ def refresh_community_data() -> pl.DataFrame:
         logger.warning("otties api return empty df, not updating data")
     else:
         otties_df.write_csv("sources/csv/multiplier_sources/otties.csv")
-        
+
     pips_nft_address = "0xbc4a26ba78ce05E8bCbF069Bbb87FB3E1dAC8DF8"
     pips_df = fetch_hyperscan_paginated_to_df(pips_nft_address)
     if pips_df.is_empty():
         logger.warning("pips api return empty df, not updating data")
     else:
         pips_df.write_csv("sources/csv/multiplier_sources/pips.csv")
-        
+
     hlnames_nft_address = "0x1d9d87eBc14e71490bB87f1C39F65BDB979f3cb7"
     hlnames_df = fetch_hyperscan_paginated_to_df(hlnames_nft_address)
     if hlnames_df.is_empty():
         logger.warning("hlnames api return empty df, not updating data")
     else:
         hlnames_df.write_csv("sources/csv/multiplier_sources/hlnames.csv")
+
 
 def load_community_data() -> pl.DataFrame:
     savethewhales_df = pl.read_csv("sources/csv/multiplier_sources/savethewhales.csv")
@@ -94,7 +96,9 @@ def calculate_community_bonus(
         now = datetime.now()
         snapshot_time = datetime.strptime(SNAPSHOT_TIMESTAMP, "%Y-%m-%d %H:%M:%S")
         if now >= snapshot_time:
-            logger.info("Current time is after or equal to SNAPSHOT_TIMESTAMP, not refreshing community data.")
+            logger.info(
+                "Current time is after or equal to SNAPSHOT_TIMESTAMP, not refreshing community data."
+            )
         else:
             logger.info("Refreshing community data...")
             refresh_community_data()

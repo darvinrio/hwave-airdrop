@@ -70,7 +70,9 @@ def fetch_and_parse_to_df(
                     raise KeyError("`wallet_address` column missing after rename")
                 # Apply checksum mapping
                 df = df.with_columns(
-                    pl.col("wallet_address").map_elements(safe_checksum_address, return_dtype=pl.String)
+                    pl.col("wallet_address").map_elements(
+                        safe_checksum_address, return_dtype=pl.String
+                    )
                 )
                 # Drop duplicates, nulls, sort
                 result_df = (
@@ -91,12 +93,16 @@ def fetch_and_parse_to_df(
                 return empty_df
             except Exception as unexpected:
                 logger.debug(f"Endpoint: {endpoint_url}")
-                logger.error(f"Unexpected data processing error (no retry): {unexpected}")
+                logger.error(
+                    f"Unexpected data processing error (no retry): {unexpected}"
+                )
                 return empty_df
         except (HTTPError, Timeout, ConnectionError, RequestException) as net_err:
             logger.warning(f"[Attempt {attempt}/{retries}] Network error: {net_err}")
             if attempt < retries:
-                delay = backoff[attempt - 1] if attempt - 1 < len(backoff) else backoff[-1]
+                delay = (
+                    backoff[attempt - 1] if attempt - 1 < len(backoff) else backoff[-1]
+                )
                 time.sleep(delay)
         except Exception as unexpected:
             logger.debug(f"Endpoint: {endpoint_url}")
@@ -105,6 +111,7 @@ def fetch_and_parse_to_df(
     logger.debug(f"Endpoint: {endpoint_url}")
     logger.error("All network retries failed; returning empty DataFrame.")
     return empty_df
+
 
 # -------------------------------------------------------------------------
 # Example usage with sanitization

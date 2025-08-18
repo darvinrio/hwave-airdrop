@@ -14,6 +14,7 @@ from requests.exceptions import (
 
 # from utils.checksum import safe_checksum_address
 
+
 def fetch_hyperscan_paginated_to_df(
     token_address: str,
     page_size: int = 50,
@@ -67,7 +68,7 @@ def fetch_hyperscan_paginated_to_df(
         # Build URL with pagination params
         base_url = f"https://www.hyperscan.com/api/v2/tokens/{token_address}/holders"
         params = {}
-        
+
         # Add pagination parameters if we have them
         if address_hash:
             params["address_hash"] = address_hash
@@ -106,16 +107,18 @@ def fetch_hyperscan_paginated_to_df(
                 address_info = item.get("address", {})
                 wallet_hash = address_info.get("hash")
                 token_value = item.get("value")
-                
+
                 if wallet_hash:
-                    processed_items.append({
-                        "wallet_address": wallet_hash,
-                        "token_value": token_value,
-                        "is_contract": address_info.get("is_contract", False),
-                        "is_scam": address_info.get("is_scam", False),
-                        "is_verified": address_info.get("is_verified", False),
-                        "ens_domain_name": address_info.get("ens_domain_name"),
-                    })
+                    processed_items.append(
+                        {
+                            "wallet_address": wallet_hash,
+                            "token_value": token_value,
+                            "is_contract": address_info.get("is_contract", False),
+                            "is_scam": address_info.get("is_scam", False),
+                            "is_verified": address_info.get("is_verified", False),
+                            "ens_domain_name": address_info.get("ens_domain_name"),
+                        }
+                    )
 
             all_rows.extend(processed_items)
             page_count += 1
@@ -128,9 +131,11 @@ def fetch_hyperscan_paginated_to_df(
                 address_hash = next_page_params.get("address_hash")
                 items_count = next_page_params.get("items_count")
                 value = next_page_params.get("value")
-                
+
                 if not address_hash:
-                    logger.info("No address_hash in next_page_params, ending pagination")
+                    logger.info(
+                        "No address_hash in next_page_params, ending pagination"
+                    )
                     break
             else:
                 logger.info("No next_page_params returned, ending pagination")
@@ -226,16 +231,16 @@ def load_hyperscan_api_sources():
     """
     # Example token address - replace with the actual token you want to track
     token_address = "0xbc4a26ba78ce05E8bCbF069Bbb87FB3E1dAC8DF8"
-    
+
     try:
         hyperscan_df = fetch_hyperscan_paginated_to_df(
             token_address=token_address,
             page_size=50,  # Max allowed by Hyperscan
             max_pages=None,  # Fetch all pages
             sanitize_output=True,
-            strict_sanitization=False
+            strict_sanitization=False,
         )
-        
+
         if hyperscan_df.is_empty():
             logger.warning("Hyperscan API returned empty df, not updating data")
         else:
@@ -244,7 +249,7 @@ def load_hyperscan_api_sources():
             # hyperscan_df.to_csv(output_path, index=False)
             # logger.info(f"Saved {len(hyperscan_df)} records to {output_path}")
             logger.info(f"Fetched {len(hyperscan_df)} records from Hyperscan API")
-            
+
     except Exception as e:
         logger.error(f"Error loading Hyperscan API sources: {e}")
         logger.error(traceback.format_exc())
