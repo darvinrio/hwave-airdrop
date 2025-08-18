@@ -105,6 +105,7 @@ def fetch_hyperwave_referrals_paginated_to_df(
             for referral in referrals:
                 referral_entry_count += 1
                 referrer_address = referral.get("referrer_address")
+                referral_code = referral.get("code")
                 referred_addresses = referral.get("referred_addresses", [])
                 points = referral.get("points")
                 
@@ -112,6 +113,7 @@ def fetch_hyperwave_referrals_paginated_to_df(
                 if not referred_addresses:
                     flattened_rows.append({
                         "referrer_address": referrer_address,
+                        "referral_code": referral_code,
                         "referred_address": None,  # Use None for null values
                         "points": points
                     })
@@ -120,6 +122,7 @@ def fetch_hyperwave_referrals_paginated_to_df(
                     for referred_address in referred_addresses:
                         flattened_rows.append({
                             "referrer_address": referrer_address,
+                            "referral_code": referral_code,
                             "referred_address": referred_address,
                             "points": points
                         })
@@ -148,6 +151,7 @@ def fetch_hyperwave_referrals_paginated_to_df(
         logger.warning("No data retrieved from Hyperwave API")
         return pl.DataFrame(schema={
             "referrer_address": pl.String,
+            "referral_code": pl.String,
             "referred_address": pl.String,  # This will allow nulls
             "points": pl.Float64
         })
@@ -174,6 +178,7 @@ def fetch_hyperwave_referrals_paginated_to_df(
         logger.debug(traceback.format_exc())
         return pl.DataFrame(schema={
             "referrer_address": pl.String,
+            "referral_code": pl.String,
             "referred_address": pl.String,
             "points": pl.Float64
         })
