@@ -9,6 +9,7 @@ dependencies = [
     "cchecksum>=0.3.1",
     "dotenv>=0.9.9",
     "eth-hash>=0.7.1",
+    "jmespath>=1.0.1",
     "loguru>=0.7.3",
     "polars>=1.32.2",
     "requests>=2.32.4",
