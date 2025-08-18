@@ -57,6 +57,7 @@ def fetch_hyperwave_referrals_paginated_to_df(
     all_rows = []
     page = 1
     page_count = 0
+    referral_entry_count = 0
     
     while True:
         # Check if we've hit max pages limit
@@ -102,17 +103,26 @@ def fetch_hyperwave_referrals_paginated_to_df(
             # Flatten referrals data
             flattened_rows = []
             for referral in referrals:
+                referral_entry_count += 1
                 referrer_address = referral.get("referrer_address")
                 referred_addresses = referral.get("referred_addresses", [])
                 points = referral.get("points")
                 
-                # Create a row for each referred address
-                for referred_address in referred_addresses:
+                # If no referred addresses, create a single row with null referred_address
+                if not referred_addresses:
                     flattened_rows.append({
                         "referrer_address": referrer_address,
-                        "referred_address": referred_address,
+                        "referred_address": None,  # Use None for null values
                         "points": points
                     })
+                else:
+                    # Create a row for each referred address
+                    for referred_address in referred_addresses:
+                        flattened_rows.append({
+                            "referrer_address": referrer_address,
+                            "referred_address": referred_address,
+                            "points": points
+                        })
             
             all_rows.extend(flattened_rows)
             page_count += 1
@@ -123,7 +133,7 @@ def fetch_hyperwave_referrals_paginated_to_df(
             )
             
             # Check if we've got all data
-            if len(all_rows) >= total_items:
+            if referral_entry_count >= total_items:
                 logger.info(f"Fetched all {total_items} items")
                 break
             
@@ -138,21 +148,22 @@ def fetch_hyperwave_referrals_paginated_to_df(
         logger.warning("No data retrieved from Hyperwave API")
         return pl.DataFrame(schema={
             "referrer_address": pl.String,
-            "referred_address": pl.String,
+            "referred_address": pl.String,  # This will allow nulls
             "points": pl.Float64
         })
-    
+
     # Convert to DataFrame
     try:
         df = pl.DataFrame(all_rows)
         
-        # Apply address checksum to both address columns
+        # Apply address checksum to both address columns, handling nulls
         df = df.with_columns([
             pl.col("referrer_address").map_elements(
                 safe_checksum_address, return_dtype=pl.String
             ),
             pl.col("referred_address").map_elements(
-                safe_checksum_address, return_dtype=pl.String
+                lambda x: safe_checksum_address(x) if x is not None else None, 
+                return_dtype=pl.String
             )
         ])
         
