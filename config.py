@@ -5,6 +5,9 @@ CACHE_DIR = "cache/data"
 # set to True to force refresh and fetch new data
 REFRESH = False  
 
+# set to True to refresh community data
+REFRESH_COMMUNITY = False
+
 # snapshot timestamp for the community data
 SNAPSHOT_TIMESTAMP = "2025-08-28 00:00:00"
 

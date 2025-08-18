@@ -6,7 +6,7 @@ from cache.proxy import get_account_endpoint_data, get_referral_map_data
 from calc import destruct
 from calc.community import calculate_community_bonus
 from calc.referral import calculate_referral_data
-from config import CACHE_DIR, REFRESH
+from config import CACHE_DIR, REFRESH, REFRESH_COMMUNITY
 
 logger.info("henlo there")
 
@@ -44,7 +44,7 @@ df_with_referrals.filter(pl.col("referral_rank") <= 100).select(
 ).write_csv("output/4a_df_with_referrals_top_100.csv")
 
 # calculate community bonus data
-df_with_community_bonus = calculate_community_bonus(df_with_referrals, refresh=REFRESH)
+df_with_community_bonus = calculate_community_bonus(df_with_referrals, refresh=REFRESH_COMMUNITY)
 df_with_community_bonus.write_csv("output/5_df_with_community_bonus.csv")
 
 final_wave_df = df_with_community_bonus.with_columns(
