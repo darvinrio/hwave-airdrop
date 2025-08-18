@@ -3,6 +3,7 @@ import polars as pl
 import json
 
 from cache.proxy import get_account_endpoint_data, get_referral_map_data
+from calc.referral import calculate_referral_data
 
 logger.info("henlo there")
 
@@ -20,8 +21,8 @@ hwhype_df = hwhype_df.with_columns(
     pl.lit("hwhype").alias("base_asset")
 )
 latest_df = pl.concat([hwhype_df, hwhlp_df], how="vertical")
-latest_df.write_csv("output/latest.csv")
+latest_df.write_csv("output/1_latest.csv")
 
 # fetch referral map data
 referral_df = get_referral_map_data(refresh=REFRESH, cache_dir=CACHE_DIR)
-referral_df.write_csv("output/referral_map.csv")
+referral_df.write_csv("output/2_referral_map.csv")
