@@ -1,0 +1,46 @@
+import polars as pl
+from loguru import logger
+
+def calculate_referral_data(latest_df: pl.DataFrame, referral_df: pl.DataFrame) -> pl.DataFrame:
+    logger.info("Calculating referral data...")
+    
+    # logger.debug("Latest DataFrame:")
+    # logger.debug(latest_df.head())
+    # logger.debug("Referral DataFrame:")
+    # logger.debug(referral_df.head())
+    
+    # join referral info
+    concat_df = latest_df.join(
+        referral_df,
+        how="left",
+        left_on="wallet_address",
+        right_on="referred_address"
+    ).select(pl.all().exclude("points"))
+    
+    logger.info("Concatenated referral data with latest DataFrame.")
+    logger.debug(concat_df.head())
+    
+    # find total points per referred_address
+    total_referred_points_df = concat_df.group_by(["referrer_address","referral_code"]).agg(
+        pl.col("wave").sum().alias("total_referred_wave"))
+    
+    logger.info("Calculated total points per referred address.")
+    logger.debug(total_referred_points_df.head())
+    
+    # join total points back to the main DataFrame
+    with_ref_df = concat_df.join(
+        total_referred_points_df,
+        how="left",
+        left_on="wallet_address",
+        right_on="referrer_address"
+    ).with_columns(
+        pl.col("total_referred_wave").fill_null(0.0).alias("total_referred_wave")
+    ).rename({"referral_code_right": "own_referral_code"})
+    
+    # calc referral bonus and referral code bonus
+    with_ref_df = with_ref_df.with_columns(
+        (pl.col("total_referred_wave") * 0.05).alias("referral_bonus"),
+        (pl.col("own_referral_code").is_not_null() * (pl.col("wave")) * 0.05).alias("referral_code_bonus")
+    )
+    
+    return with_ref_df
