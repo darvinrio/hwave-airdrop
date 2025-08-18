@@ -1,0 +1,104 @@
+import polars as pl
+from loguru import logger
+
+from sources.api.fetch_endpoint import fetch_and_parse_to_df
+from sources.api.hyperscan_holders_endpoint import fetch_hyperscan_holders_to_df
+from utils.checksum import safe_checksum_address
+from datetime import datetime
+
+SNAPSHOT_TIMESTAMP = "2025-08-28 00:00:00"
+
+def refresh_community_data() -> pl.DataFrame:
+    liquidityland_endpoint = (
+        "https://api.liquidity.land/project/cmc8vw8gx0002rg0iagv528eh/activities.json"
+    )
+    liquidityland_jmespath_query = "[]"  # Extract all elements in the list
+    liquidityland_df = fetch_and_parse_to_df(
+        liquidityland_endpoint, liquidityland_jmespath_query
+    )
+    if liquidityland_df.empty:
+        logger.warning("liquidity land api return empty df, not updating data")
+    else:
+        liquidityland_df.to_csv("sources/csv/multiplier_sources/liquidityland.csv")
+
+    otties_endpoint = "https://server.oddotties.com/snapshot?contractAddress=0x43A9652E2B3cE8970e8d33d8C34252a59a6596Aa&excludeListed=false&toCSV=false"
+    otties_jmespath_query = "data"
+    otties_df = fetch_and_parse_to_df(otties_endpoint, otties_jmespath_query)
+    if otties_df.empty:
+        logger.warning("otties api return empty df, not updating data")
+    else:
+        otties_df.to_csv("sources/csv/multiplier_sources/otties.csv")
+        
+    pips_nft_address = "0xbc4a26ba78ce05E8bCbF069Bbb87FB3E1dAC8DF8"
+    pips_df = fetch_hyperscan_holders_to_df(pips_nft_address)
+    if pips_df.empty:
+        logger.warning("pips api return empty df, not updating data")
+    else:
+        pips_df.to_csv("sources/csv/multiplier_sources/pips.csv")
+        
+    hlnames_nft_address = "0x1d9d87eBc14e71490bB87f1C39F65BDB979f3cb7"
+    hlnames_df = fetch_hyperscan_holders_to_df(hlnames_nft_address)
+    if hlnames_df.empty:
+        logger.warning("hlnames api return empty df, not updating data")
+    else:
+        hlnames_df.to_csv("sources/csv/multiplier_sources/hlnames.csv")
+
+def load_community_data() -> pl.DataFrame:
+    savethewhales_df = pl.read_csv("sources/csv/multiplier_sources/savethewhales.csv")
+    liquians_df = pl.read_csv("sources/csv/multiplier_sources/liquians.csv")
+    catbal_df = pl.read_csv("sources/csv/multiplier_sources/catbal.csv")
+    baldbros_df = pl.read_csv("sources/csv/multiplier_sources/baldbros.csv")
+    # api sources
+    pips_df = pl.read_csv("sources/csv/multiplier_sources/pips.csv")
+    hlnames_df = pl.read_csv("sources/csv/multiplier_sources/hlnames.csv")
+    liquidityland_df = pl.read_csv("sources/csv/multiplier_sources/liquidityland.csv")
+    otties_df = pl.read_csv("sources/csv/multiplier_sources/otties.csv")
+
+    multiplier_sources = [
+        (savethewhales_df, "savethewhales", 0.05),
+        (liquians_df, "liquina", 0.05),
+        (catbal_df, "catbal", 0.05),
+        (baldbros_df, "baldbros", 0.05),
+        # api sources
+        (pips_df, "pip", 0.05),
+        (hlnames_df, "hl_names", 0.05),
+        (liquidityland_df, "liquidity_land", 0.05),
+        (otties_df, "odd_otties", 0.05),
+    ]
+
+    multiplier_dfs = []
+    for df, metadata_id, multiplier in multiplier_sources:
+        if not df.is_empty():
+            temp_df = df[["wallet_address"]]
+            # Apply web3 checksum to wallet addresses
+            temp_df["wallet_address"] = temp_df["wallet_address"].apply(
+                safe_checksum_address
+            )
+            temp_df["metadata_id"] = metadata_id
+            temp_df["multiplier"] = multiplier
+            multiplier_dfs.append(temp_df)
+
+    return (
+        pl.concat(multiplier_dfs, ignore_index=True)
+        if multiplier_dfs
+        else pl.DataFrame(columns=["wallet_address", "source", "multiplier"])
+    )
+
+
+def calculate_community_bonus(
+    df_with_referrals: pl.DataFrame, refresh=False
+) -> pl.DataFrame:
+    if refresh:
+        now = datetime.now()
+        snapshot_time = datetime.strptime(SNAPSHOT_TIMESTAMP, "%Y-%m-%d %H:%M:%S")
+        if now >= snapshot_time:
+            logger.info("Current time is after or equal to SNAPSHOT_TIMESTAMP, not refreshing community data.")
+        else:
+            logger.info("Refreshing community data...")
+            refresh_community_data()
+
+    community_bonus_df = load_community_data()
+    community_bonus_df.write_csv("output/5a_community_bonus.csv")
+    logger.info("Loaded community bonus data")
+    logger.info(community_bonus_df.head())
+    pass

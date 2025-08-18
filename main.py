@@ -44,8 +44,8 @@ df_with_referrals.filter(pl.col("referral_rank") <= 100).select(
     ]
 ).write_csv("output/4a_df_with_referrals_top_100.csv")
 
-# # calculate community bonus data
-# df_with_community_bonus = calculate_community_bonus(
-#     df_with_referrals, refresh=REFRESH, cache_dir=CACHE_DIR
-# )
-# df_with_community_bonus.write_csv("output/5_df_with_community_bonus.csv")
+# calculate community bonus data
+df_with_community_bonus = calculate_community_bonus(
+    df_with_referrals, refresh=REFRESH
+)
+df_with_community_bonus.write_csv("output/5_df_with_community_bonus.csv")
