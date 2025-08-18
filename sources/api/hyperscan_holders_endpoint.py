@@ -1,4 +1,3 @@
-import os
 import time
 import traceback
 from typing import Union, List, Optional, Dict, Any
@@ -13,12 +12,11 @@ from requests.exceptions import (
     JSONDecodeError,
 )
 
-from utils.checksum import safe_checksum_address
+# from utils.checksum import safe_checksum_address
 
-
-def fetch_hyperscan_holders_to_df(
-    endpoint_url: str,
-    page_size: int = 50,  # default is 50 for Hyperscan
+def fetch_hyperscan_paginated_to_df(
+    token_address: str,
+    page_size: int = 50,
     max_pages: Optional[int] = None,
     retries: int = 3,
     backoff: Union[int, List[int]] = 3,
@@ -26,14 +24,14 @@ def fetch_hyperscan_holders_to_df(
     strict_sanitization: bool = False,
 ) -> pl.DataFrame:
     """
-    Fetch paginated holders data from Hyperscan API and return a DataFrame.
+    Fetch paginated token holder data from Hyperscan API and return a DataFrame.
 
     Args
     ----
-    endpoint_url : str
-        The Hyperscan API endpoint URL (without pagination params).
+    token_address : str
+        The token contract address to fetch holders for.
     page_size : int, default 50
-        Number of records per page request.
+        Number of records per page request (max 50 for Hyperscan).
     max_pages : int, optional
         Maximum number of pages to fetch. If None, fetches all pages.
     retries : int, default 3
@@ -47,35 +45,45 @@ def fetch_hyperscan_holders_to_df(
 
     Returns
     -------
-    pl.DataFrame
-        DataFrame with address, value, and selected metadata columns.
+    pd.DataFrame
+        DataFrame with wallet_address and token_value columns.
     """
-
+    # Normalize backoff
     if isinstance(backoff, int):
         backoff = [backoff] * (retries - 1)
 
     all_rows = []
+    address_hash = None
+    items_count = None
+    value = None
     page_count = 0
-    address_hash_cursor = None
 
     while True:
+        # Check if we've hit max pages limit
         if max_pages and page_count >= max_pages:
             logger.info(f"Reached maximum pages limit ({max_pages})")
             break
 
-        params = {
-            "limit": str(page_size),  # Hyperscan typically uses 'limit'
-        }
-        if address_hash_cursor:
-            params["address_hash"] = address_hash_cursor
+        # Build URL with pagination params
+        base_url = f"https://www.hyperscan.com/api/v2/tokens/{token_address}/holders"
+        params = {}
+        
+        # Add pagination parameters if we have them
+        if address_hash:
+            params["address_hash"] = address_hash
+        if items_count is not None:
+            params["items_count"] = str(items_count)
+        if value is not None:
+            params["value"] = str(value)
 
-        url_with_params = endpoint_url
+        url_with_params = base_url
         if params:
             url_with_params += "?" + "&".join([f"{k}={v}" for k, v in params.items()])
 
+        # Headers for the request
         headers = {"accept": "application/json"}
 
-        page_data = _fetch_single_hyperscan_page(
+        page_data = _fetch_single_page(
             url_with_params, headers, retries, backoff, page_count + 1
         )
 
@@ -83,74 +91,93 @@ def fetch_hyperscan_holders_to_df(
             logger.error(f"Failed to fetch page {page_count + 1}")
             break
 
+        # Extract rows from response
         try:
             items = page_data.get("items", [])
+            next_page_params = page_data.get("next_page_params", {})
+
             if not items:
                 logger.info("No more items returned, ending pagination")
                 break
 
+            # Process items and extract relevant data
+            processed_items = []
             for item in items:
-                address_data = item.get("address", {})
-                address_hash = address_data.get("hash")
-                value = item.get("value")
-                # Optionally add more fields (ens_domain_name, is_contract...) as needed
-                all_rows.append(
-                    {
-                        "address": address_hash,
-                        "value": value,
-                        # "ens_domain_name": address_data.get("ens_domain_name"),
-                        # "is_contract": address_data.get("is_contract"),
-                        # Add more if needed
-                    }
-                )
+                address_info = item.get("address", {})
+                wallet_hash = address_info.get("hash")
+                token_value = item.get("value")
+                
+                if wallet_hash:
+                    processed_items.append({
+                        "wallet_address": wallet_hash,
+                        "token_value": token_value,
+                        "is_contract": address_info.get("is_contract", False),
+                        "is_scam": address_info.get("is_scam", False),
+                        "is_verified": address_info.get("is_verified", False),
+                        "ens_domain_name": address_info.get("ens_domain_name"),
+                    })
 
+            all_rows.extend(processed_items)
             page_count += 1
-
             logger.info(
-                f"Fetched page {page_count} with {len(items)} items "
-                f"(total: {len(all_rows)})"
+                f"Fetched page {page_count} with {len(items)} items (total: {len(all_rows)})"
             )
 
-            # Update cursor for next page
-            next_page = page_data.get("next_page_params", {})
-            address_hash_cursor = next_page.get("address_hash")
-            if not address_hash_cursor:
-                logger.info("No next page cursor, ending pagination")
+            # Update pagination parameters for next page
+            if next_page_params:
+                address_hash = next_page_params.get("address_hash")
+                items_count = next_page_params.get("items_count")
+                value = next_page_params.get("value")
+                
+                if not address_hash:
+                    logger.info("No address_hash in next_page_params, ending pagination")
+                    break
+            else:
+                logger.info("No next_page_params returned, ending pagination")
                 break
 
         except Exception as e:
             logger.error(f"Error processing page {page_count + 1}: {e}")
-            logger.debug(traceback.format_exc())
+            logger.error(traceback.format_exc())
             break
 
     if not all_rows:
         logger.warning("No data retrieved from Hyperscan API")
-        return pl.DataFrame(schema={"address": pl.String, "value": pl.String})
+        return pl.DataFrame(columns=["wallet_address", "token_value"])
 
+    # Convert to DataFrame
     try:
         df = pl.DataFrame(all_rows)
 
-        # Apply address checksum if desired
-        if "address" in df.columns:
-            df = df.with_columns(
-                pl.col("address").map_elements(
-                    safe_checksum_address, return_dtype=pl.String
-                )
-            )
+        if "wallet_address" not in df.columns:
+            logger.error("No 'wallet_address' field found in processed data")
+            return pl.DataFrame(columns=["wallet_address", "token_value"])
 
-        # Optionally, convert value to float or int
-        if "value" in df.columns:
-            df = df.with_columns(pl.col("value").cast(pl.Float64))
+        # Apply address checksum
+        # df = df.with_columns(
+        #     pl.col("wallet_address").map_elements(safe_checksum_address, return_dtype=pl.String)
+        # )
 
-        return df
+        # Drop duplicates, nulls, sort
+        result_df = (
+            df.unique()
+            .filter(pl.col("wallet_address").is_not_null())
+            .sort("wallet_address")
+        )
+
+        logger.info(
+            f"Successfully processed {len(result_df)} unique wallet addresses from {page_count} pages"
+        )
+
+        return result_df
 
     except Exception as e:
         logger.error(f"Error converting data to DataFrame: {e}")
-        logger.debug(traceback.format_exc())
-        return pl.DataFrame(schema={"address": pl.String, "value": pl.String})
+        logger.error(traceback.format_exc())
+        return pl.DataFrame(columns=["wallet_address", "token_value"])
 
 
-def _fetch_single_hyperscan_page(
+def _fetch_single_page(
     url: str,
     headers: Dict[str, str],
     retries: int,
@@ -158,20 +185,20 @@ def _fetch_single_hyperscan_page(
     page_num: int,
 ) -> Optional[Dict[str, Any]]:
     """
-    Fetch a single page with retry logic for Hyperscan.
+    Fetch a single page with retry logic.
     """
     for attempt in range(1, retries + 1):
         try:
-            logger.debug(
-                f"Attempting page {page_num}, attempt {attempt}/{retries}, URL: {url}"
-            )
+            logger.debug(f"Attempting page {page_num}, attempt {attempt}/{retries}")
             response = requests.get(url, headers=headers, timeout=30)
             response.raise_for_status()
             return response.json()
+
         except (HTTPError, Timeout, ConnectionError, RequestException) as net_err:
             logger.warning(
                 f"[Page {page_num}, Attempt {attempt}/{retries}] Network error: {net_err}"
             )
+
             if attempt < retries:
                 delay = (
                     backoff[attempt - 1] if attempt - 1 < len(backoff) else backoff[-1]
@@ -179,45 +206,50 @@ def _fetch_single_hyperscan_page(
                 time.sleep(delay)
             else:
                 logger.error(f"All retries failed for page {page_num}")
+
         except JSONDecodeError as json_err:
             logger.error(f"JSON decode error for page {page_num}: {json_err}")
             return None
+
         except Exception as unexpected:
             logger.error(f"Unexpected error for page {page_num}: {unexpected}")
+            logger.error(traceback.format_exc())
             return None
+
     return None
 
 
 # Integration with your existing load_api_sources pattern
-def load_hyperscan_holders(token_address: str, cache_dir="cache/data", refresh=False):
+def load_hyperscan_api_sources():
     """
-    Load data from Hyperscan holders endpoint and save to CSV cache.
+    Load token holder data from Hyperscan API endpoints and save to CSV cache.
     """
-    # Example endpoint format:
-    # https://www.hyperscan.com/api/v2/tokens/{token_address}/holders
-    endpoint_url = f"https://www.hyperscan.com/api/v2/tokens/{token_address}/holders"
-
-    os.makedirs(cache_dir, exist_ok=True)
-    cache_path = os.path.join(cache_dir, f"{token_address}__holders.csv")
-
-    if os.path.exists(cache_path) and not refresh:
-        logger.info(f"Loading cached data from {cache_path}")
-        return pl.read_csv(cache_path)
-
+    # Example token address - replace with the actual token you want to track
+    token_address = "0xbc4a26ba78ce05E8bCbF069Bbb87FB3E1dAC8DF8"
+    
     try:
-        holders_df = fetch_hyperscan_holders_to_df(endpoint_url)
-        if holders_df.is_empty():
+        hyperscan_df = fetch_hyperscan_paginated_to_df(
+            token_address=token_address,
+            page_size=50,  # Max allowed by Hyperscan
+            max_pages=None,  # Fetch all pages
+            sanitize_output=True,
+            strict_sanitization=False
+        )
+        
+        if hyperscan_df.is_empty():
             logger.warning("Hyperscan API returned empty df, not updating data")
         else:
-            holders_df.write_csv(cache_path)
-            logger.info(f"Saved {len(holders_df)} records to {cache_path}")
-        return holders_df
+            # Save to CSV cache
+            # output_path = "services/bonus/multiplier_sources/hyperscan.csv"
+            # hyperscan_df.to_csv(output_path, index=False)
+            # logger.info(f"Saved {len(hyperscan_df)} records to {output_path}")
+            logger.info(f"Fetched {len(hyperscan_df)} records from Hyperscan API")
+            
     except Exception as e:
-        logger.error(f"Error loading Hyperscan holders: {e}")
-        return None
+        logger.error(f"Error loading Hyperscan API sources: {e}")
+        logger.error(traceback.format_exc())
 
 
 # Example usage
 if __name__ == "__main__":
-    token_address = "0xbc4a26ba78ce05E8bCbF069Bbb87FB3E1dAC8DF8"
-    load_hyperscan_holders(token_address)
+    load_hyperscan_api_sources()

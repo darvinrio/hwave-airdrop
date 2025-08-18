@@ -2,7 +2,7 @@ import polars as pl
 from loguru import logger
 
 from sources.api.fetch_endpoint import fetch_and_parse_to_df
-from sources.api.hyperscan_holders_endpoint import fetch_hyperscan_holders_to_df
+from sources.api.hyperscan_holders_endpoint import fetch_hyperscan_paginated_to_df
 from utils.checksum import safe_checksum_address
 from datetime import datetime
 
@@ -16,32 +16,32 @@ def refresh_community_data() -> pl.DataFrame:
     liquidityland_df = fetch_and_parse_to_df(
         liquidityland_endpoint, liquidityland_jmespath_query
     )
-    if liquidityland_df.empty:
+    if liquidityland_df.is_empty():
         logger.warning("liquidity land api return empty df, not updating data")
     else:
-        liquidityland_df.to_csv("sources/csv/multiplier_sources/liquidityland.csv")
+        liquidityland_df.write_csv("sources/csv/multiplier_sources/liquidityland.csv")
 
     otties_endpoint = "https://server.oddotties.com/snapshot?contractAddress=0x43A9652E2B3cE8970e8d33d8C34252a59a6596Aa&excludeListed=false&toCSV=false"
     otties_jmespath_query = "data"
     otties_df = fetch_and_parse_to_df(otties_endpoint, otties_jmespath_query)
-    if otties_df.empty:
+    if otties_df.is_empty():
         logger.warning("otties api return empty df, not updating data")
     else:
-        otties_df.to_csv("sources/csv/multiplier_sources/otties.csv")
+        otties_df.write_csv("sources/csv/multiplier_sources/otties.csv")
         
     pips_nft_address = "0xbc4a26ba78ce05E8bCbF069Bbb87FB3E1dAC8DF8"
-    pips_df = fetch_hyperscan_holders_to_df(pips_nft_address)
-    if pips_df.empty:
+    pips_df = fetch_hyperscan_paginated_to_df(pips_nft_address)
+    if pips_df.is_empty():
         logger.warning("pips api return empty df, not updating data")
     else:
-        pips_df.to_csv("sources/csv/multiplier_sources/pips.csv")
+        pips_df.write_csv("sources/csv/multiplier_sources/pips.csv")
         
     hlnames_nft_address = "0x1d9d87eBc14e71490bB87f1C39F65BDB979f3cb7"
-    hlnames_df = fetch_hyperscan_holders_to_df(hlnames_nft_address)
-    if hlnames_df.empty:
+    hlnames_df = fetch_hyperscan_paginated_to_df(hlnames_nft_address)
+    if hlnames_df.is_empty():
         logger.warning("hlnames api return empty df, not updating data")
     else:
-        hlnames_df.to_csv("sources/csv/multiplier_sources/hlnames.csv")
+        hlnames_df.write_csv("sources/csv/multiplier_sources/hlnames.csv")
 
 def load_community_data() -> pl.DataFrame:
     savethewhales_df = pl.read_csv("sources/csv/multiplier_sources/savethewhales.csv")
@@ -71,8 +71,10 @@ def load_community_data() -> pl.DataFrame:
         if not df.is_empty():
             temp_df = df[["wallet_address"]]
             # Apply web3 checksum to wallet addresses
-            temp_df["wallet_address"] = temp_df["wallet_address"].apply(
-                safe_checksum_address
+            temp_df = temp_df.with_columns(
+                pl.col("wallet_address").map_elements(
+                    safe_checksum_address, return_dtype=pl.String
+                )
             )
             temp_df["metadata_id"] = metadata_id
             temp_df["multiplier"] = multiplier
