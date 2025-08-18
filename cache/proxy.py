@@ -1,4 +1,3 @@
-
 import os
 from venv import logger
 from dotenv import load_dotenv
@@ -10,7 +9,8 @@ from sources.api.sentio_endpoint import fetch_sentio_paginated_to_df
 load_dotenv()
 SENTIO_API_KEY = os.getenv("SENTIO_API_KEY")
 
-def get_account_endpoint_data(source, refresh=False, cache_dir = "cache/data"):
+
+def get_account_endpoint_data(source, refresh=False, cache_dir="cache/data"):
     """
     Fetches and caches account endpoint data for a specified source.
 
@@ -46,6 +46,7 @@ def get_account_endpoint_data(source, refresh=False, cache_dir = "cache/data"):
     logger.info(f"Fetched and cached data to {cache_path}")
     return pl.read_csv(cache_path)
 
+
 def get_referral_map_data(refresh=False, cache_dir="cache/data"):
     """
     Fetches and caches referral map data from the Hyperwave API.
@@ -67,7 +68,7 @@ def get_referral_map_data(refresh=False, cache_dir="cache/data"):
     if os.path.exists(cache_path) and not refresh:
         logger.info(f"Loading cached data from {cache_path}")
         return pl.read_csv(cache_path)
-    
+
     referral_endpoint = "https://referral-service-api.hyperwavefi.xyz/api/v1/internal/referral/leaderboard"
     referral_df = fetch_hyperwave_referrals_paginated_to_df(
         referral_endpoint,

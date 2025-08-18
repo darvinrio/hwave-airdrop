@@ -20,6 +20,7 @@ from requests.exceptions import (
 
 from utils.checksum import safe_checksum_address
 
+
 def fetch_sentio_paginated_to_df(
     endpoint_url: str,
     api_key: str,
