@@ -6,11 +6,10 @@ from cache.proxy import get_account_endpoint_data, get_referral_map_data
 from calc import destruct
 from calc.community import calculate_community_bonus
 from calc.referral import calculate_referral_data
+from config import CACHE_DIR, REFRESH
 
 logger.info("henlo there")
 
-CACHE_DIR = "cache/data"
-REFRESH = False  # Set to True to force refresh and fetch new data
 
 hwhype_df = get_account_endpoint_data(
     "hwhype_999", refresh=REFRESH, cache_dir=CACHE_DIR

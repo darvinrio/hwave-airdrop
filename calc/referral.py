@@ -46,9 +46,11 @@ def calculate_referral_data(
     )
 
     # calc referral bonus, referral code bonus, referral rank
+    # 5% of total referred wave
+    # 5% boost on own points if referral code is used
     with_ref_df = with_ref_df.with_columns(
         (pl.col("total_referred_wave") * 0.05).alias("referral_bonus"),
-        (pl.col("own_referral_code").is_not_null() * (pl.col("wave")) * 0.05).alias(
+        (pl.col("referral_code").is_not_null() * (pl.col("wave")) * 0.05).alias(
             "referral_code_bonus"
         ),
         pl.col("total_referred_wave")
