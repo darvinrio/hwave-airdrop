@@ -1,5 +1,7 @@
 # Hyperwave TGE
 
+## Running
+
 install dependancies:
 
 ```sh
