@@ -8,6 +8,7 @@ from sources.api.hyperscan_holders_endpoint import fetch_hyperscan_paginated_to_
 from utils.checksum import safe_checksum_address
 from datetime import datetime
 
+
 def refresh_community_data() -> pl.DataFrame:
     liquidityland_endpoint = (
         "https://api.liquidity.land/project/cmc8vw8gx0002rg0iagv528eh/activities.json"
@@ -42,29 +43,34 @@ def refresh_community_data() -> pl.DataFrame:
         logger.warning("hlnames api return empty df, not updating data")
     else:
         hlnames_df.write_csv("sources/csv/multiplier_sources/hlnames.csv")
-        
+
+
 def get_referral_community_data() -> pl.DataFrame:
     referral_map_df = get_referral_map_data()
     referral_boost_df = pl.read_csv("sources/csv/referral_boost.csv")
-    
-    referral_community_df = referral_map_df.join(
-        referral_boost_df,
-        left_on="referral_code",
-        right_on="referral_id"
-    ).select([
-        "referred_address",
-        "metadata_id",
-        "multiplier",
-    ]).rename({"referred_address": "wallet_address"})
-    
+
+    referral_community_df = (
+        referral_map_df.join(
+            referral_boost_df, left_on="referral_code", right_on="referral_id"
+        )
+        .select(
+            [
+                "referred_address",
+                "metadata_id",
+                "multiplier",
+            ]
+        )
+        .rename({"referred_address": "wallet_address"})
+    )
+
     if REFERRAL_COMMUNITY_NO_REFERRAL_BOOST:
         referral_community_df = referral_community_df.with_columns(
             (pl.col("multiplier") - 0.05).alias("multiplier")
         )
-    
+
     # logger.info("Loaded referral community data")
     # logger.info(referral_community_df.head())
-    
+
     return referral_community_df
 
 
@@ -114,7 +120,7 @@ def load_community_data() -> pl.DataFrame:
                 ]
             )
             multiplier_dfs.append(temp_df)
-            
+
     referral_community_df = get_referral_community_data()
     multiplier_dfs.append(referral_community_df)
 
@@ -123,6 +129,7 @@ def load_community_data() -> pl.DataFrame:
         if multiplier_dfs
         else pl.DataFrame(columns=["wallet_address", "metadata_id", "multiplier"])
     )
+
 
 def calculate_community_bonus(
     df_with_referrals: pl.DataFrame, refresh=False
@@ -140,25 +147,28 @@ def calculate_community_bonus(
 
     community_bonus_df = load_community_data()
     community_bonus_df.write_csv("output/5a_community_bonus.csv")
-    
-    community_bonus_agg_df = community_bonus_df.group_by("wallet_address").agg(
-        pl.col("multiplier").sum().round(2).alias("community_multiplier"),
-        pl.col("metadata_id").unique().alias("metadata_ids")
-    ).with_columns(
-        pl.col("metadata_ids").list.join(",").alias("metadata_ids")
+
+    community_bonus_agg_df = (
+        community_bonus_df.group_by("wallet_address")
+        .agg(
+            pl.col("multiplier").sum().round(2).alias("community_multiplier"),
+            pl.col("metadata_id").unique().alias("metadata_ids"),
+        )
+        .with_columns(pl.col("metadata_ids").list.join(",").alias("metadata_ids"))
     )
     community_bonus_agg_df.write_csv("output/5b_community_bonus_agg.csv")
-    
+
     # join with the input DataFrame
-    df = df_with_referrals.join(
-        community_bonus_agg_df,
-        on="wallet_address",
-        how="left"
-    ).with_columns(
-        pl.col("community_multiplier").fill_null(0.0).cast(pl.Float64),
-    ).with_columns(
-        (pl.col("community_multiplier")*pl.col("defi_wave")).alias("community_bonus_wave")
+    df = (
+        df_with_referrals.join(community_bonus_agg_df, on="wallet_address", how="left")
+        .with_columns(
+            pl.col("community_multiplier").fill_null(0.0).cast(pl.Float64),
+        )
+        .with_columns(
+            (pl.col("community_multiplier") * pl.col("defi_wave")).alias(
+                "community_bonus_wave"
+            )
+        )
     )
-    
+
     return df
-    

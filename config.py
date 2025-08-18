@@ -1,9 +1,8 @@
-
 # cache directory for storing source data
 CACHE_DIR = "cache/data"
 
 # set to True to force refresh and fetch new data
-REFRESH = False  
+REFRESH = False
 
 # set to True to refresh community data
 REFRESH_COMMUNITY = False
