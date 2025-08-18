@@ -13,3 +13,6 @@ SNAPSHOT_TIMESTAMP = "2025-08-28 00:00:00"
 # if true, 0.05 referral code boost will not be applied to referral based communities
 # if true, internally -> 0.05 multiplier is subtracted from referral based communities
 REFERRAL_COMMUNITY_NO_REFERRAL_BOOST = True
+
+# final token supply
+TOKEN_SUPPLY = 100_000_000_000
