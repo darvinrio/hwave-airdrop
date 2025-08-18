@@ -23,7 +23,10 @@ def calculate_referral_data(
     # find total points per referred_address
     total_referred_points_df = concat_df.group_by(
         ["referrer_address", "referral_code"]
-    ).agg(pl.col("wave").sum().alias("total_referred_wave"))
+    ).agg(
+        pl.col("wave").sum().alias("total_referred_wave"),
+        pl.col("wallet_address").count().alias("total_referred_count"),
+    )
 
     logger.info("Calculated total points per referred address.")
     logger.debug(total_referred_points_df.head())
@@ -42,12 +45,15 @@ def calculate_referral_data(
         .rename({"referral_code_right": "own_referral_code"})
     )
 
-    # calc referral bonus and referral code bonus
+    # calc referral bonus, referral code bonus, referral rank
     with_ref_df = with_ref_df.with_columns(
         (pl.col("total_referred_wave") * 0.05).alias("referral_bonus"),
         (pl.col("own_referral_code").is_not_null() * (pl.col("wave")) * 0.05).alias(
             "referral_code_bonus"
         ),
-    )
+        pl.col("total_referred_wave")
+        .rank("dense", descending=True)
+        .alias("referral_rank"),
+    ).sort("referral_rank")
 
     return with_ref_df
