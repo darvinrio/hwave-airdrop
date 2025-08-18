@@ -41,10 +41,8 @@ def linear_distribute_token(
     token_amount_wei = Decimal(token_amount) * decimal_adj
     distributed_wei_column = f"distributed_{token_name.lower()}_wei"
     logger.info(f"Distributing {token_amount} {token_name} ({token_amount_wei} wei)")
-    
-    df = df.with_columns(
-        pl.col(col).cast(pl.Decimal()).alias(f"{col}_decimal")
-    )
+
+    df = df.with_columns(pl.col(col).cast(pl.Decimal()).alias(f"{col}_decimal"))
 
     # Calculate total points
     total_points_decimal = df.select(pl.col(f"{col}_decimal").sum()).item()
@@ -53,8 +51,19 @@ def linear_distribute_token(
     # Level 1 distribution: calculate proportional shares rounded down
     df = df.with_columns(
         (
-            pl.col(f"{col}_decimal")* pl.lit(token_amount_wei) / pl.lit(total_points_decimal) 
-        ).floor().alias(distributed_wei_column)
+            pl.col(f"{col}_decimal")
+            * pl.lit(token_amount_wei)
+            / pl.lit(total_points_decimal)
+        ).alias(distributed_wei_column)
+    )
+
+    def quantize(x: Decimal) -> Decimal:
+        return x.quantize(Decimal("1"), rounding="ROUND_DOWN")
+
+    df = df.with_columns(
+        pl.col(distributed_wei_column)
+        .map_elements(lambda x: quantize(x), return_dtype=pl.Decimal())
+        .alias(distributed_wei_column)
     )
     logger.debug(df.head(10))
 
