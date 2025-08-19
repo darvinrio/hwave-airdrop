@@ -18,7 +18,7 @@ def calculate_referral_data(
     ).select(pl.all().exclude("points"))
 
     logger.info("Concatenated referral data with latest DataFrame.")
-    logger.debug(concat_df.head())
+    # logger.debug(concat_df.head())
 
     # find total points per referred_address
     total_referred_points_df = concat_df.group_by(
@@ -29,7 +29,7 @@ def calculate_referral_data(
     )
 
     logger.info("Calculated total points per referred address.")
-    logger.debug(total_referred_points_df.head())
+    # logger.debug(total_referred_points_df.head())
 
     # join total points back to the main DataFrame
     with_ref_df = (
