@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    #vis.vega-embed {
+      width: 100%;
+      display: flex;
+    }
+
+    #vis.vega-embed details,
+    #vis.vega-embed details summary {
+      position: relative;
+    }
+  </style>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vega-lite@5.20.1"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+</head>
+<body>
+  <div id="vis"></div>
+  <script>
+    (function(vegaEmbed) {
+      var spec = {"config": {"view": {"continuousWidth": 300, "continuousHeight": 300}}, "vconcat": [{"hconcat": [{"mark": {"type": "bar"}, "encoding": {"tooltip": [{"field": "metadata_id", "type": "nominal"}, {"field": "count", "type": "quantitative"}], "x": {"field": "metadata_id", "sort": "-y", "type": "nominal"}, "y": {"field": "count", "type": "quantitative"}}, "height": 250, "width": 500}], "data": {"name": "data-03fbf66a7aea0033d6a8850bf8cddfb4"}}, {"hconcat": [{"mark": {"type": "bar"}, "encoding": {"tooltip": [{"field": "total_multiplier", "type": "quantitative"}, {"field": "count", "type": "quantitative"}], "x": {"field": "total_multiplier", "sort": "-y", "type": "quantitative"}, "y": {"field": "count", "type": "quantitative"}}, "height": 250, "width": 500}], "data": {"name": "data-b1eeb19e4342b825166c93661e3e1243"}}], "resolve": {"axis": {"x": "independent", "y": "independent"}}, "$schema": "https://vega.github.io/schema/vega-lite/v5.20.1.json", "datasets": {"data-03fbf66a7aea0033d6a8850bf8cddfb4": [{"metadata_id": "hl_names", "count": 5308}, {"metadata_id": "baldbros", "count": 1745}, {"metadata_id": "pip", "count": 1609}, {"metadata_id": "liquina", "count": 1530}, {"metadata_id": "odd_otties", "count": 1122}, {"metadata_id": "liquidity_land", "count": 338}, {"metadata_id": "hl_korea", "count": 260}, {"metadata_id": "savethewhales", "count": 199}, {"metadata_id": "hl_russia", "count": 162}, {"metadata_id": "hl_indonesia", "count": 87}, {"metadata_id": "catbal", "count": 75}, {"metadata_id": "benmo", "count": 67}, {"metadata_id": "turtle", "count": 43}, {"metadata_id": "defiwhale", "count": 31}, {"metadata_id": "hl_spain", "count": 7}, {"metadata_id": "hl_builder", "count": 2}, {"metadata_id": "hl_philippines", "count": 1}], "data-b1eeb19e4342b825166c93661e3e1243": [{"total_multiplier": 0.05, "count": 8780}, {"total_multiplier": 0.1, "count": 976}, {"total_multiplier": 0.0, "count": 387}, {"total_multiplier": 0.15000000000000002, "count": 224}, {"total_multiplier": 0.2, "count": 84}, {"total_multiplier": 0.25, "count": 29}, {"total_multiplier": 0.3, "count": 12}]}};
+      var embedOpt = {"mode": "vega-lite"};
+
+      function showError(el, error){
+          el.innerHTML = ('<div style="color:red;">'
+                          + '<p>JavaScript Error: ' + error.message + '</p>'
+                          + "<p>This usually means there's a typo in your chart specification. "
+                          + "See the javascript console for the full traceback.</p>"
+                          + '</div>');
+          throw error;
+      }
+      const el = document.getElementById('vis');
+      vegaEmbed("#vis", spec, embedOpt)
+        .catch(error => showError(el, error));
+    })(vegaEmbed);
+
+  </script>
+</body>
+</html>
