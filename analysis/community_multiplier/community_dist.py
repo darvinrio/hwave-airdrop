@@ -33,7 +33,7 @@ community_count_bar = (
 # find total multiplier per user
 total_multiplier_df = (
     community_df.group_by("wallet_address")
-    .agg(pl.col("multiplier").sum().alias("total_multiplier"))
+    .agg(pl.col("multiplier").sum().round(2).alias("total_multiplier"))
     .sort("total_multiplier", descending=True)
 ).group_by("total_multiplier").agg(
     pl.count("wallet_address").alias("count")
