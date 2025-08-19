@@ -3,7 +3,7 @@ import polars as pl
 import json
 
 from cache.proxy import get_account_endpoint_data, get_referral_map_data
-from calc import destruct
+from calc import destruct, hwhype_eligible
 from calc.community import calculate_community_bonus
 from calc.referral import calculate_referral_data
 from config import CACHE_DIR, REFRESH, REFRESH_COMMUNITY
@@ -49,11 +49,9 @@ df_with_community_bonus = calculate_community_bonus(
 )
 df_with_community_bonus.write_csv("output/5_df_with_community_bonus.csv")
 
-# fetch hwhype historical data
-hwhype_hist_df = get_account_endpoint_data(
-    "hwhype_999", historical=True, refresh=REFRESH, cache_dir=CACHE_DIR
-)
-hwhype_hist_df.write_csv("output/1_hwhype_hist_df.csv")
+# hwhype eligibility calculation
+hwhype_eligible_df = hwhype_eligible.get_hwhype_eligible()
+hwhype_eligible_df.write_csv("output/6_hwhype_eligible.csv")
 
 final_wave_df = df_with_community_bonus.with_columns(
     pl.sum_horizontal(
@@ -69,4 +67,4 @@ final_wave_df = df_with_community_bonus.with_columns(
         ]
     ).alias("total_wave")
 )
-final_wave_df.write_csv("output/6_final_wave.csv")
+final_wave_df.write_csv("output/7_final_wave.csv")

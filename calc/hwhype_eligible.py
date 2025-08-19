@@ -1,0 +1,72 @@
+import polars as pl
+from loguru import logger
+import datetime
+
+from cache.proxy import get_account_endpoint_data
+from calc import destruct
+from config import CACHE_DIR, HWHYPE_SNAPSHOT_DATE, REFRESH, THRESHOLD
+
+def get_hwhype_eligible() -> pl.DataFrame:
+    
+    # fetch hwhype historical data
+    hwhype_hist_df = get_account_endpoint_data(
+        "hwhype_999", historical=True, refresh=REFRESH, cache_dir=CACHE_DIR
+    )
+    hwhype_hist_df.write_csv("output/6a_hwhype_hist_df.csv")
+    
+    hwhype_hist_df = hwhype_hist_df.with_columns(
+        pl.lit("hwhype").alias("base_asset")
+    ).filter(pl.col("date") <= datetime.date.today().isoformat())
+    
+    # destruct the points in the historical dataframe
+    destructed_df = destruct.destruct_points(
+        hwhype_hist_df, 
+        historical=True
+    )
+    
+    # get the snapshot
+    snapshot_dist_df = destructed_df.filter(
+        (pl.col("date") == HWHYPE_SNAPSHOT_DATE)
+    ).select("wallet_address", "hype_invariant")
+    
+    df = (
+        # join the snapshot distribution with the destructed dataframe
+        destructed_df.join(
+            snapshot_dist_df,
+            on="wallet_address",
+            how="left",
+            suffix="_snapshot",
+        )
+        .with_columns(
+            pl.col("hype_invariant_snapshot")
+            .fill_null(0.0)
+            .alias("hype_invariant_snapshot")
+        )
+        .with_columns(
+            (pl.col("hype_invariant_snapshot") * pl.lit(THRESHOLD)).alias(
+                "hype_invariant_snapshot"
+            )
+        )
+    )
+    
+    # if snapshot == 0 set 0, else if date < HWHYPE_SNAPSHOT_DATE set 1, else set 1 if hype_invariant >= hype_invariant_snapshot
+    df = df.with_columns(
+        pl.when(pl.col("hype_invariant_snapshot") == 0)
+        .then(pl.lit(0))
+        .otherwise(
+            pl.when(pl.col("date") < HWHYPE_SNAPSHOT_DATE)
+            .then(pl.lit(1))
+            .otherwise(
+                pl.when(pl.col("hype_invariant") >= pl.col("hype_invariant_snapshot"))
+                .then(pl.lit(1))
+                .otherwise(pl.lit(0))
+            )
+        )
+        .alias("eligible")
+    )
+    # boolean sum of eligible
+    df = df.group_by("wallet_address").agg(
+        pl.col("eligible").cast(pl.Boolean).all().alias("eligibility")
+    )
+    
+    return df

@@ -5,17 +5,17 @@ from loguru import logger
 import altair as alt
 
 from calc.destruct import destruct_points
+from config import HWHYPE_SNAPSHOT_DATE, THRESHOLD
 
 TEST_WALLET = "0xFee2D4498085581DDE097b9924E4E3544682D767"
 # TEST_WALLET = "0x47eb9FCe95c1D6755Ff02e3389E2098dCa2f8FF4"
 # TEST_WALLET = "0xa72a8C3aA5911b07E887deE3E86f8f58D39534dE"
 # TEST_WALLET = "0x3cC961AF75174b7378f5afa4df0759De0ded6ca7"
 # TEST_WALLET = "0x1D368f36b268109769910B3D305D6e9Ee9E1D016"
+TEST_WALLET = "0x3922bf5084fB9ABDA908D703760754aa9DA4B70e"
 chart_width = 600
 chart_height = 300
 
-THRESHOLD = 0.98
-HWHYPE_SNAPSHOT_DATE = datetime.datetime.strptime("2025-08-12", "%Y-%m-%d")
 # TODAY = datetime.date.today().isoformat()
 TODAY = datetime.datetime.strptime("2025-08-19", "%Y-%m-%d").isoformat()
 
@@ -51,12 +51,16 @@ hwhype_hist_df = (
 
 # if date < HWHYPE_SNAPSHOT_DATE set 1, else set 1 if hype_invariant >= hype_invariant_snapshot
 hwhype_hist_df = hwhype_hist_df.with_columns(
-    pl.when(pl.col("date") < HWHYPE_SNAPSHOT_DATE)
-    .then(pl.lit(1))
+    pl.when(pl.col("hype_invariant_snapshot") == 0)
+    .then(pl.lit(0))
     .otherwise(
-        pl.when(pl.col("hype_invariant") >= pl.col("hype_invariant_snapshot"))
+        pl.when(pl.col("date") < HWHYPE_SNAPSHOT_DATE)
         .then(pl.lit(1))
-        .otherwise(pl.lit(0))
+        .otherwise(
+            pl.when(pl.col("hype_invariant") >= pl.col("hype_invariant_snapshot"))
+            .then(pl.lit(1))
+            .otherwise(pl.lit(0))
+        )
     )
     .alias("eligible")
 )
