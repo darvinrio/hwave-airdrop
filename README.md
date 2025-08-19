@@ -1,42 +1,141 @@
 # Hyperwave TGE
 
+## Overview
+
+This project calculates token distribution for the Hyperwave Token Generation Event (TGE) based on DeFi points, referrals, and community bonuses. The system processes data from multiple sources to determine final token allocations.
+
 ## Running
 
-install dependancies:
+Install dependencies:
 
 ```sh
 uv sync
 ```
 
-run dist:
+Run distribution calculation:
 
 ```sh
 uv run main.py
 ```
 
-lint:
+Lint code:
 
 ```sh
 uv run black .
 ```
 
-## Todo
-
-* Add Blacklists
-* Add Invariant Checking
-* Add Contracts Detecting
-* Add Historical data
-
-## Rules
+## Distribution Rules
 
 1. `13%` Airdropped to DeFi points + Bonuses
    1. DeFi points from Exposure - sourced from Sentio
-   2. `5%` Bonus on own DeFi points for activating other's ***HyperFren*** code
+   2. `5%` Bonus on own DeFi points for activating other's referral code
    3. `5%` Bonus on sum DeFi points from addresses using own referral code
    4. Community Boosts on own DeFi points, sourced from:
       1. [referral_boost.csv](sources/csv/referral_boost.csv) - communities using referral code
-      2. [multiplier_sources](sources/csv/multiplier_sources) - communities using apis or csvs
-2. `1%` Airdropped to top 100 users with highest sum of DeFi point from referred address
-   1. Todo -> Distribution logic
+      2. [multiplier_sources](sources/csv/multiplier_sources) - communities using APIs or CSVs
+
+2. `1%` Airdropped to top 100 users with highest sum of DeFi points from referred addresses
+   1. Linear distribution based on referral performance
+
 3. `2%` Airdropped to early adopters of hwHYPE, with continued holding
-   1. Todo -> Define `continued holding`
+   1. Based on historical holding patterns
+
+## Configuration
+
+Key configuration options in `config.py`:
+
+- `REFRESH` - Force refresh of cached data
+- `REFRESH_COMMUNITY` - Force refresh of community data
+- `TOKEN_SUPPLY` - Total token supply for distribution
+- `SNAPSHOT_TIMESTAMP` - Snapshot time for community data
+- `REFERRAL_COMMUNITY_NO_REFERRAL_BOOST` - Toggle referral boost for community members
+
+## Todo
+
+- Add Blacklists
+- Add Invariant Checking
+- Add Contracts Detecting
+- Add Historical data
+
+
+## Project Structure
+
+### Core Files
+
+- `main.py` - Main execution script that orchestrates the entire distribution calculation pipeline
+- `config.py` - Configuration settings including cache directories, refresh flags, and token supply parameters
+
+### Sources (`sources/`)
+
+Contains data sources for the distribution calculation:
+
+#### API Sources (`sources/api/`)
+
+- `fetch_endpoint.py` - Generic API endpoint fetching utilities with retry logic
+- `hyperscan_holders_endpoint.py` - Fetches token holder data for a given token address from Hyperscan API
+- `referral_map_endpoint.py` - Retrieves referral mapping data from Engineering endpoint
+- `sentio_endpoint.py` - Connects to Sentio endpoint for DeFi points data
+
+#### CSV Sources (`sources/csv/`)
+
+- `referral_boost.csv` - Community referral boost configurations
+- `multiplier_sources/` - Individual community multiplier files:
+  - `baldbros.csv` - Bald Brothers community data
+  - `catbal.csv` - Catbal community data
+  - `hlnames.csv` - HL Names community data
+  - `liquians.csv` - Liquians community data
+  - `liquidityland.csv` - Liquidity Land community data
+  - `otties.csv` - Otties community data
+  - `pips.csv` - Pips community data
+  - `savethewhales.csv` - Save The Whales community data
+
+### Calculation Logic (`calc/`)
+
+Core calculation modules for distribution logic:
+
+- `destruct.py` - Extracts and parses point data into their own columns from raw API responses
+- `referral.py` - Calculates referral bonuses and rankings
+- `community.py` - Applies community multipliers and bonuses
+- `linear_distribute.py` - Handles linear distribution calculations
+
+### Caching (`cache/`)
+
+- `proxy.py` - Caching proxy for API calls to reduce external requests
+- `data/` - Cached API responses and processed data files (doesn't upload the data into git)
+
+### Output (`output/`)
+
+Generated files from the distribution calculation pipeline:
+(Not uploaded to git)
+
+- `1_latest.csv` - Combined latest holder data from all sources
+- `2_referral_map.csv` - Processed referral mapping data
+- `3_destructed.csv` - Parsed and structured point data
+- `4_df_with_referrals.csv` - Data with referral calculations applied
+- `4a_df_with_referrals_top_100.csv` - Top 100 referrers subset
+- `5_df_with_community_bonus.csv` - Data with community bonuses applied
+- `5a_community_bonus.csv` - Community bonus details
+- `5b_community_bonus_agg.csv` - Aggregated community bonus data
+- `6_final_wave.csv` - Final distribution amounts
+
+### Analysis (`analysis/`)
+
+Data analysis and visualization scripts:
+
+#### Community Multiplier Analysis (`analysis/community_multiplier/`)
+
+- `community_dist.py` - Generates community distribution statistics and charts
+- `community_count.csv` - Community member counts
+- `community_count_bar.html` - Interactive bar chart of community distributions
+- `total_multiplier_df.csv` - Total multiplier calculations
+
+#### Referral Analysis (`analysis/referral_top100/`)
+
+- `top100_referral.py` - Analysis of top 100 referrers
+- `top100_referral.csv` - Top 100 referrer data
+- `linear_airdrop_top100_referrals.html` - Visualization of top referrer distribution
+
+### Utilities (`utils/`)
+
+- `checksum.py` - Address validation and checksumming utilities
+- `sanitization.py` - Data sanitization and validation functions
