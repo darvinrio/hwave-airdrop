@@ -51,11 +51,14 @@ uv run black .
 
 Key configuration options in `config.py`:
 
-- `REFRESH` - Force refresh of cached data
-- `REFRESH_COMMUNITY` - Force refresh of community data
-- `TOKEN_SUPPLY` - Total token supply for distribution
-- `SNAPSHOT_TIMESTAMP` - Snapshot time for community data
-- `REFERRAL_COMMUNITY_NO_REFERRAL_BOOST` - Toggle referral boost for community members
+- `CACHE_DIR` - Directory for storing cached source data
+- `REFRESH` - Force refresh of cached data (default: False)
+- `REFRESH_COMMUNITY` - Force refresh of community data (default: False)
+- `TOKEN_SUPPLY` - Total token supply for distribution (100 billion tokens)
+- `SNAPSHOT_TIMESTAMP` - Snapshot time for community data (2025-08-29 00:00:00)
+- `REFERRAL_COMMUNITY_NO_REFERRAL_BOOST` - Toggle referral boost for community members (default: True)
+- `THRESHOLD` - HWHYPE bonus eligibility threshold (0.98 = 98% of snapshot value)
+- `HWHYPE_SNAPSHOT_DATE` - Snapshot date for HWHYPE bonus eligibility (2025-08-11)
 
 ### Environment Variables
 
@@ -66,10 +69,11 @@ Required environment variables (set in `.env` file):
 ## Todo
 
 - Add Blacklists
+- Add Pendle 5% YT cut
+- Convert to UTC timestamps
 - Add Invariant Checking
 - Add Contracts Detecting
-- Add Historical data
-
+- ~~Add Historical data~~ ✓ Historical data support implemented
 
 ## Project Structure
 
@@ -107,6 +111,8 @@ Contains data sources for the distribution calculation:
 Core calculation modules for distribution logic:
 
 - `destruct.py` - Extracts and parses point data into their own columns from raw API responses
+  - Supports both current snapshot and historical data processing
+  - Historical mode preserves date information for time-series analysis
 - `referral.py` - Calculates referral bonuses and rankings
 - `community.py` - Applies community multipliers and bonuses
 - `linear_distribute.py` - Handles linear distribution calculations
@@ -114,6 +120,8 @@ Core calculation modules for distribution logic:
 ### Caching (`cache/`)
 
 - `proxy.py` - Caching proxy for API calls to reduce external requests
+  - Supports both latest snapshot and historical data endpoints
+  - Automatically handles cache management for different data types
 - `data/` - Cached API responses and processed data files (doesn't upload the data into git)
 
 ### Output (`output/`)
@@ -147,6 +155,13 @@ Data analysis and visualization scripts:
 - `top100_referral.py` - Analysis of top 100 referrers
 - `top100_referral.csv` - Top 100 referrer data
 - `linear_airdrop_top100_referrals.html` - Visualization of top referrer distribution
+
+#### HWHYPE Bonus Analysis (`analysis/hwhype_bonus/`)
+
+- Analysis of early adopters eligible for HWHYPE bonus based on continued holding
+- Tracks wallets maintaining >= 98% of their August 11, 2025 snapshot balance
+- Generates eligibility reports and holding pattern visualizations
+- Utilizes historical data processing to track holding patterns over time
 
 ### Utilities (`utils/`)
 
