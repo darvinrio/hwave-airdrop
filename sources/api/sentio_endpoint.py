@@ -23,6 +23,7 @@ def fetch_sentio_paginated_to_df(
     max_pages: Optional[int] = None,
     retries: int = 3,
     backoff: Union[int, List[int]] = 3,
+    endpoint_params: Dict[str, Any] = {},
     sanitize_output: bool = True,
     strict_sanitization: bool = False,
 ) -> pl.DataFrame:
@@ -43,6 +44,9 @@ def fetch_sentio_paginated_to_df(
         Number of retry attempts for network errors.
     backoff : int | list[int], default 3
         Backoff delay between retries.
+    endpoint_params : dict, default {}
+        Additional parameters to include in the request body.
+        Should match the expected structure of the Sentio API.
     sanitize_output : bool, default True
         Whether to sanitize output for CSV injection prevention.
     strict_sanitization : bool, default False
@@ -87,7 +91,7 @@ def fetch_sentio_paginated_to_df(
         headers = {"Content-Type": "application/json", "api-key": api_key}
 
         # Empty JSON body as per the curl example
-        json_body = {}
+        json_body = endpoint_params
 
         page_data = _fetch_single_page(
             url_with_params, headers, json_body, retries, backoff, page_count + 1

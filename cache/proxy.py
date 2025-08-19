@@ -10,7 +10,7 @@ load_dotenv()
 SENTIO_API_KEY = os.getenv("SENTIO_API_KEY")
 
 
-def get_account_endpoint_data(source, refresh=False, cache_dir="cache/data"):
+def get_account_endpoint_data(source, historical = False, refresh=False, cache_dir="cache/data"):
     """
     Fetches and caches account endpoint data for a specified source.
 
@@ -29,12 +29,18 @@ def get_account_endpoint_data(source, refresh=False, cache_dir="cache/data"):
     """
     os.makedirs(cache_dir, exist_ok=True)
     cache_path = os.path.join(cache_dir, f"1_{source}__account_latest_endpoint.csv")
+    if historical:
+        cache_path = os.path.join(cache_dir, f"1_{source}__endpoint_account_historical_staging.csv")
     if os.path.exists(cache_path) and not refresh:
         logger.info(f"Loading cached data from {cache_path}")
         return pl.read_csv(cache_path)
     hwhype_endpoint = (
         f"https://endpoint.sentio.xyz/swell-network/{source}/account_latest_endpoint"
     )
+    if historical:
+        hwhype_endpoint = (
+            f"https://endpoint.sentio.xyz/swell-network/{source}_dash/endpoint_account_historical_staging"
+        )
     hwhype_df = fetch_sentio_paginated_to_df(
         hwhype_endpoint,
         SENTIO_API_KEY,
