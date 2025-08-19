@@ -210,13 +210,9 @@ for alloc in allocation_types:
             tooltip=["referral_rank", "wallet_address", alloc["column"]],
         )
         .properties(title=alloc["title"])
-    ).encode(
-        color=alt.value(None)
-    )
+    ).encode(color=alt.value(None))
     # Add a label column for legend
-    line = line.transform_calculate(
-        alloc_label=f'"{alloc["title"]}"'
-    ).encode(
+    line = line.transform_calculate(alloc_label=f'"{alloc["title"]}"').encode(
         color=alt.Color("alloc_label:N", scale=color_scale, title="Allocation Type")
     )
     line_charts.append(line)
@@ -238,7 +234,7 @@ combined_grid = alt.vconcat(
     alt.hconcat(points_chart, referral_count_chart),
     alt.hconcat(linear_airdrop_chart, linear_airdrop_clipped_chart),
     alt.hconcat(linear_airdrop_scaled_chart, linear_airdrop_clipped_scaled_chart),
-    all_lines_chart
+    all_lines_chart,
 ).resolve_axis(x="independent", y="independent")
 
 combined_grid.save("analysis/referral_top100/linear_airdrop_top100_referrals.html")

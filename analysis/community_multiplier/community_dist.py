@@ -32,12 +32,15 @@ community_count_bar = (
 
 # find total multiplier per user
 total_multiplier_df = (
-    community_df.group_by("wallet_address")
-    .agg(pl.col("multiplier").sum().round(2).alias("total_multiplier"))
-    .sort("total_multiplier", descending=True)
-).group_by("total_multiplier").agg(
-    pl.count("wallet_address").alias("count")
-).sort("count", descending=True)
+    (
+        community_df.group_by("wallet_address")
+        .agg(pl.col("multiplier").sum().round(2).alias("total_multiplier"))
+        .sort("total_multiplier", descending=True)
+    )
+    .group_by("total_multiplier")
+    .agg(pl.count("wallet_address").alias("count"))
+    .sort("count", descending=True)
+)
 
 logger.info(f"Multiplier distribution")
 logger.info(total_multiplier_df)
@@ -56,8 +59,7 @@ total_multiplier_bar = (
 )
 
 combined_grid = alt.vconcat(
-    alt.hconcat(community_count_bar),
-    alt.hconcat(total_multiplier_bar)
+    alt.hconcat(community_count_bar), alt.hconcat(total_multiplier_bar)
 ).resolve_axis(x="independent", y="independent")
 
 # export chart as html

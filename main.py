@@ -51,7 +51,7 @@ df_with_community_bonus.write_csv("output/5_df_with_community_bonus.csv")
 
 # fetch hwhype historical data
 hwhype_hist_df = get_account_endpoint_data(
-    "hwhype_999", historical= True, refresh=REFRESH, cache_dir=CACHE_DIR
+    "hwhype_999", historical=True, refresh=REFRESH, cache_dir=CACHE_DIR
 )
 hwhype_hist_df.write_csv("output/1_hwhype_hist_df.csv")
 
