@@ -8,7 +8,7 @@ REFRESH = False
 REFRESH_COMMUNITY = False
 
 # snapshot timestamp for the community data
-SNAPSHOT_TIMESTAMP = "2025-08-28 00:00:00"
+SNAPSHOT_TIMESTAMP = "2025-08-29 00:00:00"
 
 # if true, 0.05 referral code boost will not be applied to referral based communities
 # if true, internally -> 0.05 multiplier is subtracted from referral based communities

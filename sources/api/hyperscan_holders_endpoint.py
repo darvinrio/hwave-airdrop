@@ -62,7 +62,7 @@ def fetch_hyperscan_paginated_to_df(
     while True:
         # Check if we've hit max pages limit
         if max_pages and page_count >= max_pages:
-            logger.info(f"Reached maximum pages limit ({max_pages})")
+            logger.error(f"Reached maximum pages limit ({max_pages})")
             break
 
         # Build URL with pagination params
@@ -98,7 +98,7 @@ def fetch_hyperscan_paginated_to_df(
             next_page_params = page_data.get("next_page_params", {})
 
             if not items:
-                logger.info("No more items returned, ending pagination")
+                logger.debug("No more items returned, ending pagination")
                 break
 
             # Process items and extract relevant data
@@ -122,7 +122,7 @@ def fetch_hyperscan_paginated_to_df(
 
             all_rows.extend(processed_items)
             page_count += 1
-            logger.info(
+            logger.debug(
                 f"Fetched page {page_count} with {len(items)} items (total: {len(all_rows)})"
             )
 
@@ -133,12 +133,12 @@ def fetch_hyperscan_paginated_to_df(
                 value = next_page_params.get("value")
 
                 if not address_hash:
-                    logger.info(
+                    logger.debug(
                         "No address_hash in next_page_params, ending pagination"
                     )
                     break
             else:
-                logger.info("No next_page_params returned, ending pagination")
+                logger.debug("No next_page_params returned, ending pagination")
                 break
 
         except Exception as e:

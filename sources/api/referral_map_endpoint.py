@@ -63,7 +63,7 @@ def fetch_hyperwave_referrals_paginated_to_df(
     while True:
         # Check if we've hit max pages limit
         if max_pages and page_count >= max_pages:
-            logger.info(f"Reached maximum pages limit ({max_pages})")
+            logger.error(f"Reached maximum pages limit ({max_pages})")
             break
 
         # Build URL with pagination params
@@ -98,7 +98,7 @@ def fetch_hyperwave_referrals_paginated_to_df(
             total_items = data.get("total_items", 0)
 
             if not referrals:
-                logger.info("No more referrals returned, ending pagination")
+                logger.debug("No more referrals returned, ending pagination")
                 break
 
             # Flatten referrals data
@@ -135,7 +135,7 @@ def fetch_hyperwave_referrals_paginated_to_df(
             all_rows.extend(flattened_rows)
             page_count += 1
 
-            logger.info(
+            logger.debug(
                 f"Fetched page {page_count} with {len(referrals)} referrals, "
                 f"{len(flattened_rows)} flattened rows (total: {len(all_rows)})"
             )

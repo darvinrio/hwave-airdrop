@@ -64,7 +64,7 @@ def fetch_sentio_paginated_to_df(
     while True:
         # Check if we've hit max pages limit
         if max_pages and page_count >= max_pages:
-            logger.info(f"Reached maximum pages limit ({max_pages})")
+            logger.error(f"Reached maximum pages limit ({max_pages})")
             break
 
         # Build URL with pagination params
@@ -105,12 +105,12 @@ def fetch_sentio_paginated_to_df(
             new_cursor = result.get("cursor")
 
             if not rows:
-                logger.info("No more rows returned, ending pagination")
+                logger.debug("No more rows returned, ending pagination")
                 break
 
             all_rows.extend(rows)
             page_count += 1
-            logger.info(
+            logger.debug(
                 f"Fetched page {page_count} with {len(rows)} rows (total: {len(all_rows)})"
             )
 
@@ -118,7 +118,7 @@ def fetch_sentio_paginated_to_df(
             if new_cursor and new_cursor != cursor:
                 cursor = new_cursor
             else:
-                logger.info("No new cursor returned, ending pagination")
+                logger.debug("No new cursor returned, ending pagination")
                 break
 
         except Exception as e:
@@ -147,6 +147,8 @@ def fetch_sentio_paginated_to_df(
                 safe_checksum_address, return_dtype=pl.String
             )
         )
+
+        logger.success(f"Successfully fetched {len(df)} records from Sentio API")
 
         return df
 
