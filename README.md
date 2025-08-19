@@ -12,6 +12,13 @@ Install dependencies:
 uv sync
 ```
 
+Set up environment variables:
+
+```sh
+cp sample.env .env
+# Edit .env and add your API keys
+```
+
 Run distribution calculation:
 
 ```sh
@@ -49,6 +56,12 @@ Key configuration options in `config.py`:
 - `TOKEN_SUPPLY` - Total token supply for distribution
 - `SNAPSHOT_TIMESTAMP` - Snapshot time for community data
 - `REFERRAL_COMMUNITY_NO_REFERRAL_BOOST` - Toggle referral boost for community members
+
+### Environment Variables
+
+Required environment variables (set in `.env` file):
+
+- `SENTIO_API_KEY` - API key for accessing Sentio endpoint data
 
 ## Todo
 
