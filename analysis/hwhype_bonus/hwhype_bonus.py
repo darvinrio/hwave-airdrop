@@ -92,14 +92,15 @@ post_snapshot = (
     .encode(x2=alt.X2(datum=HWHYPE_SNAPSHOT_DATE))
     .transform_filter(alt.datum.Value > HWHYPE_SNAPSHOT_DATE)
 )
-snapshot_start = alt.Chart(pl.DataFrame({"date": [HWHYPE_SNAPSHOT_DATE]})).mark_rule().encode(
-    x="date:T",
-    tooltip=[alt.Tooltip("date:T", title="Snapshot Date")]
+snapshot_start = (
+    alt.Chart(pl.DataFrame({"date": [HWHYPE_SNAPSHOT_DATE]}))
+    .mark_rule()
+    .encode(x="date:T", tooltip=[alt.Tooltip("date:T", title="Snapshot Date")])
 )
 snapshot_start_label = snapshot_start.mark_text(
     y="height",
-    dy= -10,
-    dx = - 10,
+    dy=-10,
+    dx=-10,
     align="right",
     baseline="bottom",
     text="Snapshot",
