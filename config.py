@@ -37,7 +37,7 @@ this means that if a wallet's hype_invariant is >= 98% of the snapshot hype_inva
 otherwise, it is not eligible
 """
 
-HWHYPE_SNAPSHOT_DATE = datetime.datetime.strptime("2025-08-11", "%Y-%m-%d")
+HWHYPE_SNAPSHOT_DATE = "2025-08-11 00:00:00"
 """
 snapshot date for the hwhype bonus
 set to August 12, 2025

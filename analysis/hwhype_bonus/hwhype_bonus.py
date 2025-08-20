@@ -1,5 +1,4 @@
 import datetime
-from turtle import color, title
 import polars as pl
 from loguru import logger
 import altair as alt
@@ -7,14 +6,18 @@ import altair as alt
 from calc.destruct import destruct_points
 from config import HWHYPE_SNAPSHOT_DATE, THRESHOLD
 
+# export PYTHONPATH=$PYTHONPATH:$(pwd)
+
 TEST_WALLET = "0xFee2D4498085581DDE097b9924E4E3544682D767"
 # TEST_WALLET = "0x47eb9FCe95c1D6755Ff02e3389E2098dCa2f8FF4"
 # TEST_WALLET = "0xa72a8C3aA5911b07E887deE3E86f8f58D39534dE"
 # TEST_WALLET = "0x3cC961AF75174b7378f5afa4df0759De0ded6ca7"
 # TEST_WALLET = "0x1D368f36b268109769910B3D305D6e9Ee9E1D016"
-TEST_WALLET = "0x3922bf5084fB9ABDA908D703760754aa9DA4B70e"
+# TEST_WALLET = "0x3922bf5084fB9ABDA908D703760754aa9DA4B70e"
 chart_width = 600
 chart_height = 300
+
+hwhype_snapshot = datetime.datetime.strptime(HWHYPE_SNAPSHOT_DATE, "%Y-%m-%d %H:%M:%S")
 
 # TODAY = datetime.date.today().isoformat()
 TODAY = datetime.datetime.strptime("2025-08-19", "%Y-%m-%d").isoformat()
@@ -27,7 +30,7 @@ hwhype_hist_df = (
 hwhype_hist_df = destruct_points(hwhype_hist_df, historical=True).sort("date")
 
 snapshot_dist_df = hwhype_hist_df.filter(
-    (pl.col("date") == HWHYPE_SNAPSHOT_DATE)
+    (pl.col("date") == hwhype_snapshot)
 ).select("wallet_address", "hype_invariant")
 
 hwhype_hist_df = (
@@ -49,12 +52,12 @@ hwhype_hist_df = (
     )
 )
 
-# if date < HWHYPE_SNAPSHOT_DATE set 1, else set 1 if hype_invariant >= hype_invariant_snapshot
+# if date < hwhype_snapshot set 1, else set 1 if hype_invariant >= hype_invariant_snapshot
 hwhype_hist_df = hwhype_hist_df.with_columns(
     pl.when(pl.col("hype_invariant_snapshot") == 0)
     .then(pl.lit(0))
     .otherwise(
-        pl.when(pl.col("date") < HWHYPE_SNAPSHOT_DATE)
+        pl.when(pl.col("date") < hwhype_snapshot)
         .then(pl.lit(1))
         .otherwise(
             pl.when(pl.col("hype_invariant") >= pl.col("hype_invariant_snapshot"))
@@ -93,11 +96,11 @@ hwhype_line = (
 )
 post_snapshot = (
     hwhype_line.mark_line(point=True, color="green")
-    .encode(x2=alt.X2(datum=HWHYPE_SNAPSHOT_DATE))
-    .transform_filter(alt.datum.Value > HWHYPE_SNAPSHOT_DATE)
+    .encode(x2=alt.X2(datum=hwhype_snapshot))
+    .transform_filter(alt.datum.Value > hwhype_snapshot)
 )
 snapshot_start = (
-    alt.Chart(pl.DataFrame({"date": [HWHYPE_SNAPSHOT_DATE]}))
+    alt.Chart(pl.DataFrame({"date": [hwhype_snapshot]}))
     .mark_rule()
     .encode(x="date:T", tooltip=[alt.Tooltip("date:T", title="Snapshot Date")])
 )

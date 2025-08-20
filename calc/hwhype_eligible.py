@@ -6,6 +6,9 @@ from cache.proxy import get_account_endpoint_data
 from calc import destruct
 from config import CACHE_DIR, HWHYPE_SNAPSHOT_DATE, REFRESH, THRESHOLD
 
+# @TODO: Update the date to the current date when running the script
+TODAY = datetime.datetime.strptime("2025-08-20", "%Y-%m-%d").isoformat()
+hwhype_snapshot = datetime.datetime.strptime(HWHYPE_SNAPSHOT_DATE, "%Y-%m-%d %H:%M:%S")
 
 def get_hwhype_eligible() -> pl.DataFrame:
 
@@ -17,14 +20,14 @@ def get_hwhype_eligible() -> pl.DataFrame:
 
     hwhype_hist_df = hwhype_hist_df.with_columns(
         pl.lit("hwhype").alias("base_asset")
-    ).filter(pl.col("date") <= datetime.date.today().isoformat())
+    ).filter(pl.col("date") <= TODAY)
 
     # destruct the points in the historical dataframe
     destructed_df = destruct.destruct_points(hwhype_hist_df, historical=True)
 
     # get the snapshot
     snapshot_dist_df = destructed_df.filter(
-        (pl.col("date") == HWHYPE_SNAPSHOT_DATE)
+        (pl.col("date") == hwhype_snapshot)
     ).select("wallet_address", "hype_invariant")
 
     df = (
@@ -52,7 +55,7 @@ def get_hwhype_eligible() -> pl.DataFrame:
         pl.when(pl.col("hype_invariant_snapshot") == 0)
         .then(pl.lit(0))
         .otherwise(
-            pl.when(pl.col("date") < HWHYPE_SNAPSHOT_DATE)
+            pl.when(pl.col("date") < hwhype_snapshot)
             .then(pl.lit(1))
             .otherwise(
                 pl.when(pl.col("hype_invariant") >= pl.col("hype_invariant_snapshot"))
