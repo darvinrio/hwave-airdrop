@@ -72,12 +72,13 @@ Required environment variables (set in `.env` file):
 
 ## Todo
 
-- Add Blacklists
+- ~~Add Blacklists~~
+- Fix Linear Distribution code
 - Add Pendle 5% YT cut and Pendle export
 - Convert to UTC timestamps
-- Add Invariant Checking
-- Add Contracts Detecting
-- ~~Add Historical data~~ ✓ Historical data support implemented
+- Add Invariant Checking, Negative Checking
+- Add Contracts and Integrations
+- ~~Add Historical data~~
 
 ## Project Structure
 
