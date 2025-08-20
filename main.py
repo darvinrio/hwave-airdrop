@@ -1,4 +1,5 @@
 import sys
+from weakref import ref
 from loguru import logger
 import polars as pl
 
@@ -9,6 +10,7 @@ from calc.community import calculate_community_bonus
 from calc.filter import filter_blacklisted_addresses
 from calc.linear_distribute import linear_distribute_token
 from calc.referral import calculate_referral_data
+from calc.top100 import calculate_top100_points
 from config import (
     CACHE_DIR,
     DEFI_ALLOCATION,
@@ -16,6 +18,7 @@ from config import (
     HWHYPE_BONUS_ALLOCATION,
     REFRESH,
     REFRESH_COMMUNITY,
+    TOP_100_REFERRAL_ALLOCATION,
 )
 from utils.millify import fmt_number
 
@@ -132,16 +135,6 @@ logger.info(
     f"Total unique wallet addresses in df_with_referrals: {df_with_referrals.select('wallet_address').n_unique()}"
 )
 
-df_with_referrals.filter(pl.col("referral_rank") <= 100).select(
-    [
-        "wallet_address",
-        "own_referral_code",
-        "total_referred_wave",
-        "total_referred_count",
-        "referral_rank",
-    ]
-).write_csv("output/4a_df_with_referrals_top_100.csv")
-
 # calculate community bonus data
 logger.info("Calculating community bonus data...")
 df_with_community_bonus = calculate_community_bonus(
@@ -169,7 +162,7 @@ final_wave_df.write_csv("output/6_final_defi_wave.csv")
 
 # hwhype eligibility calculation
 hwhype_eligible_df = hwhype_eligible.get_hwhype_eligible()
-hwhype_eligible_df.write_csv("output/7_hwhype_eligible.csv")
+hwhype_eligible_df.write_csv("output/7a_hwhype_eligible.csv")
 
 df_with_hwhype_eligible = final_wave_df.join(
     hwhype_eligible_df.select(
@@ -186,11 +179,24 @@ df_with_hwhype_eligible = final_wave_df.join(
     .alias("hwhype_bonus_eligibility"),
     pl.col("eligible_hype_invariant").fill_null(0.0).alias("eligible_hype_invariant"),
 )
-df_with_hwhype_eligible.write_csv("output/8_final_with_hwhype_eligible.csv")
+df_with_hwhype_eligible.write_csv("output/7_final_with_hwhype_eligible.csv")
+
+# referral bonus eligibility calculation
+referral_bonus_df = calculate_top100_points(df_with_referrals)
+referral_bonus_df.write_csv("output/8a_referral_bonus.csv")
+
+df_with_ref_bonus = df_with_hwhype_eligible.join(
+    referral_bonus_df,
+    on="wallet_address",
+    how="left",
+).with_columns(
+    pl.col("referral_bonus_wave").fill_null(0.0).alias("referral_bonus_wave"),
+)
+df_with_ref_bonus.write_csv("output/8_final_with_referral_bonus.csv")
 
 # linear distribution on wave points
 wave_distributed_df = linear_distribute_token(
-    df_with_hwhype_eligible,
+    df_with_ref_bonus,
     "total_wave",
     DEFI_ALLOCATION,
     "HWAVE",
@@ -205,4 +211,23 @@ hwhype_bonus_distributed_df = linear_distribute_token(
     token_decimals=18,
     distributed_wei_column="hwhype_bonus_hwave_wei",
 )
-hwhype_bonus_distributed_df.write_csv("output/9_final_distributed.csv")
+referral_bonus_distributed_df = linear_distribute_token(
+    hwhype_bonus_distributed_df,
+    "referral_bonus_wave",
+    TOP_100_REFERRAL_ALLOCATION,
+    "HWAVE",
+    token_decimals=18,
+    distributed_wei_column="referral_bonus_hwave_wei",
+)
+referral_bonus_distributed_df.write_csv("output/9_final_distributed.csv")
+
+referral_bonus_distributed_df.select(
+    pl.all().exclude(
+        "hype_invariant",
+        "hwhlp_invariant",
+        "referral_bonus_wave_right",
+        "total_wave_decimal",
+        "eligible_hype_invariant_decimal",
+        "referral_bonus_wave_decimal",
+    )
+).write_csv("export/final_distributed_summary.csv")

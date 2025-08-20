@@ -1,0 +1,60 @@
+import polars as pl
+from loguru import logger
+
+POINT_CLIPPING = 40e6
+REFFERAL_COUNT_CLIPPING = 20
+
+old_min, old_max = 1 / REFFERAL_COUNT_CLIPPING, 1.0
+NEW_MIN, NEW_MAX = 0.5, 1.0
+
+
+def calculate_top100_points(df_with_referrals: pl.DataFrame) -> pl.DataFrame:
+    """
+    Calculate top 100 points based on the latest_df.
+    """
+
+    top100_df = df_with_referrals.filter(pl.col("referral_rank") <= 100).select(
+        [
+            "wallet_address",
+            "own_referral_code",
+            "total_referred_wave",
+            "total_referred_count",
+            "referral_rank",
+        ]
+    )
+
+    top100_df = (
+        top100_df.with_columns(
+            # clip at 40M points (2x mean)
+            pl.col("total_referred_wave")
+            .clip(upper_bound=POINT_CLIPPING)
+            .alias("total_referred_wave_clipped"),
+            # scaling for referral count
+            (
+                (
+                    pl.col("total_referred_count").clip(
+                        upper_bound=REFFERAL_COUNT_CLIPPING
+                    )
+                )
+                / (pl.lit(REFFERAL_COUNT_CLIPPING))
+            ).alias("total_referred_scaling"),
+        )
+        # converting scaling
+        .with_columns(
+            (
+                NEW_MIN
+                + (pl.col("total_referred_scaling") - old_min)
+                * (NEW_MAX - NEW_MIN)
+                / (old_max - old_min)
+            ).alias("total_referred_scaling")
+        )
+        .with_columns(
+            # scale the total_referred_wave_clipped by the referral count scaling
+            (
+                pl.col("total_referred_wave_clipped") * pl.col("total_referred_scaling")
+            ).alias("total_referred_wave_clipped_scaled"),
+        )
+        .rename({"total_referred_wave_clipped_scaled": "referral_bonus_wave"})
+    )
+
+    return top100_df.select(["wallet_address", "referral_bonus_wave"])
