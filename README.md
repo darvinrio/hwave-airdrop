@@ -45,7 +45,11 @@ uv run black .
    1. Linear distribution based on referral performance
 
 3. `2%` Airdropped to early adopters of hwHYPE, with continued holding
-   1. Based on historical holding patterns
+   1. Eligibility Criteria:
+      1. Non-zero `hwhype_invariant` @ `HWHYPE_SNAPSHOT_DATE`
+      2. `hwhype_invariant` after snapshot till TGE date is within `THRESHOLD` of snapshot amount
+   2. Points
+      1. Only points before `HWHYPE_SNAPSHOT_DATE` is eligible for a share of `2%` bonus
 
 ## Configuration
 
@@ -55,7 +59,7 @@ Key configuration options in `config.py`:
 - `REFRESH` - Force refresh of cached data (default: False)
 - `REFRESH_COMMUNITY` - Force refresh of community data (default: False)
 - `TOKEN_SUPPLY` - Total token supply for distribution (100 billion tokens)
-- `SNAPSHOT_TIMESTAMP` - Snapshot time for community data (2025-08-29 00:00:00)
+- `COMMUNITY_SNAPSHOT_TIMESTAMP` - Snapshot time for community data (2025-08-29 00:00:00)
 - `REFERRAL_COMMUNITY_NO_REFERRAL_BOOST` - Toggle referral boost for community members (default: True)
 - `THRESHOLD` - HWHYPE bonus eligibility threshold (0.98 = 98% of snapshot value)
 - `HWHYPE_SNAPSHOT_DATE` - Snapshot date for HWHYPE bonus eligibility (2025-08-11)
@@ -69,7 +73,7 @@ Required environment variables (set in `.env` file):
 ## Todo
 
 - Add Blacklists
-- Add Pendle 5% YT cut
+- Add Pendle 5% YT cut and Pendle export
 - Convert to UTC timestamps
 - Add Invariant Checking
 - Add Contracts Detecting

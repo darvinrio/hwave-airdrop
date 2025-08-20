@@ -15,7 +15,7 @@ REFRESH_COMMUNITY = False
 set to True to refresh community data
 """
 
-SNAPSHOT_TIMESTAMP = "2025-08-29 00:00:00"
+COMMUNITY_SNAPSHOT_TIMESTAMP = "2025-08-29 00:00:00"
 """
 snapshot timestamp for the community data
 """

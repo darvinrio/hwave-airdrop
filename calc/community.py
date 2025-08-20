@@ -2,7 +2,7 @@ import polars as pl
 from loguru import logger
 
 from cache.proxy import get_referral_map_data
-from config import REFERRAL_COMMUNITY_NO_REFERRAL_BOOST, SNAPSHOT_TIMESTAMP
+from config import REFERRAL_COMMUNITY_NO_REFERRAL_BOOST, COMMUNITY_SNAPSHOT_TIMESTAMP
 from sources.api.fetch_endpoint import fetch_and_parse_to_df
 from sources.api.hyperscan_holders_endpoint import fetch_hyperscan_paginated_to_df
 from utils.checksum import safe_checksum_address
@@ -136,10 +136,10 @@ def calculate_community_bonus(
 ) -> pl.DataFrame:
     if refresh:
         now = datetime.now()
-        snapshot_time = datetime.strptime(SNAPSHOT_TIMESTAMP, "%Y-%m-%d %H:%M:%S")
+        snapshot_time = datetime.strptime(COMMUNITY_SNAPSHOT_TIMESTAMP, "%Y-%m-%d %H:%M:%S")
         if now >= snapshot_time:
             logger.info(
-                "Current time is after or equal to SNAPSHOT_TIMESTAMP, not refreshing community data."
+                "Current time is after or equal to COMMUNITY_SNAPSHOT_TIMESTAMP, not refreshing community data."
             )
         else:
             logger.info("Refreshing community data...")
