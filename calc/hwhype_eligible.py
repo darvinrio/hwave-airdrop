@@ -81,9 +81,10 @@ def get_hwhype_eligible() -> pl.DataFrame:
             .alias("hype_invariant_before_snapshot"),
         )
         .with_columns(
-            (pl.col("hwhype_bonus_eligibility") * pl.col("hype_invariant_before_snapshot")).alias(
-                "eligible_hype_invariant"
-            )
+            (
+                pl.col("hwhype_bonus_eligibility")
+                * pl.col("hype_invariant_before_snapshot")
+            ).alias("eligible_hype_invariant")
         )
     )
 

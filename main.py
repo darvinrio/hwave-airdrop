@@ -8,7 +8,14 @@ from calc import destruct, hwhype_eligible
 from calc.community import calculate_community_bonus
 from calc.linear_distribute import linear_distribute_token
 from calc.referral import calculate_referral_data
-from config import CACHE_DIR, DEFI_ALLOCATION, ENABLE_DEBUG, HWHYPE_BONUS_ALLOCATION, REFRESH, REFRESH_COMMUNITY
+from config import (
+    CACHE_DIR,
+    DEFI_ALLOCATION,
+    ENABLE_DEBUG,
+    HWHYPE_BONUS_ALLOCATION,
+    REFRESH,
+    REFRESH_COMMUNITY,
+)
 from utils.millify import fmt_number
 
 logger.remove()
@@ -38,7 +45,9 @@ latest_df.write_csv("output/1_latest.csv")
 
 # log some stats like a boss
 logger.info(f"Total rows in latest_df: {latest_df.height}")
-logger.info(f"Total unique wallet addresses: {latest_df.select('wallet_address').n_unique()}")
+logger.info(
+    f"Total unique wallet addresses: {latest_df.select('wallet_address').n_unique()}"
+)
 unique_wallets_by_asset = latest_df.group_by("base_asset").agg(
     pl.col("wallet_address").n_unique().alias("unique_wallets")
 )
@@ -52,7 +61,9 @@ logger.success("Referral map data fetched successfully.")
 
 # log some stats about referral data
 logger.info(f"Total rows in referral_df: {referral_df.height}")
-logger.info(f"Total unique wallet addresses in referral_df: {referral_df.select('referred_address').n_unique()}")
+logger.info(
+    f"Total unique wallet addresses in referral_df: {referral_df.select('referred_address').n_unique()}"
+)
 logger.info(
     f"Total unique referral codes in referral_df: {referral_df.select('referral_code').n_unique()}"
 )
@@ -66,7 +77,9 @@ logger.success("Destructed data calculated successfully.")
 # log some stats about destructed data
 logger.info(f"Total rows in destructed_df: {destructed_df.height}")
 total_defi_wave = destructed_df.select("defi_wave").sum().item()
-logger.info(f"Total DeFi WAVE points in destructed_df: {fmt_number(total_defi_wave)} [{total_defi_wave}]")
+logger.info(
+    f"Total DeFi WAVE points in destructed_df: {fmt_number(total_defi_wave)} [{total_defi_wave}]"
+)
 # assert unique wallet addresses in destructed_df match latest_df
 assert (
     destructed_df.select("wallet_address").n_unique()
@@ -162,17 +175,29 @@ df_with_hwhype_eligible = final_wave_df.join(
     on="wallet_address",
     how="left",
 ).with_columns(
-    pl.col("hwhype_bonus_eligibility").fill_null(False).cast(pl.Boolean).alias("hwhype_bonus_eligibility"),
+    pl.col("hwhype_bonus_eligibility")
+    .fill_null(False)
+    .cast(pl.Boolean)
+    .alias("hwhype_bonus_eligibility"),
     pl.col("eligible_hype_invariant").fill_null(0.0).alias("eligible_hype_invariant"),
 )
 df_with_hwhype_eligible.write_csv("output/8_final_with_hwhype_eligible.csv")
 
 # linear distribution on wave points
 wave_distributed_df = linear_distribute_token(
-        df_with_hwhype_eligible, "total_wave", DEFI_ALLOCATION, "HWAVE", token_decimals=18, distributed_wei_column="defi_hwave_wei"
-    )
+    df_with_hwhype_eligible,
+    "total_wave",
+    DEFI_ALLOCATION,
+    "HWAVE",
+    token_decimals=18,
+    distributed_wei_column="defi_hwave_wei",
+)
 hwhype_bonus_distributed_df = linear_distribute_token(
-        wave_distributed_df, "eligible_hype_invariant", HWHYPE_BONUS_ALLOCATION, "HWAVE", token_decimals=18, distributed_wei_column="hwhype_bonus_hwave_wei"
-    )
+    wave_distributed_df,
+    "eligible_hype_invariant",
+    HWHYPE_BONUS_ALLOCATION,
+    "HWAVE",
+    token_decimals=18,
+    distributed_wei_column="hwhype_bonus_hwave_wei",
+)
 hwhype_bonus_distributed_df.write_csv("output/9_final_distributed.csv")
-
