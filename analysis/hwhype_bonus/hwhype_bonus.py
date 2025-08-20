@@ -73,12 +73,21 @@ hwhype_hist_df = hwhype_hist_df.with_columns(
     .cast(pl.Boolean)
     .all()
     .over("wallet_address")
-    .alias("eligible_sum")
+    .alias("eligible_sum"),
+    
+    
+    (pl.when(pl.col("date") <= hwhype_snapshot)
+        .then(pl.col("hype_invariant"))
+        .otherwise(0.0))
+    .sum()
+    .over("wallet_address")
+    .alias("hype_invariant_before_snapshot"),
 )
 
 logger.debug(hwhype_hist_df.filter(pl.col("wallet_address") == TEST_WALLET).head(30))
 
 plot_df = hwhype_hist_df.filter(pl.col("wallet_address") == TEST_WALLET)
+plot_df.write_csv("analysis/hwhype_bonus/hwhype_bonus_test.csv")
 eligibility = plot_df.select(
     pl.col("eligible_sum").first().alias("eligible_sum")
 ).item()

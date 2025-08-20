@@ -67,7 +67,15 @@ def get_hwhype_eligible() -> pl.DataFrame:
     )
     # boolean sum of eligible
     df = df.group_by("wallet_address").agg(
-        pl.col("eligible").cast(pl.Boolean).all().alias("eligibility")
+        pl.col("eligible").cast(pl.Boolean).all().alias("eligibility"),
+        # sum of hype_invariant before snapshot date
+        (            
+            pl.when(pl.col("date") <= hwhype_snapshot)
+                .then(pl.col("hype_invariant"))
+                .otherwise(0.0)
+        ).sum().alias("hype_invariant_before_snapshot"),
+    ).with_columns(
+        (pl.col("eligibility")* pl.col("hype_invariant_before_snapshot")).alias("eligible_hype_invariant")
     )
-
+    
     return df
