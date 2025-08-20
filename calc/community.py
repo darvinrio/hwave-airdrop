@@ -136,7 +136,9 @@ def calculate_community_bonus(
 ) -> pl.DataFrame:
     if refresh:
         now = datetime.now()
-        snapshot_time = datetime.strptime(COMMUNITY_SNAPSHOT_TIMESTAMP, "%Y-%m-%d %H:%M:%S")
+        snapshot_time = datetime.strptime(
+            COMMUNITY_SNAPSHOT_TIMESTAMP, "%Y-%m-%d %H:%M:%S"
+        )
         if now >= snapshot_time:
             logger.info(
                 "Current time is after or equal to COMMUNITY_SNAPSHOT_TIMESTAMP, not refreshing community data."

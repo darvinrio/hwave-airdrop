@@ -29,9 +29,9 @@ hwhype_hist_df = (
 )
 hwhype_hist_df = destruct_points(hwhype_hist_df, historical=True).sort("date")
 
-snapshot_dist_df = hwhype_hist_df.filter(
-    (pl.col("date") == hwhype_snapshot)
-).select("wallet_address", "hype_invariant")
+snapshot_dist_df = hwhype_hist_df.filter((pl.col("date") == hwhype_snapshot)).select(
+    "wallet_address", "hype_invariant"
+)
 
 hwhype_hist_df = (
     hwhype_hist_df.join(
@@ -74,11 +74,11 @@ hwhype_hist_df = hwhype_hist_df.with_columns(
     .all()
     .over("wallet_address")
     .alias("eligible_sum"),
-    
-    
-    (pl.when(pl.col("date") <= hwhype_snapshot)
+    (
+        pl.when(pl.col("date") <= hwhype_snapshot)
         .then(pl.col("hype_invariant"))
-        .otherwise(0.0))
+        .otherwise(0.0)
+    )
     .sum()
     .over("wallet_address")
     .alias("hype_invariant_before_snapshot"),

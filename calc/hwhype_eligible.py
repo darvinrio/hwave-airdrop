@@ -10,6 +10,7 @@ from config import CACHE_DIR, HWHYPE_SNAPSHOT_DATE, REFRESH, THRESHOLD
 TODAY = datetime.datetime.strptime("2025-08-20", "%Y-%m-%d").isoformat()
 hwhype_snapshot = datetime.datetime.strptime(HWHYPE_SNAPSHOT_DATE, "%Y-%m-%d %H:%M:%S")
 
+
 def get_hwhype_eligible() -> pl.DataFrame:
 
     # fetch hwhype historical data
@@ -26,9 +27,9 @@ def get_hwhype_eligible() -> pl.DataFrame:
     destructed_df = destruct.destruct_points(hwhype_hist_df, historical=True)
 
     # get the snapshot
-    snapshot_dist_df = destructed_df.filter(
-        (pl.col("date") == hwhype_snapshot)
-    ).select("wallet_address", "hype_invariant")
+    snapshot_dist_df = destructed_df.filter((pl.col("date") == hwhype_snapshot)).select(
+        "wallet_address", "hype_invariant"
+    )
 
     df = (
         # join the snapshot distribution with the destructed dataframe
@@ -66,16 +67,24 @@ def get_hwhype_eligible() -> pl.DataFrame:
         .alias("eligible")
     )
     # boolean sum of eligible
-    df = df.group_by("wallet_address").agg(
-        pl.col("eligible").cast(pl.Boolean).all().alias("eligibility"),
-        # sum of hype_invariant before snapshot date
-        (            
-            pl.when(pl.col("date") <= hwhype_snapshot)
+    df = (
+        df.group_by("wallet_address")
+        .agg(
+            pl.col("eligible").cast(pl.Boolean).all().alias("eligibility"),
+            # sum of hype_invariant before snapshot date
+            (
+                pl.when(pl.col("date") <= hwhype_snapshot)
                 .then(pl.col("hype_invariant"))
                 .otherwise(0.0)
-        ).sum().alias("hype_invariant_before_snapshot"),
-    ).with_columns(
-        (pl.col("eligibility")* pl.col("hype_invariant_before_snapshot")).alias("eligible_hype_invariant")
+            )
+            .sum()
+            .alias("hype_invariant_before_snapshot"),
+        )
+        .with_columns(
+            (pl.col("eligibility") * pl.col("hype_invariant_before_snapshot")).alias(
+                "eligible_hype_invariant"
+            )
+        )
     )
-    
+
     return df
