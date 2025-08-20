@@ -6,6 +6,7 @@ from analysis.hwhype_bonus import hwhype_bonus
 from cache.proxy import get_account_endpoint_data, get_referral_map_data
 from calc import destruct, hwhype_eligible
 from calc.community import calculate_community_bonus
+from calc.filter import filter_blacklisted_addresses
 from calc.linear_distribute import linear_distribute_token
 from calc.referral import calculate_referral_data
 from config import (
@@ -40,8 +41,11 @@ logger.success("Data fetched successfully.")
 # concatenate the two dataframes and add a base_asset column
 hwhlp_df = hwhlp_df.with_columns(pl.lit("hwhlp").alias("base_asset"))
 hwhype_df = hwhype_df.with_columns(pl.lit("hwhype").alias("base_asset"))
-latest_df = pl.concat([hwhype_df, hwhlp_df], how="vertical")
+pre_filter_latest_df = pl.concat([hwhype_df, hwhlp_df], how="vertical")
+pre_filter_latest_df.write_csv("output/1a_pre_filter_latest.csv")
+latest_df = filter_blacklisted_addresses(pre_filter_latest_df)
 latest_df.write_csv("output/1_latest.csv")
+
 
 # log some stats like a boss
 logger.info(f"Total rows in latest_df: {latest_df.height}")
@@ -146,6 +150,7 @@ df_with_community_bonus = calculate_community_bonus(
 df_with_community_bonus.write_csv("output/5_df_with_community_bonus.csv")
 logger.success("Community bonus data calculated successfully.")
 
+# sum all wave points
 final_wave_df = df_with_community_bonus.with_columns(
     pl.sum_horizontal(
         [
