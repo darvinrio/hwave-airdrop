@@ -12,6 +12,7 @@ def linear_distribute_token(
     token_amount: float,
     token_name: str,
     token_decimals: int = 18,
+    distributed_wei_column: str = None,
 ) -> pl.DataFrame:
     """
     Distribute tokens to users based on their proportional share in a DataFrame column.
@@ -39,7 +40,8 @@ def linear_distribute_token(
 
     decimal_adj = Decimal(f"1e{token_decimals}")
     token_amount_wei = Decimal(token_amount) * decimal_adj
-    distributed_wei_column = f"distributed_{token_name.lower()}_wei"
+    if distributed_wei_column is None:
+        distributed_wei_column = f"distributed_{token_name.lower()}_wei"
     logger.info(f"Distributing {token_amount} {token_name} ({token_amount_wei} wei)")
 
     df = df.with_columns(pl.col(col).cast(pl.Decimal()).alias(f"{col}_decimal"))

@@ -15,7 +15,6 @@ def destruct_points(df: pl.DataFrame, historical: bool = False) -> pl.DataFrame:
     Returns:
         pl.DataFrame: DataFrame with destructed points.
     """
-    logger.info("Destructing points from DataFrame...")
     des_df = df.with_columns(
         [
             # Extract hype_invariant points

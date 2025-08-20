@@ -247,6 +247,7 @@ dependencies = [
     { name = "eth-hash" },
     { name = "jmespath" },
     { name = "loguru" },
+    { name = "millify" },
     { name = "polars" },
     { name = "requests" },
 ]
@@ -260,6 +261,7 @@ requires-dist = [
     { name = "eth-hash", specifier = ">=0.7.1" },
     { name = "jmespath", specifier = ">=1.0.1" },
     { name = "loguru", specifier = ">=0.7.3" },
+    { name = "millify", specifier = ">=0.1.1" },
     { name = "polars", specifier = ">=1.32.2" },
     { name = "requests", specifier = ">=2.32.4" },
 ]
@@ -391,6 +393,12 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/82/78/fedb03c7d5380df2427038ec8d973587e90561b2d90cd472ce9254cf348b/MarkupSafe-3.0.2-cp313-cp313t-win32.whl", hash = "sha256:ba8062ed2cf21c07a9e295d5b8a2a5ce678b913b45fdf68c32d95d6c1291e0b6", size = 15208 },
     { url = "https://files.pythonhosted.org/packages/4f/65/6079a46068dfceaeabb5dcad6d674f5f5c61a6fa5673746f42a9f4c233b3/MarkupSafe-3.0.2-cp313-cp313t-win_amd64.whl", hash = "sha256:e444a31f8db13eb18ada366ab3cf45fd4b31e4db1236a4448f68778c1d1a5a2f", size = 15739 },
 ]
+
+[[package]]
+name = "millify"
+version = "0.1.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/c9/60/f81b9440107ac22cd8fa36924e194bb258b01aaa5484b8693eba2b542300/millify-0.1.1.tar.gz", hash = "sha256:619defdc98b6d23f941b5ce4aaf4bf87a0e0f64cd0446ffa299be94486597f1a", size = 1219 }
 
 [[package]]
 name = "mypy-extensions"

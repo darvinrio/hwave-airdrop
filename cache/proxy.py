@@ -1,5 +1,5 @@
 import os
-from venv import logger
+from loguru import logger
 from dotenv import load_dotenv
 import polars as pl
 
@@ -36,7 +36,7 @@ def get_account_endpoint_data(
             cache_dir, f"1_{source}__endpoint_account_historical_staging.csv"
         )
     if os.path.exists(cache_path) and not refresh:
-        logger.info(f"Loading cached data from {cache_path}")
+        logger.debug(f"Loading cached data from {cache_path}")
         return pl.read_csv(cache_path)
     hwhype_endpoint = (
         f"https://endpoint.sentio.xyz/swell-network/{source}/account_latest_endpoint"
@@ -74,7 +74,7 @@ def get_referral_map_data(refresh=False, cache_dir="cache/data"):
     os.makedirs(cache_dir, exist_ok=True)
     cache_path = os.path.join(cache_dir, "2_hyperwave_referrals.csv")
     if os.path.exists(cache_path) and not refresh:
-        logger.info(f"Loading cached data from {cache_path}")
+        logger.debug(f"Loading cached data from {cache_path}")
         return pl.read_csv(cache_path)
 
     referral_endpoint = "https://referral-service-api.hyperwavefi.xyz/api/v1/internal/referral/leaderboard"
@@ -82,7 +82,7 @@ def get_referral_map_data(refresh=False, cache_dir="cache/data"):
         referral_endpoint,
     )
     if referral_df.is_empty():
-        logger.warning("hwhype sentio api return empty df, not updating data")
+        logger.warning("Referral Api return empty df, not updating data")
         return None
     referral_df.write_csv(cache_path)
     logger.info(f"Fetched and cached data to {cache_path}")

@@ -13,3 +13,6 @@ wheels/
 # Cache 
 cache/data
 output
+
+# Logs
+logs/

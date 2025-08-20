@@ -17,7 +17,7 @@ def get_hwhype_eligible() -> pl.DataFrame:
     hwhype_hist_df = get_account_endpoint_data(
         "hwhype_999", historical=True, refresh=REFRESH, cache_dir=CACHE_DIR
     )
-    hwhype_hist_df.write_csv("output/6a_hwhype_hist_df.csv")
+    hwhype_hist_df.write_csv("output/7a_hwhype_hist_df.csv")
 
     hwhype_hist_df = hwhype_hist_df.with_columns(
         pl.lit("hwhype").alias("base_asset")
@@ -70,7 +70,7 @@ def get_hwhype_eligible() -> pl.DataFrame:
     df = (
         df.group_by("wallet_address")
         .agg(
-            pl.col("eligible").cast(pl.Boolean).all().alias("eligibility"),
+            pl.col("eligible").cast(pl.Boolean).all().alias("hwhype_bonus_eligibility"),
             # sum of hype_invariant before snapshot date
             (
                 pl.when(pl.col("date") <= hwhype_snapshot)
@@ -81,7 +81,7 @@ def get_hwhype_eligible() -> pl.DataFrame:
             .alias("hype_invariant_before_snapshot"),
         )
         .with_columns(
-            (pl.col("eligibility") * pl.col("hype_invariant_before_snapshot")).alias(
+            (pl.col("hwhype_bonus_eligibility") * pl.col("hype_invariant_before_snapshot")).alias(
                 "eligible_hype_invariant"
             )
         )

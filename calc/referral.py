@@ -5,7 +5,6 @@ from loguru import logger
 def calculate_referral_data(
     latest_df: pl.DataFrame, referral_df: pl.DataFrame
 ) -> pl.DataFrame:
-    logger.info("Calculating referral data...")
 
     # logger.debug("Latest DataFrame:")
     # logger.debug(latest_df.head())
@@ -17,7 +16,7 @@ def calculate_referral_data(
         referral_df, how="left", left_on="wallet_address", right_on="referred_address"
     ).select(pl.all().exclude("points"))
 
-    logger.info("Concatenated referral data with latest DataFrame.")
+    # logger.info("Concatenated referral data with latest DataFrame.")
     # logger.debug(concat_df.head())
 
     # find total points per referred_address
@@ -28,7 +27,7 @@ def calculate_referral_data(
         pl.col("wallet_address").count().alias("total_referred_count"),
     )
 
-    logger.info("Calculated total points per referred address.")
+    # logger.info("Calculated total points per referred address.")
     # logger.debug(total_referred_points_df.head())
 
     # join total points back to the main DataFrame

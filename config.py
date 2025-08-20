@@ -1,4 +1,7 @@
-import datetime
+ENABLE_DEBUG = False
+"""
+set to True to enable debug logging
+"""
 
 CACHE_DIR = "cache/data"
 """
@@ -28,6 +31,15 @@ if true, internally -> 0.05 multiplier is subtracted from referral based communi
 
 # final token supply
 TOKEN_SUPPLY = 100_000_000_000
+DEFI_ALLOCATION = 0.13 * TOKEN_SUPPLY
+HWHYPE_BONUS_ALLOCATION = 0.02 * TOKEN_SUPPLY
+TOP_100_REFERRAL_ALLOCATION = 0.01 * TOKEN_SUPPLY
+"""
+ref: https://docs.hyperwavefi.xyz/dao/season-1-points-program
+- 13% of total token supply is allocated to DeFi positions
+- 2% of total token supply is allocated to HWHYPE bonus
+- 1% of total token supply is allocated to top 100 referrals
+"""
 
 THRESHOLD = 0.98
 """
