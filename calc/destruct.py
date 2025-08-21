@@ -6,7 +6,9 @@ from calc.pendle_cut import process_pendle_yt_cut
 from config import DECIMAL_PRECISION, PENDLE_YT_CUT
 
 
-def destruct_points(df: pl.DataFrame, historical: bool = False, protocol: bool = False) -> pl.DataFrame:
+def destruct_points(
+    df: pl.DataFrame, historical: bool = False, protocol: bool = False
+) -> pl.DataFrame:
     """
     Destructs the points in the DataFrame into separate columns for each point type.
     This function extracts specific point types from the 'points' column and creates

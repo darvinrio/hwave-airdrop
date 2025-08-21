@@ -63,4 +63,10 @@ decimal precision for the token distribution calculations
 """
 
 PENDLE_YT_CUT = True
+"""Pendle YT Cut configuration
+set to True to apply Pendle YT Cut
+"""
 PENDLE_TREASURY_ADDRESS = "0xC328dFcD2C8450e2487a91daa9B75629075b7A43"
+"""
+PENDLE_TREASURY_ADDRESS is the address of the Pendle treasury multisig
+"""

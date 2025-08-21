@@ -4,12 +4,22 @@ from loguru import logger
 from config import DECIMAL_PRECISION, PENDLE_TREASURY_ADDRESS
 from utils.millify import fmt_number
 
+
 def process_pendle_yt_cut(df: pl.DataFrame) -> pl.DataFrame:
-    
+    """
+    Apply Pendle YT Cut to the DataFrame.
+    This function filters the DataFrame for Pendle YT protocols, applies a 5% cut to the wave values,
+    and adds a row for the Pendle multisig with the total cut amount.
+    Args:
+        df (pl.DataFrame): Input DataFrame containing wallet addresses, protocol IDs, and wave values.
+    Returns:
+        pl.DataFrame: Processed DataFrame with the Pendle YT Cut applied and an additional row for the Pendle multisig.
+    """
+
     protocols = df.select("protocol_id").unique().to_series()
     protocols = protocols.filter(protocols.str.contains("pendleyt")).to_list()
     logger.info(f"Processing Pendle YT Cut for protocols: {protocols}")
-    
+
     out_df = df.with_columns(
         pl.when(pl.col("protocol_id").is_in(protocols))
         .then(pl.col("wave") * 0.95)
@@ -17,21 +27,30 @@ def process_pendle_yt_cut(df: pl.DataFrame) -> pl.DataFrame:
         .cast(pl.Decimal(None, DECIMAL_PRECISION))
         .alias("wave")
     )
-    
-    pendles_cut = df.filter(pl.col("protocol_id").is_in(protocols)).select("wave").sum().with_columns(
-        (pl.col("wave")*0.05).cast(pl.Decimal(None, DECIMAL_PRECISION))
-    ).item()
-    logger.info(f"Pendle YT Cut applied. Points to Pendle Treasury {fmt_number(pendles_cut)} ({pendles_cut})")
-    
-    # add row for with pendle multisig 
-    pendle_multisig_row = pl.DataFrame({
-        "wallet_address": [PENDLE_TREASURY_ADDRESS],
-        "protocol_id": ["pendleyt_cut"],
-        "wave": [pendles_cut]
-    })
+
+    pendles_cut = (
+        df.filter(pl.col("protocol_id").is_in(protocols))
+        .select("wave")
+        .sum()
+        .with_columns((pl.col("wave") * 0.05).cast(pl.Decimal(None, DECIMAL_PRECISION)))
+        .item()
+    )
+    logger.info(
+        f"Pendle YT Cut applied. Points to Pendle Treasury {fmt_number(pendles_cut)} ({pendles_cut})"
+    )
+
+    # add row for with pendle multisig
+    pendle_multisig_row = pl.DataFrame(
+        {
+            "wallet_address": [PENDLE_TREASURY_ADDRESS],
+            "protocol_id": ["pendleyt_cut"],
+            "wave": [pendles_cut],
+        }
+    )
     out_df = pl.concat([out_df, pendle_multisig_row], how="diagonal")
-    
+
     return out_df
+
 
 if __name__ == "__main__":
     # Example usage
@@ -40,6 +59,8 @@ if __name__ == "__main__":
         "protocol_id": ["pendleyt1", "pendleyt2", "pendlelp1"],
         "wave": [100.0, 200.0, 500.0],
     }
-    df = pl.DataFrame(sample_data, schema_overrides={"wave": pl.Decimal(None, DECIMAL_PRECISION)})
+    df = pl.DataFrame(
+        sample_data, schema_overrides={"wave": pl.Decimal(None, DECIMAL_PRECISION)}
+    )
     processed_df = process_pendle_yt_cut(df)
     print(processed_df)
