@@ -75,10 +75,12 @@ Required environment variables (set in `.env` file):
 - ~~Add Blacklists~~
 - ~~Fix Linear Distribution code~~
 - ~~Fix Decimal Precision to a constant~~
-- Add Pendle 5% YT cut and Pendle export
+- ~~Add Pendle 5% YT cut~~
+- Pendle 5% cut, expand to all points and historical
+- Pendle export
 - Convert to UTC timestamps
 - Add Invariant Checking, Negative Checking
-- Add Contracts and Integrations
+- Add Contracts and Integrations detection
 - ~~Add Historical data~~
 
 ## Project Structure
