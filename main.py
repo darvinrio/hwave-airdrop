@@ -3,7 +3,6 @@ from weakref import ref
 from loguru import logger
 import polars as pl
 
-from analysis.hwhype_bonus import hwhype_bonus
 from cache.proxy import get_account_endpoint_data, get_referral_map_data
 from calc import destruct, hwhype_eligible
 from calc.community import calculate_community_bonus
