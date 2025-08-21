@@ -43,6 +43,7 @@ def linear_distribute_token(
     if distributed_wei_column is None:
         distributed_wei_column = f"distributed_{token_name.lower()}_wei"
     logger.info(f"Distributing {token_amount} {token_name} ({token_amount_wei} wei)")
+    logger.debug("#" * 100)
 
     df = df.with_columns(pl.col(col).cast(pl.Decimal()).alias(f"{col}_decimal"))
 
@@ -75,19 +76,19 @@ def linear_distribute_token(
     # Calculate sum of distributed tokens
     sum_distributed_wei = df.select(pl.col(distributed_wei_column).sum()).item()
 
-    logger.info("Level 1 distribution done")
-    logger.info(f"Total {token_name} distributed in wei: {sum_distributed_wei}")
+    logger.debug("Level 1 distribution done")
+    logger.debug(f"Total {token_name} distributed in wei: {sum_distributed_wei}")
     logger.info(
         f"Total {token_name} distributed in {token_decimals} decimals: {sum_distributed_wei / decimal_adj}"
     )
 
     if sum_distributed_wei == token_amount_wei:
-        logger.info("Level 1 distribution successful")
+        logger.debug("Level 1 distribution successful")
         return df
     else:
-        logger.info("Level 1 distribution failed")
-        logger.info(f"Difference WEI: {token_amount_wei - sum_distributed_wei}")
-        logger.info(
+        logger.debug("Level 1 distribution failed")
+        logger.debug(f"Difference WEI: {token_amount_wei - sum_distributed_wei}")
+        logger.debug(
             f"Difference: {(token_amount_wei - sum_distributed_wei) / decimal_adj}"
         )
 
@@ -118,16 +119,16 @@ def linear_distribute_token(
             str(df.select(pl.col(distributed_wei_column).sum()).item())
         )
 
-        logger.info(
+        logger.debug(
             f"After redistribution, TOTAL {token_name} WEI DISTRIBUTED: {sum_distributed_wei}"
         )
-        logger.info(
+        logger.debug(
             f"After redistribution, TOTAL {token_name} DISTRIBUTED: {sum_distributed_wei / decimal_adj}"
         )
-        logger.info(
+        logger.debug(
             f"Difference after redistribution WEI: {token_amount_wei - sum_distributed_wei}"
         )
-        logger.info(
+        logger.debug(
             f"Difference after redistribution: {(token_amount_wei - sum_distributed_wei) / decimal_adj}"
         )
 
@@ -138,7 +139,16 @@ if __name__ == "__main__":
     logger.warning("This module is not intended to be run directly.")
     logger.warning("Please import it in your main application.")
 
-    top100_df = pl.read_csv("output/4a_df_with_referrals_top_100.csv")
+    df_with_referrals = pl.read_csv("output/4_df_with_referrals.csv")
+    top100_df = df_with_referrals.filter(pl.col("referral_rank") <= 100).select(
+        [
+            "wallet_address",
+            "own_referral_code",
+            "total_referred_wave",
+            "total_referred_count",
+            "referral_rank",
+        ]
+    )
     distributed_df = linear_distribute_token(
         top100_df, "total_referred_wave", 1_000_000, "Lord", token_decimals=18
     )
