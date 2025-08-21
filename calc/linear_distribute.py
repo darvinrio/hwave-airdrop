@@ -44,39 +44,29 @@ def linear_distribute_token(
     token_amount_wei = Decimal(token_amount) * decimal_adj
     if distributed_wei_column is None:
         distributed_wei_column = f"distributed_{token_name.lower()}_wei"
-    logger.info(f"Distributing {token_amount}({fmt_number(token_amount)}) {token_name} ({token_amount_wei} wei)")
+    logger.info(
+        f"Distributing {token_amount}({fmt_number(token_amount)}) {token_name} ({token_amount_wei} wei)"
+    )
     logger.debug("#" * 100)
 
-    df = df.with_columns(pl.col(col).cast(pl.Decimal()).alias(f"{col}_decimal"))
+    df = df.sort(col, descending=True)
+    points = df[col].to_list()
+    points_decimal = [Decimal(str(point)) for point in points]
 
     # Calculate total points
-    total_points_decimal = df.select(pl.col(f"{col}_decimal").sum()).item()
+    total_points_decimal = sum(points_decimal)
     logger.debug(f"Total points in column '{col}': {total_points_decimal}")
 
     # Level 1 distribution: calculate proportional shares rounded down
-    df = df.with_columns(
-        (
-            pl.col(f"{col}_decimal")
-            * pl.lit(token_amount_wei)
-            / pl.lit(total_points_decimal)
-        ).alias(distributed_wei_column)
-    )
-
-    def quantize(x: Decimal) -> Decimal:
-        return x.quantize(Decimal("1"), rounding="ROUND_DOWN")
-
-    df = df.with_columns(
-        pl.col(distributed_wei_column)
-        .map_elements(lambda x: quantize(x), return_dtype=pl.Decimal())
-        .alias(distributed_wei_column)
-    )
+    ratio = token_amount_wei / total_points_decimal
+    amts_wei = [str(int(point * ratio)) for point in points_decimal]
+    df = df.with_columns(pl.Series(distributed_wei_column, amts_wei))
     logger.debug(df.head(10))
 
     # Sort by distributed amount (descending)
-    df = df.sort(distributed_wei_column, descending=True)
 
     # Calculate sum of distributed tokens
-    sum_distributed_wei = df.select(pl.col(distributed_wei_column).sum()).item()
+    sum_distributed_wei = sum(Decimal(x) for x in df[distributed_wei_column].to_list())
 
     logger.debug("Level 1 distribution done")
     logger.debug(f"Total {token_name} distributed in wei: {sum_distributed_wei}")
@@ -96,31 +86,21 @@ def linear_distribute_token(
 
         # Level 2 distribution
         excess_wei = token_amount_wei - sum_distributed_wei
-
         if excess_wei < 0:
             raise ValueError("Excess wei is negative. Check your calculations.")
-
-        excess_int = int(excess_wei)
-
-        # Create a row number column to identify top addresses
-        df = df.with_row_index("row_num")
-
+        amts_wei = df[distributed_wei_column].to_list()
         # Add 1 wei to the top addresses (those with row_num < excess_int)
-        df = df.with_columns(
-            pl.when(pl.col("row_num") < excess_int)
-            .then(pl.col(distributed_wei_column) + 1)
-            .otherwise(pl.col(distributed_wei_column))
-            .alias(distributed_wei_column)
-        )
-
-        # Remove the temporary row number column
-        df = df.drop("row_num")
+        new_amts_wei = [
+            str(Decimal(x) + Decimal(1)) if i < excess_wei else x
+            for i, x in enumerate(amts_wei)
+        ]
+        df = df.with_columns(pl.Series(distributed_wei_column, new_amts_wei))
 
         # Final verification
-        sum_distributed_wei = Decimal(
-            str(df.select(pl.col(distributed_wei_column).sum()).item())
+        sum_distributed_wei = sum(
+            Decimal(x) for x in df[distributed_wei_column].to_list()
         )
-        diff_wei = token_amount_wei - sum_distributed_wei 
+        diff_wei = token_amount_wei - sum_distributed_wei
 
         logger.debug(
             f"After redistribution, TOTAL {token_name} WEI DISTRIBUTED: {sum_distributed_wei} ({sum_distributed_wei / decimal_adj})"
@@ -129,9 +109,7 @@ def linear_distribute_token(
             f"Difference after redistribution WEI: {diff_wei} ({(diff_wei) / decimal_adj})"
         )
         if sum_distributed_wei != token_amount_wei:
-            logger.error(
-                f"Final distribution mismatch: Diff {diff_wei}"
-            )
+            logger.error(f"Final distribution mismatch: Diff {diff_wei}")
             logger.error(
                 f"{sum_distributed_wei} wei distributed, expected {token_amount_wei} wei ()"
             )
@@ -162,3 +140,22 @@ if __name__ == "__main__":
     )
     logger.info(distributed_df.head(10))
     logger.info(distributed_df.shape)
+    distributed_df.write_csv("calc/top100_distributed.csv")
+
+
+# ┌─────────────────────────────────┬───────────────────┬─────────────────────┬──────────────────────┬───────────────┬──────────────────────────┐
+# │ wallet_address                  ┆ own_referral_code ┆ total_referred_wave ┆ total_referred_count ┆ referral_rank ┆ distributed_lord_wei     │
+# │ ---                             ┆ ---               ┆ ---                 ┆ ---                  ┆ ---           ┆ ---                      │
+# │ str                             ┆ str               ┆ f64                 ┆ i64                  ┆ i64           ┆ str                      │
+# ╞═════════════════════════════════╪═══════════════════╪═════════════════════╪══════════════════════╪═══════════════╪══════════════════════════╡
+# │ 0x9c919bd5222dA7E44AD276D3E98a… ┆ CODE11            ┆ 2.7133e8            ┆ 14                   ┆ 1             ┆ 171849037622280494087535 │
+# │ 0x17FC9786B2f98de35F5447CE70D4… ┆ MAJOR             ┆ 2.2197e8            ┆ 24                   ┆ 2             ┆ 140586953399859136047536 │
+# │ 0x75Fe1A3096AeD9164161022Ed256… ┆ ILHYUN            ┆ 2.0817e8            ┆ 179                  ┆ 3             ┆ 131849744115280625467163 │
+# │ 0x36B5a505C528159E6b70bBaB08C6… ┆ OTT1              ┆ 9.2672e7            ┆ 24                   ┆ 4             ┆ 58695372074053351399183  │
+# │ 0xc05A688B323bd483f79b0DBDF94d… ┆ HYPERWAVE1        ┆ 4.2423e7            ┆ 2                    ┆ 5             ┆ 26869013053967846615599  │
+# │ 0xAd90f2350466104180049d297071… ┆ HYPERLIQUIDINDO   ┆ 3.8392e7            ┆ 61                   ┆ 6             ┆ 24315892429392395853839  │
+# │ 0x93b05fa4DBf106F90Dc6D1c7d6A3… ┆ STRONGD           ┆ 3.4854e7            ┆ 1                    ┆ 7             ┆ 22075484219834381204858  │
+# │ 0x23671117dbbc647C65177565DAAb… ┆ HYPERTIGER        ┆ 3.4030e7            ┆ 1                    ┆ 8             ┆ 21553579073225850713129  │
+# │ 0xe1e912081323EC77bC730993fFe6… ┆ PHEN              ┆ 3.3254e7            ┆ 3                    ┆ 9             ┆ 21062092336471218199764  │
+# │ 0xf08214cbe3527cf4FD65bfcE128e… ┆ GI0LD             ┆ 2.8552e7            ┆ 1                    ┆ 10            ┆ 18083975570023529832155  │
+# └─────────────────────────────────┴───────────────────┴─────────────────────┴──────────────────────┴───────────────┴──────────────────────────
