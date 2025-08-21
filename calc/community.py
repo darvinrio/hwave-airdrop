@@ -156,7 +156,10 @@ def calculate_community_bonus(
             pl.col("multiplier").sum().round(2).alias("community_multiplier"),
             pl.col("metadata_id").unique().alias("metadata_ids"),
         )
-        .with_columns(pl.col("metadata_ids").list.join(",").alias("metadata_ids"))
+        .with_columns(pl.col("metadata_ids")
+            .list.sort()
+            .list.join(",")
+            .alias("metadata_ids"))
     )
     community_bonus_agg_df.write_csv("output/5b_community_bonus_agg.csv")
 

@@ -73,7 +73,8 @@ Required environment variables (set in `.env` file):
 ## Todo
 
 - ~~Add Blacklists~~
-- Fix Linear Distribution code
+- ~~Fix Linear Distribution code~~
+- Fix Decimal Precision to a constant
 - Add Pendle 5% YT cut and Pendle export
 - Convert to UTC timestamps
 - Add Invariant Checking, Negative Checking
