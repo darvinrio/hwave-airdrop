@@ -61,3 +61,6 @@ DECIMAL_PRECISION = 6
 """
 decimal precision for the token distribution calculations
 """
+
+PENDLE_YT_CUT = True
+PENDLE_TREASURY_ADDRESS = "0xC328dFcD2C8450e2487a91daa9B75629075b7A43"

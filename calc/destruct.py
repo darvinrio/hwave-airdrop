@@ -2,10 +2,11 @@ from click import group
 from loguru import logger
 import polars as pl
 
-from config import DECIMAL_PRECISION
+from calc.pendle_cut import process_pendle_yt_cut
+from config import DECIMAL_PRECISION, PENDLE_YT_CUT
 
 
-def destruct_points(df: pl.DataFrame, historical: bool = False) -> pl.DataFrame:
+def destruct_points(df: pl.DataFrame, historical: bool = False, protocol: bool = False) -> pl.DataFrame:
     """
     Destructs the points in the DataFrame into separate columns for each point type.
     This function extracts specific point types from the 'points' column and creates
@@ -13,6 +14,7 @@ def destruct_points(df: pl.DataFrame, historical: bool = False) -> pl.DataFrame:
     Args:
         df (pl.DataFrame): Input DataFrame containing points data.
         historical (bool): If True, includes 'date' in the output DataFrame.
+        protocol (bool): If True, includes 'protocol_id' in the output DataFrame.
 
     Returns:
         pl.DataFrame: DataFrame with destructed points.
@@ -49,14 +51,17 @@ def destruct_points(df: pl.DataFrame, historical: bool = False) -> pl.DataFrame:
         "hwhlp_invariant",
         "wave",
     ]
-    if historical:
-        select_columns.append("date")
-
-    des_df = des_df.select(select_columns)
-
     group_by_columns = ["wallet_address"]
     if historical:
+        select_columns.append("date")
         group_by_columns.append("date")
+    if protocol:
+        select_columns.append("protocol_id")
+        group_by_columns.append("protocol_id")
+
+    des_df = des_df.select(select_columns)
+    if PENDLE_YT_CUT:
+        des_df = process_pendle_yt_cut(des_df)
 
     # group by wallet_address and sum the points to remove protocol and sub_protocol
     des_df = des_df.group_by(group_by_columns).agg(

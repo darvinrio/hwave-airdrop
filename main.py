@@ -89,7 +89,7 @@ logger.info(
 # assert unique wallet addresses in destructed_df match latest_df
 assert (
     destructed_df.select("wallet_address").n_unique()
-    == latest_df.select("wallet_address").n_unique()
+    == latest_df.select("wallet_address").n_unique() + 1
 ), "Unique wallet addresses do not match between destructed_df and latest_df"
 logger.info(
     f"Total unique wallet addresses in destructed_df: {destructed_df.select('wallet_address').n_unique()}"
