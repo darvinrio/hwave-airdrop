@@ -78,6 +78,7 @@ Required environment variables (set in `.env` file):
 - ~~Add Pendle 5% YT cut~~
 - Pendle 5% cut, expand to all points and historical
 - Pendle export
+- Hwhype eligibility -> Update the date to the current date when running the script
 - Convert to UTC timestamps
 - Add Invariant Checking, Negative Checking
 - Add Contracts and Integrations detection
