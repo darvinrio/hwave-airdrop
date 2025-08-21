@@ -49,7 +49,6 @@ pre_filter_latest_df.write_csv("output/1a_pre_filter_latest.csv")
 latest_df = filter_blacklisted_addresses(pre_filter_latest_df)
 latest_df.write_csv("output/1_latest.csv")
 
-
 # log some stats like a boss
 logger.info(f"Total rows in latest_df: {latest_df.height}")
 logger.info(
@@ -230,7 +229,15 @@ referral_bonus_distributed_df = linear_distribute_token(
     "HWAVE",
     token_decimals=18,
     distributed_wei_column="referral_bonus_hwave_wei",
-)
+).with_columns(
+    pl.sum_horizontal(
+        [
+            pl.col("defi_hwave_wei").cast(pl.Decimal(None,0)),
+            pl.col("hwhype_bonus_hwave_wei").cast(pl.Decimal(None,0)),
+            pl.col("referral_bonus_hwave_wei").cast(pl.Decimal(None,0)),
+        ]
+    ).alias("total_hwave_wei"),
+).sort(["total_hwave_wei","wallet_address"], descending=True)
 referral_bonus_distributed_df.write_csv("output/9_final_distributed.csv")
 
 referral_bonus_distributed_df.select(

@@ -2,6 +2,8 @@ from click import group
 from loguru import logger
 import polars as pl
 
+from config import DECIMAL_PRECISION
+
 
 def destruct_points(df: pl.DataFrame, historical: bool = False) -> pl.DataFrame:
     """
@@ -20,19 +22,19 @@ def destruct_points(df: pl.DataFrame, historical: bool = False) -> pl.DataFrame:
             # Extract hype_invariant points
             pl.col("points")
             .str.extract(r'"point_id":"hype_invariant","points":"([^"]*)"')
-            .cast(pl.Float64, strict=False)
+            .cast(pl.Decimal(None, DECIMAL_PRECISION))
             .fill_null(0.0)
             .alias("hype_invariant"),
             # Extract hwhlp invariant points
             pl.col("points")
             .str.extract(r'"point_id":"invariant","points":"([^"]*)"')
-            .cast(pl.Float64, strict=False)
+            .cast(pl.Decimal(None, DECIMAL_PRECISION))
             .fill_null(0.0)
             .alias("hwhlp_invariant"),
             # Extract wave points
             pl.col("points")
             .str.extract(r'"point_id":"wave","points":"([^"]*)"')
-            .cast(pl.Float64, strict=False)
+            .cast(pl.Decimal(None, DECIMAL_PRECISION))
             .fill_null(0.0)
             .alias("wave"),
         ]

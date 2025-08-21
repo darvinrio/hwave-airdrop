@@ -1,6 +1,8 @@
 import polars as pl
 from loguru import logger
 
+from config import DECIMAL_PRECISION
+
 
 def calculate_referral_data(
     latest_df: pl.DataFrame, referral_df: pl.DataFrame
@@ -48,8 +50,8 @@ def calculate_referral_data(
     # 5% of total referred wave
     # 5% boost on own points if referral code is used
     with_ref_df = with_ref_df.with_columns(
-        (pl.col("total_referred_wave") * 0.05).alias("referral_bonus_wave"),
-        (pl.col("referral_code").is_not_null() * (pl.col("defi_wave")) * 0.05).alias(
+        (pl.col("total_referred_wave") * 0.05).cast(pl.Decimal(None,DECIMAL_PRECISION)).alias("referral_bonus_wave"),
+        (pl.col("referral_code").is_not_null().cast(pl.Int8).cast(pl.Decimal(None,0)) * (pl.col("defi_wave")) * 0.05).cast(pl.Decimal(None,DECIMAL_PRECISION)).alias(
             "referral_code_bonus_wave"
         ),
         pl.col("total_referred_wave")

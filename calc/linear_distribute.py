@@ -2,6 +2,7 @@ from decimal import Decimal, getcontext
 from loguru import logger
 import polars as pl
 
+from config import DECIMAL_PRECISION
 from utils.millify import fmt_number
 
 # Set precision high enough to handle large numbers
@@ -49,7 +50,7 @@ def linear_distribute_token(
     )
     logger.debug("#" * 100)
 
-    df = df.sort(col, descending=True)
+    df = df.with_columns(pl.col(col).cast(pl.Decimal(None, DECIMAL_PRECISION))).sort(col, descending=True)
     points = df[col].to_list()
     points_decimal = [Decimal(str(point)) for point in points]
 
@@ -62,8 +63,6 @@ def linear_distribute_token(
     amts_wei = [str(int(point * ratio)) for point in points_decimal]
     df = df.with_columns(pl.Series(distributed_wei_column, amts_wei))
     logger.debug(df.head(10))
-
-    # Sort by distributed amount (descending)
 
     # Calculate sum of distributed tokens
     sum_distributed_wei = sum(Decimal(x) for x in df[distributed_wei_column].to_list())

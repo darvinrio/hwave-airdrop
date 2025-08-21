@@ -56,3 +56,8 @@ set to August 12, 2025
 setting it to August 12, 2025 instead of August 11, 2025 7:00 UTC
 as max granularity of the data is daily
 """
+
+DECIMAL_PRECISION = 6
+"""
+decimal precision for the token distribution calculations
+"""
