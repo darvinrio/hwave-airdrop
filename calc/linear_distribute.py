@@ -2,6 +2,8 @@ from decimal import Decimal, getcontext
 from loguru import logger
 import polars as pl
 
+from utils.millify import fmt_number
+
 # Set precision high enough to handle large numbers
 getcontext().prec = 50
 
@@ -42,7 +44,7 @@ def linear_distribute_token(
     token_amount_wei = Decimal(token_amount) * decimal_adj
     if distributed_wei_column is None:
         distributed_wei_column = f"distributed_{token_name.lower()}_wei"
-    logger.info(f"Distributing {token_amount} {token_name} ({token_amount_wei} wei)")
+    logger.info(f"Distributing {token_amount}({fmt_number(token_amount)}) {token_name} ({token_amount_wei} wei)")
     logger.debug("#" * 100)
 
     df = df.with_columns(pl.col(col).cast(pl.Decimal()).alias(f"{col}_decimal"))
@@ -78,12 +80,12 @@ def linear_distribute_token(
 
     logger.debug("Level 1 distribution done")
     logger.debug(f"Total {token_name} distributed in wei: {sum_distributed_wei}")
-    logger.info(
-        f"Total {token_name} distributed in {token_decimals} decimals: {sum_distributed_wei / decimal_adj}"
-    )
 
     if sum_distributed_wei == token_amount_wei:
         logger.debug("Level 1 distribution successful")
+        logger.success(
+            f"Total {token_name} distributed in {token_decimals} decimals: {sum_distributed_wei / decimal_adj} in One run"
+        )
         return df
     else:
         logger.debug("Level 1 distribution failed")
@@ -118,19 +120,25 @@ def linear_distribute_token(
         sum_distributed_wei = Decimal(
             str(df.select(pl.col(distributed_wei_column).sum()).item())
         )
+        diff_wei = token_amount_wei - sum_distributed_wei 
 
         logger.debug(
-            f"After redistribution, TOTAL {token_name} WEI DISTRIBUTED: {sum_distributed_wei}"
+            f"After redistribution, TOTAL {token_name} WEI DISTRIBUTED: {sum_distributed_wei} ({sum_distributed_wei / decimal_adj})"
         )
         logger.debug(
-            f"After redistribution, TOTAL {token_name} DISTRIBUTED: {sum_distributed_wei / decimal_adj}"
+            f"Difference after redistribution WEI: {diff_wei} ({(diff_wei) / decimal_adj})"
         )
-        logger.debug(
-            f"Difference after redistribution WEI: {token_amount_wei - sum_distributed_wei}"
-        )
-        logger.debug(
-            f"Difference after redistribution: {(token_amount_wei - sum_distributed_wei) / decimal_adj}"
-        )
+        if sum_distributed_wei != token_amount_wei:
+            logger.error(
+                f"Final distribution mismatch: Diff {diff_wei}"
+            )
+            logger.error(
+                f"{sum_distributed_wei} wei distributed, expected {token_amount_wei} wei ()"
+            )
+        else:
+            logger.success(
+                f"Total {token_name} distributed in {token_decimals} decimals: {sum_distributed_wei / decimal_adj} in Two runs"
+            )
 
         return df
 
