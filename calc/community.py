@@ -2,7 +2,11 @@ import polars as pl
 from loguru import logger
 
 from cache.proxy import get_referral_map_data
-from config import DECIMAL_PRECISION, REFERRAL_COMMUNITY_NO_REFERRAL_BOOST, COMMUNITY_SNAPSHOT_TIMESTAMP
+from config import (
+    DECIMAL_PRECISION,
+    REFERRAL_COMMUNITY_NO_REFERRAL_BOOST,
+    COMMUNITY_SNAPSHOT_TIMESTAMP,
+)
 from sources.api.fetch_endpoint import fetch_and_parse_to_df
 from sources.api.hyperscan_holders_endpoint import fetch_hyperscan_paginated_to_df
 from utils.checksum import safe_checksum_address
@@ -166,12 +170,14 @@ def calculate_community_bonus(
     df = (
         df_with_referrals.join(community_bonus_agg_df, on="wallet_address", how="left")
         .with_columns(
-            pl.col("community_multiplier").fill_null(0.0).cast(pl.Decimal(None, DECIMAL_PRECISION)),
+            pl.col("community_multiplier")
+            .fill_null(0.0)
+            .cast(pl.Decimal(None, DECIMAL_PRECISION)),
         )
         .with_columns(
-            (pl.col("community_multiplier") * pl.col("defi_wave")).cast(pl.Decimal(None, DECIMAL_PRECISION)).alias(
-                "community_bonus_wave"
-            )
+            (pl.col("community_multiplier") * pl.col("defi_wave"))
+            .cast(pl.Decimal(None, DECIMAL_PRECISION))
+            .alias("community_bonus_wave")
         )
     )
 

@@ -50,7 +50,9 @@ def linear_distribute_token(
     )
     logger.debug("#" * 100)
 
-    df = df.with_columns(pl.col(col).cast(pl.Decimal(None, DECIMAL_PRECISION))).sort(col, descending=True)
+    df = df.with_columns(pl.col(col).cast(pl.Decimal(None, DECIMAL_PRECISION))).sort(
+        col, descending=True
+    )
     points = df[col].to_list()
     points_decimal = [Decimal(str(point)) for point in points]
 

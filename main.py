@@ -222,22 +222,26 @@ hwhype_bonus_distributed_df = linear_distribute_token(
     token_decimals=18,
     distributed_wei_column="hwhype_bonus_hwave_wei",
 )
-referral_bonus_distributed_df = linear_distribute_token(
-    hwhype_bonus_distributed_df,
-    "referral_bonus_wave",
-    TOP_100_REFERRAL_ALLOCATION,
-    "HWAVE",
-    token_decimals=18,
-    distributed_wei_column="referral_bonus_hwave_wei",
-).with_columns(
-    pl.sum_horizontal(
-        [
-            pl.col("defi_hwave_wei").cast(pl.Decimal(None,0)),
-            pl.col("hwhype_bonus_hwave_wei").cast(pl.Decimal(None,0)),
-            pl.col("referral_bonus_hwave_wei").cast(pl.Decimal(None,0)),
-        ]
-    ).alias("total_hwave_wei"),
-).sort(["total_hwave_wei","wallet_address"], descending=True)
+referral_bonus_distributed_df = (
+    linear_distribute_token(
+        hwhype_bonus_distributed_df,
+        "referral_bonus_wave",
+        TOP_100_REFERRAL_ALLOCATION,
+        "HWAVE",
+        token_decimals=18,
+        distributed_wei_column="referral_bonus_hwave_wei",
+    )
+    .with_columns(
+        pl.sum_horizontal(
+            [
+                pl.col("defi_hwave_wei").cast(pl.Decimal(None, 0)),
+                pl.col("hwhype_bonus_hwave_wei").cast(pl.Decimal(None, 0)),
+                pl.col("referral_bonus_hwave_wei").cast(pl.Decimal(None, 0)),
+            ]
+        ).alias("total_hwave_wei"),
+    )
+    .sort(["total_hwave_wei", "wallet_address"], descending=True)
+)
 referral_bonus_distributed_df.write_csv("output/9_final_distributed.csv")
 
 referral_bonus_distributed_df.select(
