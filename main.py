@@ -19,6 +19,7 @@ from config import (
     REFRESH_COMMUNITY,
     TOP_100_REFERRAL_ALLOCATION,
 )
+from utils.df_stats import log_rows, log_summarize_metrics
 from utils.millify import fmt_number
 
 logger.remove()
@@ -101,26 +102,15 @@ df_with_referrals = calculate_referral_data(destructed_df, referral_df)
 df_with_referrals.write_csv("output/4_df_with_referrals.csv")
 logger.success("Referral data calculated successfully.")
 
-# log some stats about referral data
-logger.info(f"Total rows in df_with_referrals: {df_with_referrals.height}")
-# total defi_wave, referral_bonus_wave,referral_code_bonus_wave
-summary_df = pl.DataFrame(
-    {
-        "metric": [
-            "defi_wave",
-            "referral_bonus_wave",
-            "referral_code_bonus_wave",
-        ],
-        "total": [
-            df_with_referrals.select("defi_wave").sum().item(),
-            df_with_referrals.select("referral_bonus_wave").sum().item(),
-            df_with_referrals.select("referral_code_bonus_wave").sum().item(),
-        ],
-    }
-).with_columns(
-    pl.col("total").map_elements(fmt_number, return_dtype=pl.String).alias("fmt_number")
+log_rows(df_with_referrals, "df_with_referrals")
+log_summarize_metrics(
+    df_with_referrals,
+    metrics=[
+        "defi_wave",
+        "referral_bonus_wave",
+        "referral_code_bonus_wave",
+    ],
 )
-logger.info(f"\n{summary_df}")
 
 logger.info(
     f"Total unique referrer addresses in df_with_referrals: {df_with_referrals.select('referrer_address').n_unique()}"
@@ -142,6 +132,17 @@ df_with_community_bonus = calculate_community_bonus(
 df_with_community_bonus.write_csv("output/5_df_with_community_bonus.csv")
 logger.success("Community bonus data calculated successfully.")
 
+log_rows(df_with_community_bonus, "df_with_community_bonus")
+log_summarize_metrics(
+    df_with_community_bonus,
+    metrics=[
+        "defi_wave",
+        "referral_bonus_wave",
+        "referral_code_bonus_wave",
+        "community_bonus_wave",
+    ],
+)
+
 # sum all wave points
 final_wave_df = df_with_community_bonus.with_columns(
     pl.sum_horizontal(
@@ -158,6 +159,18 @@ final_wave_df = df_with_community_bonus.with_columns(
     ).alias("total_wave")
 )
 final_wave_df.write_csv("output/6_final_defi_wave.csv")
+
+log_rows(df_with_community_bonus, "final_wave_df")
+log_summarize_metrics(
+    final_wave_df,
+    metrics=[
+        "defi_wave",
+        "referral_bonus_wave",
+        "referral_code_bonus_wave",
+        "community_bonus_wave",
+        "total_wave",
+    ],
+)
 
 # hwhype eligibility calculation
 hwhype_eligible_df = hwhype_eligible.get_hwhype_eligible()
