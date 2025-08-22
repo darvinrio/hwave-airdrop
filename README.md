@@ -36,12 +36,13 @@ uv run black .
 1. `13%` Airdropped to DeFi points + Bonuses
    1. DeFi points from Exposure - sourced from Sentio
    2. Protocol Addresses and Contracts blacklisted via [blacklist.csv](sources/csv/blacklist.csv)
-   3. `5%` Bonus on own DeFi points for activating other's referral code
-   4. `5%` Bonus on sum DeFi points from addresses using own referral code
-   5. Community Boosts on own DeFi points, sourced from:
+   3. **NEW**: Jigsaw wallet address mapping resolves holding addresses to actual user wallets
+   4. `5%` Bonus on own DeFi points for activating other's referral code
+   5. `5%` Bonus on sum DeFi points from addresses using own referral code
+   6. Community Boosts on own DeFi points, sourced from:
       1. [referral_boost.csv](sources/csv/referral_boost.csv) - communities using referral code
       2. [multiplier_sources](sources/csv/multiplier_sources) - communities using APIs or CSVs
-   6. Pendle YT protocols have a 5% cut deducted from users and applied to Pendle Treasury.
+   7. Pendle YT protocols have a 5% cut deducted from users and applied to Pendle Treasury.
 
 2. `1%` Airdropped to top 100 users with highest sum of DeFi points from referred addresses
    1. Linear distribution based on referral performance.
@@ -98,9 +99,9 @@ Required environment variables (set in `.env` file):
 - ~~Fix Linear Distribution code~~
 - ~~Fix Decimal Precision to a constant~~
 - ~~Add Pendle 5% YT cut~~
+- ~~Jigsaw mapping~~
 - Pendle 5% cut, expand to all points and historical
 - Pendle export
-- Jigsaw mapping
 - Hwhype eligibility -> Update the date to the current date when running the script
 - Convert to UTC timestamps
 - Add Invariant Checking, Negative Checking
@@ -123,7 +124,7 @@ Contains data sources for the distribution calculation:
 - `fetch_endpoint.py` - Generic API endpoint fetching utilities with retry logic
 - `hyperscan_holders_endpoint.py` - Fetches token holder data for a given token address from Hyperscan API
 - `referral_map_endpoint.py` - Retrieves referral mapping data from Engineering endpoint
-- `sentio_endpoint.py` - Connects to Sentio endpoint for DeFi points data
+- `sentio_endpoint.py` - Connects to Sentio endpoint for DeFi points data and **NEW** Jigsaw wallet mappings
 
 #### CSV Sources (`sources/csv/`)
 
@@ -151,6 +152,7 @@ Core calculation modules for distribution logic:
 - `linear_distribute.py` - Handles linear distribution calculations with high precision decimal arithmetic
 - `pendle_cut.py` - **NEW**: Implements 5% cut on Pendle YT protocol points to treasury
 - `filter.py` - Filters out blacklisted addresses from the distribution
+- `jigsaw.py` - **NEW**: Resolves Jigsaw wallet address mappings from holding addresses to actual wallets
 - `hwhype_eligible.py` - Determines HWHYPE bonus eligibility based on holding criteria
 - `top100.py` - Calculates top 100 referrer bonuses
 
@@ -158,6 +160,7 @@ Core calculation modules for distribution logic:
 
 - `proxy.py` - Caching proxy for API calls to reduce external requests
   - Supports both latest snapshot and historical data endpoints
+  - **NEW**: Supports Jigsaw wallet address mapping data from Sentio
   - Automatically handles cache management for different data types
 - `data/` - Cached API responses and processed data files (doesn't upload the data into git)
 
@@ -166,9 +169,11 @@ Core calculation modules for distribution logic:
 Generated files from the distribution calculation pipeline:
 (Not uploaded to git)
 
-- `1_latest.csv` - Combined latest holder data from all sources
+- `1_latest.csv` - Combined latest holder data from all sources (after jigsaw mapping)
 - `1a_pre_filter_latest.csv` - **NEW**: Data before blacklist filtering
 - `1b_filtered_data.csv` - **NEW**: Blacklisted addresses that were filtered out
+- `1c_pre_jigsaw_latest.csv` - **NEW**: Data before jigsaw address mapping
+- `1d_jigsaw_holding_addresses_entries.csv` - **NEW**: Entries that were affected by jigsaw mapping
 - `2_referral_map.csv` - Processed referral mapping data
 - `3_destructed.csv` - Parsed and structured point data
 - `4_df_with_referrals.csv` - Data with referral calculations applied
