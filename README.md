@@ -35,14 +35,19 @@ uv run black .
 
 1. `13%` Airdropped to DeFi points + Bonuses
    1. DeFi points from Exposure - sourced from Sentio
-   2. `5%` Bonus on own DeFi points for activating other's referral code
-   3. `5%` Bonus on sum DeFi points from addresses using own referral code
-   4. Community Boosts on own DeFi points, sourced from:
+   2. Protocol Addresses and Contracts blacklisted via [blacklist.csv](sources/csv/blacklist.csv)
+   3. `5%` Bonus on own DeFi points for activating other's referral code
+   4. `5%` Bonus on sum DeFi points from addresses using own referral code
+   5. Community Boosts on own DeFi points, sourced from:
       1. [referral_boost.csv](sources/csv/referral_boost.csv) - communities using referral code
       2. [multiplier_sources](sources/csv/multiplier_sources) - communities using APIs or CSVs
+   6. Pendle YT protocols have a 5% cut deducted from users and applied to treasury.
 
 2. `1%` Airdropped to top 100 users with highest sum of DeFi points from referred addresses
-   1. Linear distribution based on referral performance
+   1. Linear distribution based on referral performance. 
+   2. Current Referral Logic:
+      1. Referral points capped at 40M (2x of top 100 average)
+      2. 0 to 50% penalty on points for accounts less than 10 referred users.
 
 3. `2%` Airdropped to early adopters of hwHYPE, with continued holding
    1. Eligibility Criteria:
@@ -58,11 +63,15 @@ Key configuration options in `config.py`:
 - `CACHE_DIR` - Directory for storing cached source data
 - `REFRESH` - Force refresh of cached data (default: False)
 - `REFRESH_COMMUNITY` - Force refresh of community data (default: False)
-- `TOKEN_SUPPLY` - Total token supply for distribution (100 billion tokens)
+- `TOKEN_SUPPLY` - Total token supply for distribution (1 billion tokens)
 - `COMMUNITY_SNAPSHOT_TIMESTAMP` - Snapshot time for community data (2025-08-29 00:00:00)
 - `REFERRAL_COMMUNITY_NO_REFERRAL_BOOST` - Toggle referral boost for community members (default: True)
 - `THRESHOLD` - HWHYPE bonus eligibility threshold (0.98 = 98% of snapshot value)
 - `HWHYPE_SNAPSHOT_DATE` - Snapshot date for HWHYPE bonus eligibility (2025-08-11)
+- `DECIMAL_PRECISION` - Decimal precision for token distribution calculations (default: 6)
+- `PENDLE_YT_CUT` - Enable Pendle YT 5% cut to treasury (default: True)
+- `PENDLE_TREASURY_ADDRESS` - Pendle treasury multisig address for YT cuts
+- `ENABLE_DEBUG` - Enable debug logging (default: False)
 
 ### Environment Variables
 
@@ -122,9 +131,14 @@ Core calculation modules for distribution logic:
 - `destruct.py` - Extracts and parses point data into their own columns from raw API responses
   - Supports both current snapshot and historical data processing
   - Historical mode preserves date information for time-series analysis
+  - **NEW**: Applies Pendle YT cut when enabled in configuration
 - `referral.py` - Calculates referral bonuses and rankings
 - `community.py` - Applies community multipliers and bonuses
-- `linear_distribute.py` - Handles linear distribution calculations
+- `linear_distribute.py` - Handles linear distribution calculations with high precision decimal arithmetic
+- `pendle_cut.py` - **NEW**: Implements 5% cut on Pendle YT protocol points to treasury
+- `filter.py` - Filters out blacklisted addresses from the distribution
+- `hwhype_eligible.py` - Determines HWHYPE bonus eligibility based on holding criteria
+- `top100.py` - Calculates top 100 referrer bonuses
 
 ### Caching (`cache/`)
 
@@ -139,6 +153,8 @@ Generated files from the distribution calculation pipeline:
 (Not uploaded to git)
 
 - `1_latest.csv` - Combined latest holder data from all sources
+- `1a_pre_filter_latest.csv` - **NEW**: Data before blacklist filtering
+- `1b_filtered_data.csv` - **NEW**: Blacklisted addresses that were filtered out
 - `2_referral_map.csv` - Processed referral mapping data
 - `3_destructed.csv` - Parsed and structured point data
 - `4_df_with_referrals.csv` - Data with referral calculations applied
@@ -146,7 +162,12 @@ Generated files from the distribution calculation pipeline:
 - `5_df_with_community_bonus.csv` - Data with community bonuses applied
 - `5a_community_bonus.csv` - Community bonus details
 - `5b_community_bonus_agg.csv` - Aggregated community bonus data
-- `6_final_wave.csv` - Final distribution amounts
+- `6_final_defi_wave.csv` - **UPDATED**: Final wave calculations with all bonuses
+- `7_final_with_hwhype_eligible.csv` - **NEW**: Data with HWHYPE eligibility
+- `7a_hwhype_eligible.csv` - **NEW**: HWHYPE eligibility details
+- `8_final_with_referral_bonus.csv` - **NEW**: Data with top 100 referral bonuses
+- `8a_referral_bonus.csv` - **NEW**: Top 100 referral bonus details
+- `9_final_distributed.csv` - **NEW**: Final token distribution in wei
 
 ### Analysis (`analysis/`)
 
@@ -172,7 +193,18 @@ Data analysis and visualization scripts:
 - Generates eligibility reports and holding pattern visualizations
 - Utilizes historical data processing to track holding patterns over time
 
+### Export (`export/`)
+
+**NEW**: Final distribution data for production use:
+
+- `final_distributed_summary.csv` - Clean final distribution data with all calculated allocations
+- `README.md` - Detailed documentation of all columns in the final distribution file
+
+The export directory contains the finalized token distribution ready for deployment, with comprehensive documentation of each data field.
+
 ### Utilities (`utils/`)
 
 - `checksum.py` - Address validation and checksumming utilities
 - `sanitization.py` - Data sanitization and validation functions
+- `df_stats.py` - **NEW**: DataFrame statistics and logging utilities
+- `millify.py` - **NEW**: Number formatting utilities for large values
