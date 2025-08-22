@@ -44,7 +44,7 @@ uv run black .
    6. Pendle YT protocols have a 5% cut deducted from users and applied to Pendle Treasury.
 
 2. `1%` Airdropped to top 100 users with highest sum of DeFi points from referred addresses
-   1. Linear distribution based on referral performance. 
+   1. Linear distribution based on referral performance.
    2. Current Referral Logic:
       1. Referral points capped at 40M (2x of top 100 average)
       2. 0 to 50% penalty on points for accounts less than 20 (top 100 average) referred users.

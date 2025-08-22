@@ -7,6 +7,7 @@ from cache.proxy import get_account_endpoint_data, get_referral_map_data
 from calc import destruct, hwhype_eligible
 from calc.community import calculate_community_bonus
 from calc.filter import filter_blacklisted_addresses
+from calc.jigsaw import resolve_jigsaw_mapping
 from calc.linear_distribute import linear_distribute_token
 from calc.referral import calculate_referral_data
 from calc.top100 import calculate_top100_points
@@ -46,7 +47,9 @@ hwhlp_df = hwhlp_df.with_columns(pl.lit("hwhlp").alias("base_asset"))
 hwhype_df = hwhype_df.with_columns(pl.lit("hwhype").alias("base_asset"))
 pre_filter_latest_df = pl.concat([hwhype_df, hwhlp_df], how="vertical")
 pre_filter_latest_df.write_csv("output/1a_pre_filter_latest.csv")
-latest_df = filter_blacklisted_addresses(pre_filter_latest_df)
+pre_jigsaw_latest_df = filter_blacklisted_addresses(pre_filter_latest_df)
+pre_jigsaw_latest_df.write_csv("output/1c_pre_jigsaw_latest.csv")
+latest_df = resolve_jigsaw_mapping(pre_jigsaw_latest_df)
 latest_df.write_csv("output/1_latest.csv")
 
 # log some stats like a boss
