@@ -8,7 +8,7 @@ CACHE_DIR = "cache/data"
 cache directory for storing source data
 """
 
-REFRESH = True
+REFRESH = False
 """
 set to True to force refresh and fetch new data
 """
