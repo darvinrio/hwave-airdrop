@@ -37,7 +37,7 @@ def get_account_endpoint_data(
         )
     if os.path.exists(cache_path) and not refresh:
         logger.debug(f"Loading cached data from {cache_path}")
-        return pl.read_csv(cache_path)
+        return pl.read_csv(cache_path, infer_schema_length=0)
     hwhype_endpoint = (
         f"https://endpoint.sentio.xyz/swell-network/{source}/account_latest_endpoint"
     )
@@ -75,7 +75,7 @@ def get_referral_map_data(refresh=False, cache_dir="cache/data"):
     cache_path = os.path.join(cache_dir, "2_hyperwave_referrals.csv")
     if os.path.exists(cache_path) and not refresh:
         logger.debug(f"Loading cached data from {cache_path}")
-        return pl.read_csv(cache_path)
+        return pl.read_csv(cache_path, infer_schema_length=0)
 
     referral_endpoint = "https://referral-service-api.hyperwavefi.xyz/api/v1/internal/referral/leaderboard"
     referral_df = fetch_hyperwave_referrals_paginated_to_df(
@@ -86,7 +86,7 @@ def get_referral_map_data(refresh=False, cache_dir="cache/data"):
         return None
     referral_df.write_csv(cache_path)
     logger.info(f"Fetched and cached data to {cache_path}")
-    return pl.read_csv(cache_path)
+    return pl.read_csv(cache_path, infer_schema_length=0)
 
 
 def get_jigsaw_mapping_data(refresh=False, cache_dir="cache/data"):
@@ -110,7 +110,7 @@ def get_jigsaw_mapping_data(refresh=False, cache_dir="cache/data"):
     cache_path = os.path.join(cache_dir, f"3_jigsaw_mapping.csv")
     if os.path.exists(cache_path) and not refresh:
         logger.debug(f"Loading cached data from {cache_path}")
-        return pl.read_csv(cache_path)
+        return pl.read_csv(cache_path, infer_schema_length=0)
     jigsaw_mapping_endpoint = f"https://endpoint.sentio.xyz/swell-network/jigsaw_1_dash/holding_address_mapping"
     jigsaw_mapping_df = fetch_sentio_paginated_to_df(
         jigsaw_mapping_endpoint,
@@ -121,4 +121,4 @@ def get_jigsaw_mapping_data(refresh=False, cache_dir="cache/data"):
         return None
     jigsaw_mapping_df.write_csv(cache_path)
     logger.info(f"Fetched and cached data to {cache_path}")
-    return pl.read_csv(cache_path)
+    return pl.read_csv(cache_path, infer_schema_length=0)

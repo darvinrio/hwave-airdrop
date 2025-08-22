@@ -23,7 +23,7 @@ def resolve_jigsaw_mapping(df: pl.DataFrame) -> pl.DataFrame:
     mapping = dict(
         zip(
             jigsaw_mapping_df["holding_address"].to_list(),
-            jigsaw_mapping_df["mapped_address"].to_list(),
+            jigsaw_mapping_df["wallet_address"].to_list(),
         )
     )
 
@@ -37,7 +37,7 @@ def resolve_jigsaw_mapping(df: pl.DataFrame) -> pl.DataFrame:
     logger.info(
         f"Replacing {replaced_wallets} wallet addresses and {jigsaw_holding_df.height} entries using Jigsaw mapping."
     )
-    jigsaw_holding_df.write_csv("outputs/1d_jigsaw_holding_addresses_entries.csv")
+    jigsaw_holding_df.write_csv("output/1d_jigsaw_holding_addresses_entries.csv")
 
     return df.with_columns(
         pl.col("wallet_address").replace(mapping).alias("wallet_address")
