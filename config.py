@@ -8,7 +8,7 @@ CACHE_DIR = "cache/data"
 cache directory for storing source data
 """
 
-REFRESH = False
+REFRESH = True
 """
 set to True to force refresh and fetch new data
 """
@@ -56,6 +56,7 @@ set to August 12, 2025
 setting it to August 12, 2025 instead of August 11, 2025 7:00 UTC
 as max granularity of the data is daily
 """
+HWHYPE_END_SNAPSHOT_DATE = "2025-08-22 00:00:00"
 
 DECIMAL_PRECISION = 6
 """

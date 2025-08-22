@@ -52,7 +52,7 @@ def get_account_endpoint_data(
         return None
     hwhype_df.write_csv(cache_path)
     logger.info(f"Fetched and cached data to {cache_path}")
-    return pl.read_csv(cache_path)
+    return pl.read_csv(cache_path, infer_schema_length=0)
 
 
 def get_referral_map_data(refresh=False, cache_dir="cache/data"):

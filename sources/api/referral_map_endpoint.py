@@ -159,7 +159,7 @@ def fetch_hyperwave_referrals_paginated_to_df(
                 "referrer_address": pl.String,
                 "referral_code": pl.String,
                 "referred_address": pl.String,  # This will allow nulls
-                "points": pl.Float64,
+                "points": pl.String,
             }
         )
 
@@ -190,7 +190,7 @@ def fetch_hyperwave_referrals_paginated_to_df(
                 "referrer_address": pl.String,
                 "referral_code": pl.String,
                 "referred_address": pl.String,
-                "points": pl.Float64,
+                "points": pl.String,
             }
         )
 
