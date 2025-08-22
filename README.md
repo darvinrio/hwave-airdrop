@@ -1,4 +1,4 @@
-# Hyperwave TGE
+# Hyperwave `$HWAVE` TGE
 
 ## Overview
 
@@ -41,13 +41,13 @@ uv run black .
    5. Community Boosts on own DeFi points, sourced from:
       1. [referral_boost.csv](sources/csv/referral_boost.csv) - communities using referral code
       2. [multiplier_sources](sources/csv/multiplier_sources) - communities using APIs or CSVs
-   6. Pendle YT protocols have a 5% cut deducted from users and applied to treasury.
+   6. Pendle YT protocols have a 5% cut deducted from users and applied to Pendle Treasury.
 
 2. `1%` Airdropped to top 100 users with highest sum of DeFi points from referred addresses
    1. Linear distribution based on referral performance. 
    2. Current Referral Logic:
       1. Referral points capped at 40M (2x of top 100 average)
-      2. 0 to 50% penalty on points for accounts less than 10 referred users.
+      2. 0 to 50% penalty on points for accounts less than 20 (top 100 average) referred users.
 
 3. `2%` Airdropped to early adopters of hwHYPE, with continued holding
    1. Eligibility Criteria:
@@ -55,6 +55,19 @@ uv run black .
       2. `hwhype_invariant` after snapshot till TGE date is within `THRESHOLD` of snapshot amount
    2. Points
       1. Only points before `HWHYPE_SNAPSHOT_DATE` is eligible for a share of `2%` bonus
+
+4. `Points` to `$HWAVE` conversions:
+   1. Use Linear Distribution, TOKEN prorate to Points.
+   2. Scale `Points` to `$HWAVE` wei, **ONLY ROUNDING DOWN**
+   3. After first scaling, if there is excess wei `n`, distribute 1 wei to each of the top `n` addresses
+
+> **Warning**:
+>
+> - Use fixed 6 decimal precision floating point arithmetic to ensure consistency and reproducibility.
+> - Check the floating point arithmetic overflows if:
+>
+> 1. Negative Excess WEI is calculation bug
+> 2. Excess WEI will always be less than the number of addresses receiving distribution
 
 ## Configuration
 
