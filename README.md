@@ -119,12 +119,32 @@ Required environment variables (set in `.env` file):
 
 Contains data sources for the distribution calculation:
 
-#### API Sources (`sources/api/`)
+#### API Sources
+
+**Primary Endpoints:**
+
+1. **Sentio API** - `https://endpoint.sentio.xyz/swell-network/`
+   - `{source}/account_latest_endpoint` - Latest DeFi position snapshots for hwHYPE and hwHLP -> sources - ["hwhlp_999_dash", "hwhype_999_dash"]
+   - `{source}_dash/endpoint_account_historical_staging` - Historical DeFi position data -> sources - ["hwhlp_999_dash", "hwhype_999_dash"]
+   - `jigsaw_1_dash/holding_address_mapping` - Jigsaw wallet address mappings
+
+2. **Hyperwave Referral API** - `https://referral-service-api.hyperwavefi.xyz/`
+   - `api/v1/internal/referral/leaderboard` - Referral mapping and leaderboard data
+
+3. **Hyperscan API** - `https://www.hyperscan.com/api/v2/`
+   - `tokens/{address}/holders` - Token holder data for specified contracts
+   - Used for: Pips NFT (`0xbc4a26ba78ce05E8bCbF069Bbb87FB3E1dAC8DF8`), HL Names NFT (`0x1d9d87eBc14e71490bB87f1C39F65BDB979f3cb7`)
+
+4. **Community APIs:**
+   - **Liquidity Land** - `https://api.liquidity.land/project/cmc8vw8gx0002rg0iagv528eh/activities.json`
+   - **Odd Otties** - `https://server.oddotties.com/snapshot?contractAddress=0x43A9652E2B3cE8970e8d33d8C34252a59a6596Aa&excludeListed=false&toCSV=false`
+
+**Helper Utilities (`sources/api/`):**
 
 - `fetch_endpoint.py` - Generic API endpoint fetching utilities with retry logic
-- `hyperscan_holders_endpoint.py` - Fetches token holder data for a given token address from Hyperscan API
-- `referral_map_endpoint.py` - Retrieves referral mapping data from Engineering endpoint
-- `sentio_endpoint.py` - Connects to Sentio endpoint for DeFi points data and **NEW** Jigsaw wallet mappings
+- `sentio_endpoint.py` - Sentio API client with pagination support for DeFi points and Jigsaw mappings
+- `referral_map_endpoint.py` - Hyperwave referral API client with flattened response processing
+- `hyperscan_holders_endpoint.py` - Hyperscan token holder API client with pagination support
 
 #### CSV Sources (`sources/csv/`)
 
