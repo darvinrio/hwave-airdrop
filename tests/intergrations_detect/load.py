@@ -5,9 +5,14 @@ from loguru import logger
 from cache.proxy import get_account_endpoint_data
 from calc.destruct import destruct_points
 from config import CACHE_DIR, REFRESH
-from tests.intergrations_detect.blockscout.prep import fetch_addresses_info, prep_label_df
+from tests.intergrations_detect.blockscout.prep import (
+    fetch_addresses_info,
+    prep_label_df,
+)
 
 i = 0
+
+
 def load_labelled() -> Tuple[pl.DataFrame, pl.DataFrame]:
     global i
     hwhype_df = get_account_endpoint_data(
@@ -31,7 +36,7 @@ def load_labelled() -> Tuple[pl.DataFrame, pl.DataFrame]:
 
     eth_labelled_df = destructed_df.join(eth_label_df, on="wallet_address", how="left")
     hy_labelled_df = destructed_df.join(hy_label_df, on="wallet_address", how="left")
-    
+
     missing_eth = eth_labelled_df.filter(pl.col("is_contract").is_null()).with_columns(
         pl.lit("ethereum").alias("chain")
     )
@@ -40,37 +45,56 @@ def load_labelled() -> Tuple[pl.DataFrame, pl.DataFrame]:
     )
     missing_df = pl.concat([missing_eth, missing_hy], how="vertical")
     missing_df.write_csv("tests/intergrations_detect/output/missing_labelled.csv")
-    
+
     if missing_df.is_empty():
         logger.info("No missing labelled data")
         return eth_labelled_df, hy_labelled_df
     else:
         append_missing(missing_df)
-        i+=1
+        i += 1
         if i > 1:
             raise ValueError("Too many iterations, something is wrong")
         # reload after appending
         return load_labelled()
-    
+
 
 def append_missing(missing_df):
-    
-    hyperevm_address_info = fetch_addresses_info(missing_df, "wallet_address", "hyperevm")
-    ethereum_address_info = fetch_addresses_info(missing_df, "wallet_address", "ethereum")
-    
+
+    hyperevm_address_info = fetch_addresses_info(
+        missing_df, "wallet_address", "hyperevm"
+    )
+    ethereum_address_info = fetch_addresses_info(
+        missing_df, "wallet_address", "ethereum"
+    )
+
     hy_append_df = prep_label_df(hyperevm_address_info)
     eth_append_df = prep_label_df(ethereum_address_info)
-    
+
     # load existing
-    hy_df = pl.read_csv("tests/intergrations_detect/sources/prep_hyperevm_address_info.csv")
-    eth_df = pl.read_csv("tests/intergrations_detect/sources/prep_ethereum_address_info.csv")
-    
-    final_hy_df = pl.concat([hy_df, hy_append_df], how="vertical").unique(subset=["wallet_address"]).sort("wallet_address")
-    final_eth_df = pl.concat([eth_df, eth_append_df], how="vertical").unique(subset=["wallet_address"]).sort("wallet_address")
-    
-    final_hy_df.write_csv("tests/intergrations_detect/sources/prep_hyperevm_address_info.csv")
-    final_eth_df.write_csv("tests/intergrations_detect/sources/prep_ethereum_address_info.csv")
-    
+    hy_df = pl.read_csv(
+        "tests/intergrations_detect/sources/prep_hyperevm_address_info.csv"
+    )
+    eth_df = pl.read_csv(
+        "tests/intergrations_detect/sources/prep_ethereum_address_info.csv"
+    )
+
+    final_hy_df = (
+        pl.concat([hy_df, hy_append_df], how="vertical")
+        .unique(subset=["wallet_address"])
+        .sort("wallet_address")
+    )
+    final_eth_df = (
+        pl.concat([eth_df, eth_append_df], how="vertical")
+        .unique(subset=["wallet_address"])
+        .sort("wallet_address")
+    )
+
+    final_hy_df.write_csv(
+        "tests/intergrations_detect/sources/prep_hyperevm_address_info.csv"
+    )
+    final_eth_df.write_csv(
+        "tests/intergrations_detect/sources/prep_ethereum_address_info.csv"
+    )
 
 
 def load_labelled_contracts():
