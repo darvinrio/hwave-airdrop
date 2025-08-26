@@ -11,7 +11,9 @@ hwhype_snapshot = datetime.datetime.strptime(HWHYPE_SNAPSHOT_DATE, "%Y-%m-%d %H:
 
 def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
 
-    test_df = hwhype_hist_df.filter(pl.col("wallet_address") == TEST_WALLET)
+    test_df = hwhype_hist_df.filter(pl.col("wallet_address") == TEST_WALLET).with_columns(
+        (pl.col("protocol_id") + "_" + pl.col("sub_protocol_id")).alias("protocol_sub_protocol")
+    )
     test_total_df = total_hwhype_hist_df.filter(pl.col("wallet_address") == TEST_WALLET)
 
     test_total_df.sort("date").write_csv("analysis/hwhype_bal_bonus/hwhype_bonus_test.csv")
@@ -27,8 +29,7 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
         .encode(
             x=alt.X("date:T", title="Date"),
             y=alt.Y("latest_balance:Q", title="Latest Balance"),
-            color=alt.Color("protocol_id:N", title="Protocol ID"),
-            shape=alt.Shape("sub_protocol_id:N", title="Sub Protocol ID"),
+            color=alt.Color("protocol_sub_protocol:N", title="Protocol ID"),
             tooltip=["date", "latest_balance", "protocol_id", "sub_protocol_id"],
         )
         .properties(
@@ -40,6 +41,46 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
             ),
         )
     )
+    
+    # plot users scaled balance breakdown
+    scaled_balance_plot = (
+        alt.Chart(test_df)
+        .mark_bar(point=True)
+        .encode(
+            x=alt.X("date:T", title="Date"),
+            y=alt.Y("latest_balance_scaled:Q", title="Latest Balance Scaled"),
+            color=alt.Color("protocol_sub_protocol:N", title="Protocol ID"),
+            tooltip=["date", "latest_balance_scaled", "protocol_id", "sub_protocol_id"],
+        )
+        .properties(
+            width=chart_width,
+            height=chart_height,
+            title=alt.Title(
+                text=f"hwHYPE Historical Balance Scaled Breakdown",
+                subtitle=f"{TEST_WALLET}",
+            ),
+        )
+    )
+    
+    # plot users usd balance breakdown
+    usd_balance_plot = (
+        alt.Chart(test_df)
+        .mark_bar(point=True)
+        .encode(
+            x=alt.X("date:T", title="Date"),
+            y=alt.Y("latest_usd_balance:Q", title="Latest Balance Scaled"),
+            color=alt.Color("protocol_sub_protocol:N", title="Protocol ID"),
+            tooltip=["date", "latest_usd_balance", "protocol_id", "sub_protocol_id"],
+        )
+        .properties(
+            width=chart_width,
+            height=chart_height,
+            title=alt.Title(
+                text=f"hwHYPE Historical Balance USD Breakdown",
+                subtitle=f"{TEST_WALLET}",
+            ),
+        )
+    )
 
     # plot users total balance
     total_balance_plot = (
@@ -47,8 +88,8 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
         .mark_line(point=True)
         .encode(
             x=alt.X("date:T", title="Date"),
-            y=alt.Y("total_latest_balance:Q", title="Total Latest Balance"),
-            tooltip=["date", "total_latest_balance", "total_latest_balance_snapshot"],
+            y=alt.Y("total_latest_balance_scaled:Q", title="Total Latest Balance"),
+            tooltip=["date", "total_latest_balance_scaled", "total_latest_balance_scaled_snapshot"],
         )
         .properties(
             width=chart_width,
@@ -62,9 +103,9 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
         .mark_rule(color="red", strokeDash=[4, 4])
         .encode(
             y=alt.Y(
-                "total_latest_balance_snapshot:Q",  # title="Total Latest Balance Snapshot"
+                "total_latest_balance_scaled_snapshot:Q",  # title="Total Latest Balance Snapshot"
             ),
-            tooltip=["date", "total_latest_balance", "total_latest_balance_snapshot"],
+            tooltip=["date", "total_latest_balance_scaled", "total_latest_balance_scaled_snapshot"],
         )
     )
     post_snapshot = (
@@ -101,7 +142,7 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
     )
 
     combined_grid = alt.vconcat(
-        alt.hconcat(balance_plot), alt.hconcat(snapshot_chart)
+        alt.hconcat(balance_plot, scaled_balance_plot), alt.hconcat(), alt.hconcat(snapshot_chart, usd_balance_plot)
     ).resolve_axis(x="independent", y="independent")
 
     combined_grid.save("analysis/hwhype_bal_bonus/hwhype_balance_test.html")
