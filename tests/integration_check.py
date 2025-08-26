@@ -1,0 +1,268 @@
+import time
+from typing import Dict
+import polars as pl
+from loguru import logger
+import requests
+import json
+import os
+from pathlib import Path
+
+from cache.proxy import get_account_endpoint_data
+from calc.filter import get_blacklist_data
+from config import CACHE_DIR, REFRESH
+from utils.rate_limiter import RateLimiter
+
+hyperscan_rate_limiter = RateLimiter(max_requests_per_second=10)
+REFRESH_TOKENS_HOLDERS = False
+
+def get_hyperscan_endpoint_address_info(address: str):
+    """
+    Fetch address information from Hyperscan API with exponential backoff retries
+    """
+    
+    # Only required header for JSON response
+    headers = {
+        'accept': 'application/json',
+    }
+
+    max_retries = 3
+    base_delay = 1  # Start with 1 second delay
+    
+    for attempt in range(max_retries + 1):
+        try:
+            # Apply rate limiting before making the request
+            hyperscan_rate_limiter.wait_if_needed()
+            
+            # Make the API request
+            url = f"https://www.hyperscan.com/api/v2/addresses/{address}"
+            response = requests.get(url, headers=headers)
+            response.raise_for_status()
+            # Parse JSON response
+            data = response.json()
+
+            # Store in cache/hyperscan_address_info/<address>.json
+            cache_dir = Path(f"cache/hyperscan_address_info")
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            cache_file = cache_dir / f"{address}.json"
+            with open(cache_file, 'w') as f:
+                json.dump(data, f, indent=2)
+
+            logger.info(f"Fetched and cached address info for {address}")
+            return data
+        except requests.exceptions.RequestException as e:
+            if attempt < max_retries:
+                delay = base_delay * (2 ** attempt)  # Exponential backoff
+                logger.warning(f"Request failed for {address} (attempt {attempt + 1}/{max_retries + 1}), retrying in {delay}s: {e}")
+                time.sleep(delay)
+            else:
+                logger.error(f"Failed to fetch address info for {address} after {max_retries + 1} attempts: {e}")
+                return None
+        except json.JSONDecodeError as e:
+            logger.error(f"Failed to parse JSON response for {address}: {e}")
+            return None
+    
+def get_hyper_address_info(address: str):
+    """
+    Check cache for address info, if not found, call endpoint and cache result.
+    """
+    cache_dir = Path(f"cache/hyperscan_address_info")
+    cache_file = cache_dir / f"{address}.json"
+    if cache_file.exists():
+        try:
+            with open(cache_file, 'r') as f:
+                data = json.load(f)
+            logger.info(f"Loaded cached address info for {address}")
+            return data
+        except json.JSONDecodeError as e:
+            logger.warning(f"Invalid cache file for {address}, fetching fresh data: {e}")
+    # If not cached or cache is invalid, call endpoint
+    return get_hyperscan_endpoint_address_info(address)
+
+
+def fetch_addresses_info(df: pl.DataFrame, col: str):
+    """
+    Fetch address info for all unique addresses in the specified column of a DataFrame.
+    
+    Args:
+        df: Polars DataFrame containing address data
+        col: Column name containing wallet addresses
+        
+    Returns:
+        Dict mapping addresses to their info
+    """
+    # Get unique addresses from the specified column
+    unique_addresses = df[col].unique().to_list()
+    
+    logger.info(f"Found {len(unique_addresses)} unique addresses in column '{col}'")
+    
+    address_info = {}
+    
+    for i, address in enumerate(unique_addresses, 1):
+        if address is None or address == "":
+            continue
+            
+        logger.info(f"Processing address {i}/{len(unique_addresses)}: {address}")
+        
+        # Fetch info (will use cache if available)
+        info = get_hyper_address_info(address)
+        
+        if info:
+            address_info[address] = info
+        else:
+            logger.warning(f"Failed to fetch info for address: {address}")
+    
+    logger.info(f"Successfully fetched info for {len(address_info)} addresses")
+    # return address_info
+
+
+def fetch_token_holders_address_info(token_address: str):
+    """
+    Fetch token holders and extract their address metadata from Hyperscan API.
+    
+    Args:
+        token_address: The token contract address to fetch holders for
+        
+    Returns:
+        Dict mapping addresses to their metadata info
+    """
+    headers = {
+        'accept': 'application/json',
+    }
+    
+    all_address_info = {}
+    address_hash = None
+    items_count = None
+    value = None
+    page_count = 0
+    
+    logger.info(f"Starting to fetch holders for token: {token_address}")
+    
+    while True:
+        # Build URL with pagination params
+        base_url = f"https://www.hyperscan.com/api/v2/tokens/{token_address}/holders"
+        params = {}
+        
+        # Add pagination parameters if we have them
+        if address_hash:
+            params["address_hash"] = address_hash
+        if items_count is not None:
+            params["items_count"] = str(items_count)
+        if value is not None:
+            params["value"] = str(value)
+        
+        url_with_params = base_url
+        if params:
+            url_with_params += "?" + "&".join([f"{k}={v}" for k, v in params.items()])
+        
+        max_retries = 3
+        base_delay = 1
+        page_data = None
+        
+        # Fetch single page with retry logic
+        for attempt in range(max_retries + 1):
+            try:
+                # Apply rate limiting before making the request
+                hyperscan_rate_limiter.wait_if_needed()
+                
+                logger.debug(f"Fetching page {page_count + 1}, attempt {attempt + 1}/{max_retries + 1}")
+                response = requests.get(url_with_params, headers=headers, timeout=30)
+                response.raise_for_status()
+                page_data = response.json()
+                break
+                
+            except requests.exceptions.RequestException as e:
+                if attempt < max_retries:
+                    delay = base_delay * (2 ** attempt)
+                    logger.warning(f"Request failed for page {page_count + 1} (attempt {attempt + 1}/{max_retries + 1}), retrying in {delay}s: {e}")
+                    time.sleep(delay)
+                else:
+                    logger.error(f"Failed to fetch page {page_count + 1} after {max_retries + 1} attempts: {e}")
+                    return all_address_info
+            except json.JSONDecodeError as e:
+                logger.error(f"Failed to parse JSON response for page {page_count + 1}: {e}")
+                return all_address_info
+        
+        if not page_data:
+            logger.error(f"Failed to fetch page {page_count + 1}")
+            break
+        
+        try:
+            items = page_data.get("items", [])
+            next_page_params = page_data.get("next_page_params", {})
+            
+            if not items:
+                logger.debug("No more items returned, ending pagination")
+                break
+            
+            # Extract address info from each item
+            for item in items:
+                address_data = item.get("address", {})
+                address_hash_item = address_data.get("hash")
+                
+                if address_hash_item:
+                    # Store the complete address metadata
+                    all_address_info[address_hash_item] = address_data
+                    
+                    # Also cache individual address info
+                    cache_dir = Path("cache/hyperscan_address_info")
+                    cache_dir.mkdir(parents=True, exist_ok=True)
+                    cache_file = cache_dir / f"{address_hash_item}.json"
+                    with open(cache_file, 'w') as f:
+                        json.dump(address_data, f, indent=2)
+            
+            page_count += 1
+            logger.info(f"Processed page {page_count} with {len(items)} items (total addresses: {len(all_address_info)})")
+            
+            # Update pagination parameters for next page
+            if next_page_params:
+                address_hash = next_page_params.get("address_hash")
+                items_count = next_page_params.get("items_count")
+                value = next_page_params.get("value")
+                
+                if not address_hash:
+                    logger.debug("No address_hash in next_page_params, ending pagination")
+                    break
+            else:
+                logger.debug("No next_page_params returned, ending pagination")
+                break
+                
+        except Exception as e:
+            logger.error(f"Error processing page {page_count + 1}: {e}")
+            break
+    
+    logger.info(f"Successfully fetched address info for {len(all_address_info)} token holders from {page_count} pages")
+    return all_address_info
+
+if __name__ == "__main__":
+    # bulk loading using blacklist for holder addresses
+    blacklist_df = get_blacklist_data()
+    ignore_list = [
+        "0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb", # USDT0 token
+        "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34", # USDe token
+        "0xb50A96253aBDF803D85efcDce07Ad8becBc52BD5", # USDhl token
+        "0xca79db4B49f608eF54a5CB813FbEd3a6387bC645", # USDxl token
+        "0xdAC17F958D2ee523a2206206994597C13D831ec7", # USDT mainnet token
+    ]
+    if REFRESH_TOKENS_HOLDERS:
+        for row in blacklist_df.iter_rows(named=True):
+            wallet_address = row["wallet_address"]
+            
+            if wallet_address not in ignore_list:
+                logger.info(f"Fetching token holders for blacklisted address: {wallet_address}")
+                fetch_token_holders_address_info(wallet_address)
+            else:
+                logger.info(f"Skipping ignored blacklisted address: {wallet_address}")
+    
+    # manual check from there on
+    hwhype_df = get_account_endpoint_data(
+        "hwhype_999", refresh=REFRESH, cache_dir=CACHE_DIR
+    )
+    hwhlp_df = get_account_endpoint_data("hwhlp_999", refresh=REFRESH, cache_dir=CACHE_DIR)
+
+    logger.success("Data fetched successfully.")
+
+    # concatenate the two dataframes and add a base_asset column
+    hwhlp_df = hwhlp_df.with_columns(pl.lit("hwhlp").alias("base_asset"))
+    hwhype_df = hwhype_df.with_columns(pl.lit("hwhype").alias("base_asset"))
+    df = pl.concat([hwhype_df, hwhlp_df], how="vertical")
+    address_info = fetch_addresses_info(df, "wallet_address")
