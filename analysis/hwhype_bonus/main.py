@@ -20,7 +20,9 @@ chart_height = 300
 hwhype_snapshot = datetime.datetime.strptime(HWHYPE_SNAPSHOT_DATE, "%Y-%m-%d %H:%M:%S")
 
 # TODAY = datetime.date.today().isoformat()
-TODAY = datetime.datetime.strptime(HWHYPE_END_SNAPSHOT_DATE, "%Y-%m-%d %H:%M:%S").isoformat()
+TODAY = datetime.datetime.strptime(
+    HWHYPE_END_SNAPSHOT_DATE, "%Y-%m-%d %H:%M:%S"
+).isoformat()
 
 hwhype_hist_df = (
     pl.read_csv("cache/data/1_hwhype_999__endpoint_account_historical_staging.csv")
@@ -46,9 +48,9 @@ hwhype_hist_df = (
         .alias("hype_invariant_snapshot")
     )
     .with_columns(
-        (pl.col("hype_invariant_snapshot") * pl.lit(THRESHOLD)).cast(pl.Decimal(None,6)).alias(
-            "hype_invariant_snapshot"
-        )
+        (pl.col("hype_invariant_snapshot") * pl.lit(THRESHOLD))
+        .cast(pl.Decimal(None, 6))
+        .alias("hype_invariant_snapshot")
     )
 )
 
