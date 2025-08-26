@@ -110,7 +110,7 @@ def prep_label_df(address_info: Dict[str, Dict]):
             "is_contract": info.get("is_contract"),
             "proxy_type": info.get("proxy_type"),
             "name": info.get("name"),
-            "name_2": [x.get("name") for x in info.get("implementations")],
+            "name_2": ", ".join([x.get("name") for x in info.get("implementations", []) if x.get("name")]),
         }
         info_list.append(vals)
         # break
