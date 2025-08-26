@@ -7,5 +7,5 @@ Also acts as a detection for further blacklisting.
 
 ## Detected Integrations
 
-* HyperBrick (name: Liquidity Book Token) - 500$ in TVL 
+* HyperBrick (name: Liquidity Book Token) - 500$ in TVL
 * Hyperswap (HyperswapV3Pool, HyperswapPair)
