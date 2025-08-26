@@ -5,8 +5,8 @@ import polars as pl
 
 from config import HWHYPE_SNAPSHOT_DATE, THRESHOLD
 
-chart_width = 600
-chart_height = 300
+chart_width = 500
+chart_height = 200
 hwhype_snapshot = datetime.datetime.strptime(HWHYPE_SNAPSHOT_DATE, "%Y-%m-%d %H:%M:%S")
 
 
@@ -15,8 +15,8 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
     test_df = hwhype_hist_df.filter(pl.col("wallet_address") == TEST_WALLET)
     test_total_df = total_hwhype_hist_df.filter(pl.col("wallet_address") == TEST_WALLET)
 
-    total_hwhype_hist_df.write_csv("analysis/hwhype_bal_bonus/hwhype_bonus_test.csv")
-    eligibility = total_hwhype_hist_df.select(
+    test_total_df.write_csv("analysis/hwhype_bal_bonus/hwhype_bonus_test.csv")
+    eligibility = test_total_df.select(
         pl.col("eligible_sum").first().alias("eligible_sum")
     ).item()
     eligibility = "Eligible" if eligibility else "Not Eligible"
@@ -61,7 +61,7 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
         .mark_rule(color="red", strokeDash=[4, 4])
         .encode(
             y=alt.Y(
-                "total_latest_balance_snapshot:Q", title="Total Latest Balance Snapshot"
+                "total_latest_balance_snapshot:Q", #title="Total Latest Balance Snapshot"
             ),
             tooltip=["date", "total_latest_balance", "total_latest_balance_snapshot"],
         )
