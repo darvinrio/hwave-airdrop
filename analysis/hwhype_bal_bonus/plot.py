@@ -1,4 +1,3 @@
-
 import datetime
 import altair as alt
 import polars as pl
@@ -11,7 +10,7 @@ hwhype_snapshot = datetime.datetime.strptime(HWHYPE_SNAPSHOT_DATE, "%Y-%m-%d %H:
 
 
 def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
-    
+
     test_df = hwhype_hist_df.filter(pl.col("wallet_address") == TEST_WALLET)
     test_total_df = total_hwhype_hist_df.filter(pl.col("wallet_address") == TEST_WALLET)
 
@@ -20,7 +19,7 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
         pl.col("eligible_sum").first().alias("eligible_sum")
     ).item()
     eligibility = "Eligible" if eligibility else "Not Eligible"
-    
+
     # plot users balance breakdown
     balance_plot = (
         alt.Chart(test_df)
@@ -38,7 +37,7 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
             title=alt.Title(
                 text=f"hwHYPE Historical Balance Breakdown",
                 subtitle=f"{TEST_WALLET}",
-            )
+            ),
         )
     )
 
@@ -52,7 +51,9 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
             tooltip=["date", "total_latest_balance", "total_latest_balance_snapshot"],
         )
         .properties(
-            width=chart_width, height=chart_height, title="hwHYPE Total Historical Balance"
+            width=chart_width,
+            height=chart_height,
+            title="hwHYPE Total Historical Balance",
         )
     )
     # plot users snapshot line
@@ -61,7 +62,7 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
         .mark_rule(color="red", strokeDash=[4, 4])
         .encode(
             y=alt.Y(
-                "total_latest_balance_snapshot:Q", #title="Total Latest Balance Snapshot"
+                "total_latest_balance_snapshot:Q",  # title="Total Latest Balance Snapshot"
             ),
             tooltip=["date", "total_latest_balance", "total_latest_balance_snapshot"],
         )
@@ -87,7 +88,11 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
     )
 
     snapshot_chart = (
-        total_balance_plot + snapshot_plot + snapshot_start + snapshot_start_label + post_snapshot
+        total_balance_plot
+        + snapshot_plot
+        + snapshot_start
+        + snapshot_start_label
+        + post_snapshot
     ).properties(
         title=alt.Title(
             text=f"Snapshot vs Historical hwHYPE Total Balance",

@@ -43,9 +43,9 @@ total_hwhype_hist_df = hwhype_hist_df.group_by(["wallet_address", "date"]).agg(
 )
 
 # snapshot balance
-snapshot_dist_df = total_hwhype_hist_df.filter((pl.col("date") == hwhype_snapshot)).select(
-    "wallet_address", "total_latest_balance"
-)
+snapshot_dist_df = total_hwhype_hist_df.filter(
+    (pl.col("date") == hwhype_snapshot)
+).select("wallet_address", "total_latest_balance")
 total_hwhype_hist_df = (
     total_hwhype_hist_df.join(
         snapshot_dist_df,
@@ -74,7 +74,10 @@ total_hwhype_hist_df = total_hwhype_hist_df.with_columns(
         pl.when(pl.col("date") < hwhype_snapshot)
         .then(pl.lit(1))
         .otherwise(
-            pl.when(pl.col("total_latest_balance") >= pl.col("total_latest_balance_snapshot"))
+            pl.when(
+                pl.col("total_latest_balance")
+                >= pl.col("total_latest_balance_snapshot")
+            )
             .then(pl.lit(1))
             .otherwise(pl.lit(0))
         )
