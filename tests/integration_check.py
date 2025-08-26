@@ -121,23 +121,56 @@ def fetch_addresses_info(df: pl.DataFrame, col: str, chain: str):
     logger.info(f"Found {len(unique_addresses)} unique addresses in column '{col}'")
 
     address_info = {}
+    info = info_dict.get(chain)
+    cache_dir = Path(f"cache/{info['folder']}")
 
-    for i, address in enumerate(unique_addresses, 1):
+    # Separate cached and non-cached addresses
+    cached_addresses = []
+    non_cached_addresses = []
+
+    for address in unique_addresses:
         if address is None or address == "":
             continue
 
-        # logger.info(f"Processing address {i}/{len(unique_addresses)}: {address}")
+        cache_file = cache_dir / f"{address}.json"
+        if cache_file.exists():
+            cached_addresses.append(address)
+        else:
+            non_cached_addresses.append(address)
 
-        # Fetch info (will use cache if available)
-        info = get_hyper_address_info(address, chain)
+    logger.info(
+        f"Found {len(cached_addresses)} cached addresses, {len(non_cached_addresses)} need fetching"
+    )
 
-        if info:
-            address_info[address] = info
+    # Process cached addresses quickly
+    for address in cached_addresses:
+        cache_file = cache_dir / f"{address}.json"
+        try:
+            with open(cache_file, "r") as f:
+                data = json.load(f)
+            address_info[address] = data
+        except json.JSONDecodeError as e:
+            logger.warning(
+                f"Invalid cache file for {address}, will fetch fresh data: {e}"
+            )
+            non_cached_addresses.append(address)
+
+    logger.info(f"Loaded {len(cached_addresses)} addresses from cache")
+
+    # Process non-cached addresses with API calls
+    for i, address in enumerate(non_cached_addresses, 1):
+        logger.info(f"Fetching address {i}/{len(non_cached_addresses)}: {address}")
+
+        # Fetch info (will call API and cache result)
+        info_data = get_hyper_address_info(address, chain)
+
+        if info_data:
+            address_info[address] = info_data
         else:
             logger.warning(f"Failed to fetch info for address: {address}")
 
     logger.info(f"Successfully fetched info for {len(address_info)} addresses")
-    # return address_info
+    return address_info
 
 
 def fetch_token_holders_address_info(
