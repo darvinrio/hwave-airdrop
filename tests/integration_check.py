@@ -15,7 +15,18 @@ from utils.rate_limiter import RateLimiter
 hyperscan_rate_limiter = RateLimiter(max_requests_per_second=10)
 REFRESH_TOKENS_HOLDERS = False
 
-def get_hyperscan_endpoint_address_info(address: str):
+info_dict = {
+    "hyperevm": {
+        "url": "https://www.hyperscan.com",
+        "folder": "hyperscan_address_info"
+    },
+    "ethereum": {
+        "url": "https://eth.blockscout.com",
+        "folder": "ethereum_address_info"
+    }
+}
+
+def get_blockscout_endpoint_address_info(address: str, blockscout_url: str, folder: str):
     """
     Fetch address information from Hyperscan API with exponential backoff retries
     """
@@ -34,14 +45,14 @@ def get_hyperscan_endpoint_address_info(address: str):
             hyperscan_rate_limiter.wait_if_needed()
             
             # Make the API request
-            url = f"https://www.hyperscan.com/api/v2/addresses/{address}"
+            url = f"https://{blockscout_url}/api/v2/addresses/{address}"
             response = requests.get(url, headers=headers)
             response.raise_for_status()
             # Parse JSON response
             data = response.json()
 
-            # Store in cache/hyperscan_address_info/<address>.json
-            cache_dir = Path(f"cache/hyperscan_address_info")
+            # Store in cache/{folder}/<address>.json
+            cache_dir = Path(f"cache/{folder}")
             cache_dir.mkdir(parents=True, exist_ok=True)
             cache_file = cache_dir / f"{address}.json"
             with open(cache_file, 'w') as f:
@@ -60,11 +71,13 @@ def get_hyperscan_endpoint_address_info(address: str):
         except json.JSONDecodeError as e:
             logger.error(f"Failed to parse JSON response for {address}: {e}")
             return None
-    
-def get_hyper_address_info(address: str):
+
+
+def get_hyper_address_info(address: str, chain: str):
     """
     Check cache for address info, if not found, call endpoint and cache result.
     """
+    info = info_dict.get(chain)
     cache_dir = Path(f"cache/hyperscan_address_info")
     cache_file = cache_dir / f"{address}.json"
     if cache_file.exists():
@@ -76,10 +89,10 @@ def get_hyper_address_info(address: str):
         except json.JSONDecodeError as e:
             logger.warning(f"Invalid cache file for {address}, fetching fresh data: {e}")
     # If not cached or cache is invalid, call endpoint
-    return get_hyperscan_endpoint_address_info(address)
+    return get_blockscout_endpoint_address_info(address, info["url"], info["folder"])
 
 
-def fetch_addresses_info(df: pl.DataFrame, col: str):
+def fetch_addresses_info(df: pl.DataFrame, col: str, chain: str):
     """
     Fetch address info for all unique addresses in the specified column of a DataFrame.
     
@@ -104,7 +117,7 @@ def fetch_addresses_info(df: pl.DataFrame, col: str):
         logger.info(f"Processing address {i}/{len(unique_addresses)}: {address}")
         
         # Fetch info (will use cache if available)
-        info = get_hyper_address_info(address)
+        info = get_hyper_address_info(address, chain)
         
         if info:
             address_info[address] = info
@@ -115,7 +128,7 @@ def fetch_addresses_info(df: pl.DataFrame, col: str):
     # return address_info
 
 
-def fetch_token_holders_address_info(token_address: str):
+def fetch_token_holders_address_info(token_address: str, blockscout_url: str, folder: str):
     """
     Fetch token holders and extract their address metadata from Hyperscan API.
     
@@ -139,7 +152,7 @@ def fetch_token_holders_address_info(token_address: str):
     
     while True:
         # Build URL with pagination params
-        base_url = f"https://www.hyperscan.com/api/v2/tokens/{token_address}/holders"
+        base_url = f"https://{blockscout_url}/api/v2/tokens/{token_address}/holders"
         params = {}
         
         # Add pagination parameters if we have them
@@ -204,7 +217,7 @@ def fetch_token_holders_address_info(token_address: str):
                     all_address_info[address_hash_item] = address_data
                     
                     # Also cache individual address info
-                    cache_dir = Path("cache/hyperscan_address_info")
+                    cache_dir = Path("cache/{folder}")
                     cache_dir.mkdir(parents=True, exist_ok=True)
                     cache_file = cache_dir / f"{address_hash_item}.json"
                     with open(cache_file, 'w') as f:
@@ -243,13 +256,13 @@ if __name__ == "__main__":
         "0xca79db4B49f608eF54a5CB813FbEd3a6387bC645", # USDxl token
         "0xdAC17F958D2ee523a2206206994597C13D831ec7", # USDT mainnet token
     ]
+    info = info_dict.get("hyperevm")
     if REFRESH_TOKENS_HOLDERS:
         for row in blacklist_df.iter_rows(named=True):
             wallet_address = row["wallet_address"]
-            
             if wallet_address not in ignore_list:
                 logger.info(f"Fetching token holders for blacklisted address: {wallet_address}")
-                fetch_token_holders_address_info(wallet_address)
+                fetch_token_holders_address_info(wallet_address, info["url"], info["folder"])
             else:
                 logger.info(f"Skipping ignored blacklisted address: {wallet_address}")
     
