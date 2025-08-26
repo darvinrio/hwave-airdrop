@@ -4,7 +4,7 @@ from loguru import logger
 import altair as alt
 
 from calc.destruct import destruct_points
-from config import HWHYPE_SNAPSHOT_DATE, THRESHOLD
+from config import HWHYPE_END_SNAPSHOT_DATE, HWHYPE_SNAPSHOT_DATE, THRESHOLD
 
 # export PYTHONPATH=$PYTHONPATH:$(pwd)
 
@@ -20,7 +20,7 @@ chart_height = 300
 hwhype_snapshot = datetime.datetime.strptime(HWHYPE_SNAPSHOT_DATE, "%Y-%m-%d %H:%M:%S")
 
 # TODAY = datetime.date.today().isoformat()
-TODAY = datetime.datetime.strptime("2025-08-19", "%Y-%m-%d").isoformat()
+TODAY = datetime.datetime.strptime(HWHYPE_END_SNAPSHOT_DATE, "%Y-%m-%d %H:%M:%S").isoformat()
 
 hwhype_hist_df = (
     pl.read_csv("cache/data/1_hwhype_999__endpoint_account_historical_staging.csv")
@@ -46,7 +46,7 @@ hwhype_hist_df = (
         .alias("hype_invariant_snapshot")
     )
     .with_columns(
-        (pl.col("hype_invariant_snapshot") * pl.lit(THRESHOLD)).alias(
+        (pl.col("hype_invariant_snapshot") * pl.lit(THRESHOLD)).cast(pl.Decimal(None,6)).alias(
             "hype_invariant_snapshot"
         )
     )
@@ -87,6 +87,12 @@ hwhype_hist_df = hwhype_hist_df.with_columns(
 logger.debug(hwhype_hist_df.filter(pl.col("wallet_address") == TEST_WALLET).head(30))
 
 plot_df = hwhype_hist_df.filter(pl.col("wallet_address") == TEST_WALLET)
+
+# convert decimal columns to float for altair
+for col in plot_df.columns:
+    if plot_df[col].dtype == pl.Decimal:
+        plot_df = plot_df.with_columns(pl.col(col).cast(pl.Float64))
+
 plot_df.write_csv("analysis/hwhype_bonus/hwhype_bonus_test.csv")
 eligibility = plot_df.select(
     pl.col("eligible_sum").first().alias("eligible_sum")
