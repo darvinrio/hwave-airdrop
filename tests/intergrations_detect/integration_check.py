@@ -117,7 +117,7 @@ if __name__ == "__main__":
         "0xca79db4B49f608eF54a5CB813FbEd3a6387bC645",  # USDxl token
         "0xdAC17F958D2ee523a2206206994597C13D831ec7",  # USDT mainnet token
     ]
-    info = info_dict.get("ethereum")
+    info = info_dict.get("hyperevm")
     if REFRESH_TOKENS_HOLDERS:
         for row in blacklist_df.iter_rows(named=True):
             wallet_address = row["wallet_address"]
@@ -145,4 +145,4 @@ if __name__ == "__main__":
     hwhlp_df = hwhlp_df.with_columns(pl.lit("hwhlp").alias("base_asset"))
     hwhype_df = hwhype_df.with_columns(pl.lit("hwhype").alias("base_asset"))
     df = pl.concat([hwhype_df, hwhlp_df], how="vertical")
-    address_info = fetch_addresses_info(df, "wallet_address", "ethereum")
+    address_info = fetch_addresses_info(df, "wallet_address", "hyperevm")
