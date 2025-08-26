@@ -78,7 +78,7 @@ def get_hyper_address_info(address: str, chain: str):
     Check cache for address info, if not found, call endpoint and cache result.
     """
     info = info_dict.get(chain)
-    cache_dir = Path(f"cache/hyperscan_address_info")
+    cache_dir = Path(f"cache/{info['folder']}")
     cache_file = cache_dir / f"{address}.json"
     if cache_file.exists():
         try:
@@ -217,7 +217,7 @@ def fetch_token_holders_address_info(token_address: str, blockscout_url: str, fo
                     all_address_info[address_hash_item] = address_data
                     
                     # Also cache individual address info
-                    cache_dir = Path("cache/{folder}")
+                    cache_dir = Path(f"cache/{folder}")
                     cache_dir.mkdir(parents=True, exist_ok=True)
                     cache_file = cache_dir / f"{address_hash_item}.json"
                     with open(cache_file, 'w') as f:
@@ -278,4 +278,4 @@ if __name__ == "__main__":
     hwhlp_df = hwhlp_df.with_columns(pl.lit("hwhlp").alias("base_asset"))
     hwhype_df = hwhype_df.with_columns(pl.lit("hwhype").alias("base_asset"))
     df = pl.concat([hwhype_df, hwhlp_df], how="vertical")
-    address_info = fetch_addresses_info(df, "wallet_address")
+    address_info = fetch_addresses_info(df, "wallet_address", "hyperevm")
