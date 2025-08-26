@@ -1,113 +1,17 @@
 from typing import Dict
 import polars as pl
 from loguru import logger
-import json
 from pathlib import Path
 
 from cache.proxy import get_account_endpoint_data
+from calc.destruct import destruct_points
 from config import CACHE_DIR, REFRESH
-from tests.intergrations_detect.blockscout.utils.address_info import get_blockscout_endpoint_address_info
-from tests.intergrations_detect.blockscout.helpers.constants import info_dict
 
-REFRESH_TOKENS_HOLDERS = False
-
-
-def get_hyper_address_info(address: str, chain: str):
+def load_labelled_contracts():
     """
-    Check cache for address info, if not found, call endpoint and cache result.
+    Load and process labelled contract data from CSV files, filter for contracts, and save the results to CSV files.
+    Returns a DataFrame containing all detected contracts sorted by defi_wave in descending order.
     """
-    info = info_dict.get(chain)
-    cache_dir = Path(f"cache/{info['folder']}")
-    cache_file = cache_dir / f"{address}.json"
-    if cache_file.exists():
-        try:
-            with open(cache_file, "r") as f:
-                data = json.load(f)
-            logger.info(f"Loaded cached address info for {address}")
-            return data
-        except json.JSONDecodeError as e:
-            logger.warning(
-                f"Invalid cache file for {address}, fetching fresh data: {e}"
-            )
-    # If not cached or cache is invalid, call endpoint
-    return get_blockscout_endpoint_address_info(address, info["url"], info["folder"])
-
-
-def fetch_addresses_info(df: pl.DataFrame, col: str, chain: str):
-    """
-    Fetch address info for all unique addresses in the specified column of a DataFrame.
-
-    Args:
-        df: Polars DataFrame containing address data
-        col: Column name containing wallet addresses
-
-    Returns:
-        Dict mapping addresses to their info
-    """
-    # Get unique addresses from the specified column
-    unique_addresses = df[col].unique().sort().to_list()
-
-    logger.info(f"Found {len(unique_addresses)} unique addresses in column '{col}'")
-
-    address_info = {}
-    info = info_dict.get(chain)
-    cache_dir = Path(f"cache/{info['folder']}")
-
-    # Separate cached and non-cached addresses
-    cached_addresses = []
-    non_cached_addresses = []
-
-    for address in unique_addresses:
-        if address is None or address == "":
-            continue
-
-        cache_file = cache_dir / f"{address}.json"
-        if cache_file.exists():
-            cached_addresses.append(address)
-        else:
-            non_cached_addresses.append(address)
-
-    logger.info(
-        f"Found {len(cached_addresses)} cached addresses, {len(non_cached_addresses)} need fetching"
-    )
-
-    # Process cached addresses quickly
-    for address in cached_addresses:
-        cache_file = cache_dir / f"{address}.json"
-        try:
-            with open(cache_file, "r") as f:
-                data = json.load(f)
-            address_info[address] = data
-        except json.JSONDecodeError as e:
-            logger.warning(
-                f"Invalid cache file for {address}, will fetch fresh data: {e}"
-            )
-            non_cached_addresses.append(address)
-
-    logger.info(f"Loaded {len(cached_addresses)} addresses from cache")
-
-    # Process non-cached addresses with API calls
-    for i, address in enumerate(non_cached_addresses, 1):
-        logger.info(f"Fetching address {i}/{len(non_cached_addresses)}: {address}")
-
-        # Fetch info (will call API and cache result)
-        info_data = get_hyper_address_info(address, chain)
-
-        if info_data:
-            address_info[address] = info_data
-        else:
-            logger.warning(f"Failed to fetch info for address: {address}")
-
-    logger.info(f"Successfully fetched info for {len(address_info)} addresses")
-    return address_info
-
-
-if __name__ == "__main__":
-    ### will need only once to bulk load token holders
-    # if REFRESH_TOKENS_HOLDERS:
-    #     bulk_load()
-
-    # manual check from there on
     hwhype_df = get_account_endpoint_data(
         "hwhype_999", refresh=REFRESH, cache_dir=CACHE_DIR
     )
@@ -118,4 +22,46 @@ if __name__ == "__main__":
     hwhlp_df = hwhlp_df.with_columns(pl.lit("hwhlp").alias("base_asset"))
     hwhype_df = hwhype_df.with_columns(pl.lit("hwhype").alias("base_asset"))
     df = pl.concat([hwhype_df, hwhlp_df], how="vertical")
-    address_info = fetch_addresses_info(df, "wallet_address", "hyperevm")
+    
+    destructed_df = destruct_points(df)
+    eth_label_df = pl.read_csv("tests/intergrations_detect/sources/prep_ethereum_address_info.csv")
+    hy_label_df = pl.read_csv("tests/intergrations_detect/sources/prep_hyperevm_address_info.csv")
+    
+    eth_labelled_df = destructed_df.join(eth_label_df, on="wallet_address", how="left")
+    hy_labelled_df = destructed_df.join(hy_label_df, on="wallet_address", how="left")
+    
+    eth_contract_df = eth_labelled_df.filter(pl.col("is_contract") == True).sort("defi_wave", descending=True).with_columns(pl.lit("ethereum").alias("chain"))
+    # eth_contract_df.write_csv("tests/intergrations_detect/output/detected_eth_contracts.csv")
+    logger.info(f"eth_contract_df: {eth_contract_df.shape}")
+    # logger.info(f"eth_contract_df: {eth_contract_df.head(3)}")
+
+    hy_contract_df = hy_labelled_df.filter(pl.col("is_contract") == True).sort("defi_wave", descending=True).with_columns(pl.lit("hyperevm").alias("chain"))
+    # hy_contract_df.write_csv("tests/intergrations_detect/output/detected_hy_contracts.csv")
+    logger.info(f"hy_contract_df: {hy_contract_df.shape}")
+    # logger.info(f"hy_contract_df: {hy_contract_df.head(3)}")
+    
+    contract_df = pl.concat([eth_contract_df, hy_contract_df], how="vertical").sort("defi_wave", descending=True)
+    contract_df.write_csv("tests/intergrations_detect/output/detected_all_contracts.csv")
+    
+    return contract_df
+
+if __name__ == "__main__":
+    contract_df = load_labelled_contracts()
+    contract_df = contract_df.filter(
+        # filter eip7702 proxy type 
+        pl.col("proxy_type") != "eip7702",
+        # filter gnosis safe proxy
+        pl.col("name") != "GnosisSafeProxy",
+        # filter safe proxy
+        pl.col("name") != "SafeProxy",
+        # filter zero defi wave
+        pl.col("defi_wave") > 0
+    )
+    
+    blacklist_df = pl.read_csv("sources/csv/blacklist.csv")
+    
+    post_blacklist_df = contract_df.join(blacklist_df, on="wallet_address", how="left").with_columns(pl.col("reason").is_null().alias("not_blacklisted"))
+    
+    post_filter_df = post_blacklist_df.filter(pl.col("not_blacklisted") == True).drop("not_blacklisted", "reason")
+    post_filter_df.write_csv("tests/intergrations_detect/output/pending_contracts.csv")
+    
