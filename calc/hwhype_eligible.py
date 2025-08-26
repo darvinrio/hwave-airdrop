@@ -4,10 +4,18 @@ import datetime
 
 from cache.proxy import get_account_endpoint_data
 from calc import destruct
-from config import CACHE_DIR, HWHYPE_END_SNAPSHOT_DATE, HWHYPE_SNAPSHOT_DATE, REFRESH, THRESHOLD
+from config import (
+    CACHE_DIR,
+    HWHYPE_END_SNAPSHOT_DATE,
+    HWHYPE_SNAPSHOT_DATE,
+    REFRESH,
+    THRESHOLD,
+)
 
 # @TODO: Update the date to the current date when running the script
-TODAY = datetime.datetime.strptime(HWHYPE_END_SNAPSHOT_DATE, "%Y-%m-%d %H:%M:%S").isoformat()
+TODAY = datetime.datetime.strptime(
+    HWHYPE_END_SNAPSHOT_DATE, "%Y-%m-%d %H:%M:%S"
+).isoformat()
 hwhype_snapshot = datetime.datetime.strptime(HWHYPE_SNAPSHOT_DATE, "%Y-%m-%d %H:%M:%S")
 
 
