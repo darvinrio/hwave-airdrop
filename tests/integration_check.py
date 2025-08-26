@@ -17,11 +17,11 @@ REFRESH_TOKENS_HOLDERS = False
 
 info_dict = {
     "hyperevm": {
-        "url": "https://www.hyperscan.com",
+        "url": "www.hyperscan.com",
         "folder": "hyperscan_address_info"
     },
     "ethereum": {
-        "url": "https://eth.blockscout.com",
+        "url": "eth.blockscout.com",
         "folder": "ethereum_address_info"
     }
 }
@@ -58,9 +58,14 @@ def get_blockscout_endpoint_address_info(address: str, blockscout_url: str, fold
             with open(cache_file, 'w') as f:
                 json.dump(data, f, indent=2)
 
-            logger.info(f"Fetched and cached address info for {address}")
+            # logger.info(f"Fetched and cached address info for {address}")
             return data
         except requests.exceptions.RequestException as e:
+            # Don't retry on 404 errors
+            if hasattr(e, 'response') and e.response is not None and e.response.status_code == 404:
+                logger.error(f"Address {address} not found (404), skipping: {e}")
+                return None
+                
             if attempt < max_retries:
                 delay = base_delay * (2 ** attempt)  # Exponential backoff
                 logger.warning(f"Request failed for {address} (attempt {attempt + 1}/{max_retries + 1}), retrying in {delay}s: {e}")
@@ -104,7 +109,7 @@ def fetch_addresses_info(df: pl.DataFrame, col: str, chain: str):
         Dict mapping addresses to their info
     """
     # Get unique addresses from the specified column
-    unique_addresses = df[col].unique().to_list()
+    unique_addresses = df[col].unique().sort().to_list()
     
     logger.info(f"Found {len(unique_addresses)} unique addresses in column '{col}'")
     
@@ -114,7 +119,7 @@ def fetch_addresses_info(df: pl.DataFrame, col: str, chain: str):
         if address is None or address == "":
             continue
             
-        logger.info(f"Processing address {i}/{len(unique_addresses)}: {address}")
+        # logger.info(f"Processing address {i}/{len(unique_addresses)}: {address}")
         
         # Fetch info (will use cache if available)
         info = get_hyper_address_info(address, chain)
@@ -184,6 +189,11 @@ def fetch_token_holders_address_info(token_address: str, blockscout_url: str, fo
                 break
                 
             except requests.exceptions.RequestException as e:
+                # Don't retry on 404 errors
+                if hasattr(e, 'response') and e.response is not None and e.response.status_code == 404:
+                    logger.error(f"Page {page_count + 1} not found (404), stopping pagination: {e}")
+                    return all_address_info
+                    
                 if attempt < max_retries:
                     delay = base_delay * (2 ** attempt)
                     logger.warning(f"Request failed for page {page_count + 1} (attempt {attempt + 1}/{max_retries + 1}), retrying in {delay}s: {e}")
@@ -256,7 +266,7 @@ if __name__ == "__main__":
         "0xca79db4B49f608eF54a5CB813FbEd3a6387bC645", # USDxl token
         "0xdAC17F958D2ee523a2206206994597C13D831ec7", # USDT mainnet token
     ]
-    info = info_dict.get("hyperevm")
+    info = info_dict.get("ethereum")
     if REFRESH_TOKENS_HOLDERS:
         for row in blacklist_df.iter_rows(named=True):
             wallet_address = row["wallet_address"]
@@ -278,4 +288,4 @@ if __name__ == "__main__":
     hwhlp_df = hwhlp_df.with_columns(pl.lit("hwhlp").alias("base_asset"))
     hwhype_df = hwhype_df.with_columns(pl.lit("hwhype").alias("base_asset"))
     df = pl.concat([hwhype_df, hwhlp_df], how="vertical")
-    address_info = fetch_addresses_info(df, "wallet_address", "hyperevm")
+    address_info = fetch_addresses_info(df, "wallet_address", "ethereum")
