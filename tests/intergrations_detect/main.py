@@ -5,12 +5,9 @@ import json
 from pathlib import Path
 
 from cache.proxy import get_account_endpoint_data
-from calc.filter import get_blacklist_data
 from config import CACHE_DIR, REFRESH
-from tests.intergrations_detect import bulk_load
-from tests.intergrations_detect.blockscout.address_info import get_blockscout_endpoint_address_info
-from tests.intergrations_detect.blockscout.holders import fetch_token_holders_address_info
-from tests.intergrations_detect.constants import info_dict
+from tests.intergrations_detect.blockscout.utils.address_info import get_blockscout_endpoint_address_info
+from tests.intergrations_detect.blockscout.helpers.constants import info_dict
 
 REFRESH_TOKENS_HOLDERS = False
 
@@ -106,8 +103,9 @@ def fetch_addresses_info(df: pl.DataFrame, col: str, chain: str):
 
 
 if __name__ == "__main__":
-    if REFRESH_TOKENS_HOLDERS:
-        bulk_load()
+    ### will need only once to bulk load token holders
+    # if REFRESH_TOKENS_HOLDERS:
+    #     bulk_load()
 
     # manual check from there on
     hwhype_df = get_account_endpoint_data(
@@ -116,9 +114,6 @@ if __name__ == "__main__":
     hwhlp_df = get_account_endpoint_data(
         "hwhlp_999", refresh=REFRESH, cache_dir=CACHE_DIR
     )
-
-    logger.success("Data fetched successfully.")
-
     # concatenate the two dataframes and add a base_asset column
     hwhlp_df = hwhlp_df.with_columns(pl.lit("hwhlp").alias("base_asset"))
     hwhype_df = hwhype_df.with_columns(pl.lit("hwhype").alias("base_asset"))

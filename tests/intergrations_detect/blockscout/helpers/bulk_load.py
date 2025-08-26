@@ -1,8 +1,8 @@
 from loguru import logger
 
 from calc.filter import get_blacklist_data
-from tests.intergrations_detect.blockscout.holders import fetch_token_holders_address_info
-from tests.intergrations_detect.constants import info_dict
+from tests.intergrations_detect.blockscout.helpers.holders import fetch_token_holders_address_info
+from tests.intergrations_detect.blockscout.helpers.constants import info_dict
 
 
 def bulk_load():

@@ -1,0 +1,6 @@
+# Missing Integrations Detection
+
+Detect if there are any missing integrations within the Airdrop file.
+Also acts as a detection for further blacklisting.
+
+`blockscout/prep.py` needs to be run only once.
