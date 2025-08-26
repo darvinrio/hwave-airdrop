@@ -88,6 +88,7 @@ def load_community_data() -> pl.DataFrame:
     hlnames_df = pl.read_csv("sources/csv/multiplier_sources/hlnames.csv")
     liquidityland_df = pl.read_csv("sources/csv/multiplier_sources/liquidityland.csv")
     otties_df = pl.read_csv("sources/csv/multiplier_sources/otties.csv")
+    purrtardio_df = pl.read_csv("sources/csv/multiplier_sources/purrtardio.csv")
 
     multiplier_sources = [
         (savethewhales_df, "savethewhales", 0.05),
@@ -99,6 +100,7 @@ def load_community_data() -> pl.DataFrame:
         (hlnames_df, "hl_names", 0.05),
         (liquidityland_df, "liquidity_land", 0.05),
         (otties_df, "odd_otties", 0.05),
+        (purrtardio_df, "purrtardio", 0.05),
     ]
 
     multiplier_dfs = []
