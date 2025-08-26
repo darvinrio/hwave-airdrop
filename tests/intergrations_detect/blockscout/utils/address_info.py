@@ -1,4 +1,3 @@
-
 import json
 import time
 from loguru import logger
@@ -10,6 +9,7 @@ from utils.rate_limiter import RateLimiter
 
 
 hyperscan_rate_limiter = RateLimiter(max_requests_per_second=10)
+
 
 def get_blockscout_endpoint_address_info(
     address: str, blockscout_url: str, folder: str

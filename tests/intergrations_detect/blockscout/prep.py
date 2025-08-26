@@ -6,7 +6,9 @@ from pathlib import Path
 
 from cache.proxy import get_account_endpoint_data
 from config import CACHE_DIR, REFRESH
-from tests.intergrations_detect.blockscout.utils.address_info import get_blockscout_endpoint_address_info
+from tests.intergrations_detect.blockscout.utils.address_info import (
+    get_blockscout_endpoint_address_info,
+)
 from tests.intergrations_detect.blockscout.helpers.constants import info_dict
 
 REFRESH_TOKENS_HOLDERS = False
@@ -101,6 +103,7 @@ def fetch_addresses_info(df: pl.DataFrame, col: str, chain: str):
     logger.info(f"Successfully fetched info for {len(address_info)} addresses")
     return address_info
 
+
 def prep_label_df(address_info: Dict[str, Dict]):
     info_list = []
     for info in address_info.values():
@@ -110,11 +113,18 @@ def prep_label_df(address_info: Dict[str, Dict]):
             "is_contract": info.get("is_contract"),
             "proxy_type": info.get("proxy_type"),
             "name": info.get("name"),
-            "name_2": ", ".join([x.get("name") for x in info.get("implementations", []) if x.get("name")]),
+            "name_2": ", ".join(
+                [
+                    x.get("name")
+                    for x in info.get("implementations", [])
+                    if x.get("name")
+                ]
+            ),
         }
         info_list.append(vals)
         # break
     return pl.DataFrame(info_list)
+
 
 if __name__ == "__main__":
     ### will need only once to bulk load token holders
@@ -138,11 +148,11 @@ if __name__ == "__main__":
     hy_df = prep_label_df(hyperevm_address_info)
     hy_df.write_csv("tests/intergrations_detect/prep_hyperevm_address_info.csv")
     logger.info(f"Hyperevm address info dataframe:\n{hy_df}")
-    
+
     eth_df = prep_label_df(ethereum_address_info)
     eth_df.write_csv("tests/intergrations_detect/prep_ethereum_address_info.csv")
     logger.info(f"Ethereum address info dataframe:\n{eth_df}")
-    
-    # egs: 
+
+    # egs:
     #     0x000000000000c9B3E2C3Ec88B1B4c0cD853f4321
     #     0xFee2D4498085581DDE097b9924E4E3544682D767

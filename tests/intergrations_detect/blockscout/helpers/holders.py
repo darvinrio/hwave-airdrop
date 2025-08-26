@@ -1,4 +1,3 @@
-
 import json
 import time
 from loguru import logger
@@ -10,6 +9,7 @@ from utils.rate_limiter import RateLimiter
 
 
 hyperscan_rate_limiter = RateLimiter(max_requests_per_second=10)
+
 
 def fetch_token_holders_address_info(
     token_address: str, blockscout_url: str, folder: str
@@ -155,4 +155,3 @@ def fetch_token_holders_address_info(
         f"Successfully fetched address info for {len(all_address_info)} token holders from {page_count} pages"
     )
     return all_address_info
-
