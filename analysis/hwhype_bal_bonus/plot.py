@@ -14,7 +14,7 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
     test_df = hwhype_hist_df.filter(pl.col("wallet_address") == TEST_WALLET)
     test_total_df = total_hwhype_hist_df.filter(pl.col("wallet_address") == TEST_WALLET)
 
-    test_total_df.write_csv("analysis/hwhype_bal_bonus/hwhype_bonus_test.csv")
+    test_total_df.sort("date").write_csv("analysis/hwhype_bal_bonus/hwhype_bonus_test.csv")
     eligibility = test_total_df.select(
         pl.col("eligible_sum").first().alias("eligible_sum")
     ).item()
@@ -23,7 +23,7 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
     # plot users balance breakdown
     balance_plot = (
         alt.Chart(test_df)
-        .mark_line(point=True)
+        .mark_bar(point=True)
         .encode(
             x=alt.X("date:T", title="Date"),
             y=alt.Y("latest_balance:Q", title="Latest Balance"),
