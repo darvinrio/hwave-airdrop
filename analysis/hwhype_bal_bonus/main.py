@@ -5,7 +5,6 @@ from loguru import logger
 import altair as alt
 
 from analysis.hwhype_bal_bonus.plot import plot
-from analysis.hwhype_bonus.main import TEST_WALLET
 from config import HWHYPE_END_SNAPSHOT_DATE, HWHYPE_SNAPSHOT_DATE, THRESHOLD
 
 # export PYTHONPATH=$PYTHONPATH:$(pwd)
@@ -120,15 +119,34 @@ total_hwhype_hist_df = total_hwhype_hist_df.with_columns(
     .all()
     .over("wallet_address")
     .alias("eligible_sum"),
-    (
-        pl.when(pl.col("date") <= hwhype_snapshot)
-        .then(pl.col("total_latest_balance_scaled"))
-        .otherwise(0.0)
-    )
-    .sum()
-    .over("wallet_address")
-    .alias("total_latest_balance_scaled_before_snapshot"),
+    # (
+    #     pl.when(pl.col("date") <= hwhype_snapshot)
+    #     .then(pl.col("total_latest_balance_scaled"))
+    #     .otherwise(0.0)
+    # )
+    # .sum()
+    # .over("wallet_address")
+    # .alias("total_latest_balance_scaled_before_snapshot"),
 )
 
+
+# analyze user distribution
+analyze_hist_df = (
+    total_hwhype_hist_df.filter(
+        (pl.col("total_latest_balance_scaled_snapshot") > 0)
+        & (pl.col("date") > hwhype_snapshot)
+    )
+    .with_columns(
+        (
+            pl.col("total_latest_balance_scaled")
+            / pl.col("total_latest_balance_scaled_snapshot")
+        ).alias("ratio")
+    )
+    .with_columns(pl.col("ratio").mean().over("wallet_address").alias("mean_ratio"))
+)
+
+analyze_hist_df.filter(pl.col("wallet_address") == TEST_WALLET).write_csv(
+    "analysis/hwhype_bal_bonus/analyze_hist_df_test.csv"
+)
 
 plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET)
