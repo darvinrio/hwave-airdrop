@@ -3,7 +3,7 @@ from loguru import logger
 import polars as pl
 
 from calc.pendle import export_pendle, process_pendle_yt_cut
-from config import DECIMAL_PRECISION, PENDLE_YT_CUT
+from config import DECIMAL_PRECISION
 
 
 def destruct_points(

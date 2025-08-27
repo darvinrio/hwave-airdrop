@@ -94,7 +94,6 @@ Key configuration options in `config.py`:
 - `THRESHOLD` - HWHYPE bonus eligibility threshold (0.98 = 98% of snapshot value)
 - `HWHYPE_SNAPSHOT_DATE` - Snapshot date for HWHYPE bonus eligibility (2025-08-11)
 - `DECIMAL_PRECISION` - Decimal precision for token distribution calculations (default: 6)
-- `PENDLE_YT_CUT` - Enable Pendle YT 5% cut to treasury (default: True)
 - `PENDLE_TREASURY_ADDRESS` - Pendle treasury multisig address for YT cuts
 - `ENABLE_DEBUG` - Enable debug logging (default: False)
 

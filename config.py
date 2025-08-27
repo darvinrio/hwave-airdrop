@@ -63,7 +63,7 @@ DECIMAL_PRECISION = 6
 decimal precision for the token distribution calculations
 """
 
-PENDLE_YT_CUT = True
+# PENDLE_YT_CUT = True
 """Pendle YT Cut configuration
 set to True to apply Pendle YT Cut
 """
