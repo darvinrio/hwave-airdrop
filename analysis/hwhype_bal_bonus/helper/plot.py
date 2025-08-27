@@ -17,5 +17,5 @@ def plot_date_line(date: str, label: str = "Snapshot"):
         baseline="bottom",
         text=f"{label}",
     )
-    
+
     return snapshot_start, snapshot_start_label

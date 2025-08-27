@@ -134,11 +134,13 @@ def plot_user(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
         .transform_filter(alt.datum.Value > hwhype_snapshot)
     )
     # plot snapshot date line
-    snapshot_start , snapshot_start_label = plot_date_line(hwhype_snapshot, label="Snapshot")
+    snapshot_start, snapshot_start_label = plot_date_line(
+        hwhype_snapshot, label="Snapshot"
+    )
     # plot snapshot end date line
-    snapshot_end ,snapshot_end_label =  plot_date_line(end, label="End")
+    snapshot_end, snapshot_end_label = plot_date_line(end, label="End")
     # plot today date line
-    today_line ,today_line_label =  plot_date_line(today, label="Today")
+    today_line, today_line_label = plot_date_line(today, label="Today")
 
     snapshot_chart = (
         total_balance_plot
