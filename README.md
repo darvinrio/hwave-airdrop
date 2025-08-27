@@ -53,7 +53,18 @@ uv run black .
 3. `2%` Airdropped to early adopters of hwHYPE, with continued holding
    1. Eligibility Criteria:
       1. Non-zero `hwhype_invariant` @ `HWHYPE_SNAPSHOT_DATE`
-      2. `hwhype_invariant` after snapshot till TGE date is within `THRESHOLD` of snapshot amount
+      2. Total Scaled balance after snapshot till TGE date is within `THRESHOLD` of snapshot amount
+         1. Total Scaled balance is calculated as `sum(latest_balance * scaling)`
+      3. Scaling
+
+      ```json
+         {"protocol_id": "hwhype_999", "scaling": 1},
+         {"protocol_id": "pendlesy_hwhype_999", "scaling": 1},
+         {"protocol_id": "pendlelp_hwhype_20261218_999", "scaling": 2.2},
+         {"protocol_id": "pendlept_hwhype_20261218_999", "scaling": 1},
+         {"protocol_id": "pendleyt_hwhype_20261218_999", "scaling": 0.1},
+      ```
+
    2. Points
       1. Only points before `HWHYPE_SNAPSHOT_DATE` is eligible for a share of `2%` bonus
 
