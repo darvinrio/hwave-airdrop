@@ -51,17 +51,19 @@ def process_pendle_yt_cut(df: pl.DataFrame) -> pl.DataFrame:
 
     return out_df
 
+
 def export_pendle(df: pl.DataFrame) -> None:
     """
     Export point data of Pendle LP and YT holders.
     """
     protocols = df.select("protocol_id").unique().to_series()
-    protocols = protocols.filter(protocols.str.contains("pendleyt") | protocols.str.contains("pendlelp")).to_list()
+    protocols = protocols.filter(
+        protocols.str.contains("pendleyt") | protocols.str.contains("pendlelp")
+    ).to_list()
     logger.info(f"Processing Pendle Integrations: {protocols}")
-    
+
     filtered_df = df.filter(pl.col("protocol_id").is_in(protocols))
     filtered_df.write_csv("export/pendle_points.csv")
-    
 
 
 if __name__ == "__main__":

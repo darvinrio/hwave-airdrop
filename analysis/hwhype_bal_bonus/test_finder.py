@@ -26,15 +26,27 @@ hwhype_hist_df = hwhype_hist_df.select(
     }
 )
 
-logger.debug(f"unique protocol: {hwhype_hist_df.unique('protocol_id').sort('protocol_id').select('protocol_id')}")
+logger.debug(
+    f"unique protocol: {hwhype_hist_df.unique('protocol_id').sort('protocol_id').select('protocol_id')}"
+)
 
 # find addresses with balance at snapshot and yt balance after snapshot
-snapshot_dist_df = hwhype_hist_df.filter(
-    (pl.col("date") == hwhype_snapshot) & (pl.col("latest_balance") > 0)
-).select("wallet_address").unique(pl.col("wallet_address"))
-yt_df = hwhype_hist_df.filter((pl.col("protocol_id") == "pendleyt_hwhype_20261218_999") & (pl.col("latest_balance") > 0)).select("wallet_address").unique(pl.col("wallet_address"))
+snapshot_dist_df = (
+    hwhype_hist_df.filter(
+        (pl.col("date") == hwhype_snapshot) & (pl.col("latest_balance") > 0)
+    )
+    .select("wallet_address")
+    .unique(pl.col("wallet_address"))
+)
+yt_df = (
+    hwhype_hist_df.filter(
+        (pl.col("protocol_id") == "pendleyt_hwhype_20261218_999")
+        & (pl.col("latest_balance") > 0)
+    )
+    .select("wallet_address")
+    .unique(pl.col("wallet_address"))
+)
 
 find_df = snapshot_dist_df.join(yt_df, on="wallet_address", how="inner")
 
 find_df.sort("wallet_address").write_csv("analysis/hwhype_bal_bonus/find.csv")
-

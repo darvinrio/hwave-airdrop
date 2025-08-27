@@ -18,7 +18,7 @@ from config import HWHYPE_END_SNAPSHOT_DATE, HWHYPE_SNAPSHOT_DATE, THRESHOLD
 # TEST_WALLET = "0x3922bf5084fB9ABDA908D703760754aa9DA4B70e"
 # TEST_WALLET = "0x1002C55e7A7F36d215CB680482bCF3A078Cb6f99" # yt
 # TEST_WALLET = "0x692dc86F5D1064846D2283A45DE1226b5414E587" # yt
-TEST_WALLET = "0xE13689A4e7765E9FC891A5B8B672aaF229e77f91" # yt
+TEST_WALLET = "0xE13689A4e7765E9FC891A5B8B672aaF229e77f91"  # yt
 # TEST_WALLET = "0x075267ffcA613e8a86cb8ecA03655281A0e2137b"
 # TEST_WALLET = "0x8EB0c55e0c1536182dB91f699fC85C923283FD0e"
 
@@ -31,7 +31,6 @@ BALANCE_SCALING_DF = pl.DataFrame(
         {"protocol_id": "pendlelp_hwhype_20261218_999", "scaling": 2.2},
         {"protocol_id": "pendlept_hwhype_20261218_999", "scaling": 1},
         {"protocol_id": "pendleyt_hwhype_20261218_999", "scaling": 0.1},
-        
     ]
 )
 
@@ -46,14 +45,24 @@ hwhype_hist_df = (
     .filter(pl.col("date") <= TODAY)
 )
 # breakdown by protocol_id and sub_protocol_id
-hwhype_hist_df = hwhype_hist_df.select(
-    "wallet_address", "date", "latest_balance", "latest_usd_balance", "protocol_id", "sub_protocol_id"
-).cast(
-    {
-        "date": pl.Datetime,
-    }
-).join(BALANCE_SCALING_DF, on="protocol_id", how="left").with_columns(
-    (pl.col("latest_balance") * pl.col("scaling")).alias("latest_balance_scaled")
+hwhype_hist_df = (
+    hwhype_hist_df.select(
+        "wallet_address",
+        "date",
+        "latest_balance",
+        "latest_usd_balance",
+        "protocol_id",
+        "sub_protocol_id",
+    )
+    .cast(
+        {
+            "date": pl.Datetime,
+        }
+    )
+    .join(BALANCE_SCALING_DF, on="protocol_id", how="left")
+    .with_columns(
+        (pl.col("latest_balance") * pl.col("scaling")).alias("latest_balance_scaled")
+    )
 )
 logger.debug(f"hwhype_hist_df: {hwhype_hist_df.head(5)}")
 # total by wallet_address and date

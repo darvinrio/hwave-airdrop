@@ -11,12 +11,18 @@ hwhype_snapshot = datetime.datetime.strptime(HWHYPE_SNAPSHOT_DATE, "%Y-%m-%d %H:
 
 def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
 
-    test_df = hwhype_hist_df.filter(pl.col("wallet_address") == TEST_WALLET).with_columns(
-        (pl.col("protocol_id") + "_" + pl.col("sub_protocol_id")).alias("protocol_sub_protocol")
+    test_df = hwhype_hist_df.filter(
+        pl.col("wallet_address") == TEST_WALLET
+    ).with_columns(
+        (pl.col("protocol_id") + "_" + pl.col("sub_protocol_id")).alias(
+            "protocol_sub_protocol"
+        )
     )
     test_total_df = total_hwhype_hist_df.filter(pl.col("wallet_address") == TEST_WALLET)
 
-    test_total_df.sort("date").write_csv("analysis/hwhype_bal_bonus/hwhype_bonus_test.csv")
+    test_total_df.sort("date").write_csv(
+        "analysis/hwhype_bal_bonus/hwhype_bonus_test.csv"
+    )
     eligibility = test_total_df.select(
         pl.col("eligible_sum").first().alias("eligible_sum")
     ).item()
@@ -41,7 +47,7 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
             ),
         )
     )
-    
+
     # plot users scaled balance breakdown
     scaled_balance_plot = (
         alt.Chart(test_df)
@@ -61,7 +67,7 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
             ),
         )
     )
-    
+
     # plot users usd balance breakdown
     usd_balance_plot = (
         alt.Chart(test_df)
@@ -89,7 +95,11 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
         .encode(
             x=alt.X("date:T", title="Date"),
             y=alt.Y("total_latest_balance_scaled:Q", title="Total Latest Balance"),
-            tooltip=["date", "total_latest_balance_scaled", "total_latest_balance_scaled_snapshot"],
+            tooltip=[
+                "date",
+                "total_latest_balance_scaled",
+                "total_latest_balance_scaled_snapshot",
+            ],
         )
         .properties(
             width=chart_width,
@@ -105,7 +115,11 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
             y=alt.Y(
                 "total_latest_balance_scaled_snapshot:Q",  # title="Total Latest Balance Snapshot"
             ),
-            tooltip=["date", "total_latest_balance_scaled", "total_latest_balance_scaled_snapshot"],
+            tooltip=[
+                "date",
+                "total_latest_balance_scaled",
+                "total_latest_balance_scaled_snapshot",
+            ],
         )
     )
     post_snapshot = (
@@ -142,7 +156,9 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
     )
 
     combined_grid = alt.vconcat(
-        alt.hconcat(balance_plot, scaled_balance_plot), alt.hconcat(), alt.hconcat(snapshot_chart, usd_balance_plot)
+        alt.hconcat(balance_plot, scaled_balance_plot),
+        alt.hconcat(),
+        alt.hconcat(snapshot_chart, usd_balance_plot),
     ).resolve_axis(x="independent", y="independent")
 
     combined_grid.save("analysis/hwhype_bal_bonus/hwhype_balance_test.html")
