@@ -110,12 +110,12 @@ Required environment variables (set in `.env` file):
 - ~~Fix Decimal Precision to a constant~~
 - ~~Add Pendle 5% YT cut~~
 - ~~Jigsaw mapping~~
-- Pendle 5% cut, expand to all points and historical
-- Pendle export
-- Hwhype eligibility -> Update the date to the current date when running the script
+- ~~Pendle 5% cut, expand to all points and historical~~
+- ~~Pendle export~~
+- ~~Hwhype eligibility -> Update the date to the current date when running the script~~
 - Convert to UTC timestamps
 - Add Invariant Checking, Negative Checking
-- Add Contracts and Integrations detection
+- ~~Add Contracts and Integrations detection~~
 - ~~Add Historical data~~
 
 ## Project Structure
