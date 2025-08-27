@@ -1,16 +1,14 @@
 import datetime
-from math import log
 import polars as pl
 from loguru import logger
-import altair as alt
 
-from analysis.hwhype_bal_bonus.dist import plot_dist
-from analysis.hwhype_bal_bonus.plot import plot
+from analysis.hwhype_bal_bonus.helper.dist import plot_dist
+from analysis.hwhype_bal_bonus.helper.user import plot_user
 from config import HWHYPE_END_SNAPSHOT_DATE, HWHYPE_SNAPSHOT_DATE, THRESHOLD
 
 # export PYTHONPATH=$PYTHONPATH:$(pwd)
 
-TEST_WALLET = "0xFee2D4498085581DDE097b9924E4E3544682D767"
+TEST_WALLET = "0xe338BBF4a7C01715f1a1Fc8F816dBA5a065ca93d"
 # TEST_WALLET = "0x47eb9FCe95c1D6755Ff02e3389E2098dCa2f8FF4"
 # TEST_WALLET = "0xa72a8C3aA5911b07E887deE3E86f8f58D39534dE"
 # TEST_WALLET = "0x3cC961AF75174b7378f5afa4df0759De0ded6ca7"
@@ -131,5 +129,5 @@ total_hwhype_hist_df = total_hwhype_hist_df.with_columns(
 )
 
 
-plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET)
+plot_user(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET)
 plot_dist(total_hwhype_hist_df)

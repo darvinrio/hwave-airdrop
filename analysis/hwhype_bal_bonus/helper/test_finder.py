@@ -58,4 +58,4 @@ lp_df = (
 # find_df = snapshot_dist_df.join(yt_df, on="wallet_address", how="inner")
 find_df = snapshot_dist_df.join(lp_df, on="wallet_address", how="inner")
 
-find_df.sort("wallet_address").write_csv("analysis/hwhype_bal_bonus/find.csv")
+find_df.sort("wallet_address").write_csv("analysis/hwhype_bal_bonus/csv/find.csv")

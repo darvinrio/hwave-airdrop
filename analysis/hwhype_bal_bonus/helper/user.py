@@ -2,14 +2,20 @@ import datetime
 import altair as alt
 import polars as pl
 
-from config import HWHYPE_SNAPSHOT_DATE, THRESHOLD
+from analysis.hwhype_bal_bonus.helper.plot import plot_date_line
+from config import HWHYPE_END_SNAPSHOT_DATE, HWHYPE_SNAPSHOT_DATE, THRESHOLD
 
 chart_width = 500
 chart_height = 200
 hwhype_snapshot = datetime.datetime.strptime(HWHYPE_SNAPSHOT_DATE, "%Y-%m-%d %H:%M:%S")
 
+today = datetime.date.today().isoformat()
+end = datetime.datetime.strptime(
+    HWHYPE_END_SNAPSHOT_DATE, "%Y-%m-%d %H:%M:%S"
+).isoformat()
 
-def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
+
+def plot_user(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
 
     test_df = hwhype_hist_df.filter(
         pl.col("wallet_address") == TEST_WALLET
@@ -21,7 +27,7 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
     test_total_df = total_hwhype_hist_df.filter(pl.col("wallet_address") == TEST_WALLET)
 
     test_total_df.sort("date").write_csv(
-        "analysis/hwhype_bal_bonus/hwhype_bonus_test.csv"
+        "analysis/hwhype_bal_bonus/csv/hwhype_bonus_test.csv"
     )
     eligibility = test_total_df.select(
         pl.col("eligible_sum").first().alias("eligible_sum")
@@ -128,25 +134,21 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
         .transform_filter(alt.datum.Value > hwhype_snapshot)
     )
     # plot snapshot date line
-    snapshot_start = (
-        alt.Chart(pl.DataFrame({"date": [hwhype_snapshot]}))
-        .mark_rule(strokeDash=[2, 1])
-        .encode(x="date:T", tooltip=[alt.Tooltip("date:T", title="Snapshot Date")])
-    )
-    snapshot_start_label = snapshot_start.mark_text(
-        y="height",
-        dy=-10,
-        dx=-10,
-        align="right",
-        baseline="bottom",
-        text="Snapshot",
-    )
+    snapshot_start , snapshot_start_label = plot_date_line(hwhype_snapshot, label="Snapshot")
+    # plot snapshot end date line
+    snapshot_end ,snapshot_end_label =  plot_date_line(end, label="End")
+    # plot today date line
+    today_line ,today_line_label =  plot_date_line(today, label="Today")
 
     snapshot_chart = (
         total_balance_plot
         + snapshot_plot
         + snapshot_start
         + snapshot_start_label
+        + snapshot_end
+        + snapshot_end_label
+        + today_line
+        + today_line_label
         + post_snapshot
     ).properties(
         title=alt.Title(
@@ -161,4 +163,4 @@ def plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
         alt.hconcat(snapshot_chart, usd_balance_plot),
     ).resolve_axis(x="independent", y="independent")
 
-    combined_grid.save("analysis/hwhype_bal_bonus/hwhype_balance_test.html")
+    combined_grid.save("analysis/hwhype_bal_bonus/html/hwhype_balance_test.html")

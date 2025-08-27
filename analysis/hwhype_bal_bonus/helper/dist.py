@@ -31,8 +31,8 @@ def plot_dist(total_hwhype_hist_df: pl.DataFrame):
     analyze_hist_df = analyze_hist_df.filter(pl.col("mean_ratio") < 1)
 
     # .filter(pl.col("wallet_address") == TEST_WALLET)
-    analyze_hist_df.write_csv(
-        "analysis/hwhype_bal_bonus/analyze_hist_df_test.csv"
+    analyze_hist_df.sort("wallet_address").write_csv(
+        "analysis/hwhype_bal_bonus/csv/analyze_hist_df_test.csv"
     )
 
     bins = 10
@@ -65,4 +65,4 @@ def plot_dist(total_hwhype_hist_df: pl.DataFrame):
         scatter_plot
     ).resolve_axis(x="independent", y="independent")
 
-    combined_grid.save("analysis/hwhype_bal_bonus/hist_plot.html")
+    combined_grid.save("analysis/hwhype_bal_bonus/html/hist_plot.html")
