@@ -56,7 +56,7 @@ set to August 12, 2025
 setting it to August 12, 2025 instead of August 11, 2025 7:00 UTC
 as max granularity of the data is daily
 """
-HWHYPE_END_SNAPSHOT_DATE = "2025-08-26 00:00:00"
+HWHYPE_END_SNAPSHOT_DATE = "2025-08-27 00:00:00"
 
 DECIMAL_PRECISION = 6
 """

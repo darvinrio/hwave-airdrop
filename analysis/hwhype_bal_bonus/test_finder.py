@@ -46,7 +46,16 @@ yt_df = (
     .select("wallet_address")
     .unique(pl.col("wallet_address"))
 )
+lp_df = (
+    hwhype_hist_df.filter(
+        (pl.col("protocol_id") == "pendlelp_hwhype_20261218_999")
+        & (pl.col("latest_balance") > 0)
+    )
+    .select("wallet_address")
+    .unique(pl.col("wallet_address"))
+)
 
-find_df = snapshot_dist_df.join(yt_df, on="wallet_address", how="inner")
+# find_df = snapshot_dist_df.join(yt_df, on="wallet_address", how="inner")
+find_df = snapshot_dist_df.join(lp_df, on="wallet_address", how="inner")
 
 find_df.sort("wallet_address").write_csv("analysis/hwhype_bal_bonus/find.csv")
