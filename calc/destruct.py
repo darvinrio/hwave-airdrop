@@ -61,7 +61,7 @@ def destruct_points(
         select_columns.append("date")
         group_by_columns.append("date")
     if protocol:
-        select_columns.append("protocol_id")
+        # select_columns.append("protocol_id")
         group_by_columns.append("protocol_id")
 
     des_df = des_df.select(select_columns)
