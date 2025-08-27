@@ -4,12 +4,13 @@ import polars as pl
 from loguru import logger
 import altair as alt
 
+from analysis.hwhype_bal_bonus.dist import plot_dist
 from analysis.hwhype_bal_bonus.plot import plot
 from config import HWHYPE_END_SNAPSHOT_DATE, HWHYPE_SNAPSHOT_DATE, THRESHOLD
 
 # export PYTHONPATH=$PYTHONPATH:$(pwd)
 
-# TEST_WALLET = "0xFee2D4498085581DDE097b9924E4E3544682D767"
+TEST_WALLET = "0xFee2D4498085581DDE097b9924E4E3544682D767"
 # TEST_WALLET = "0x47eb9FCe95c1D6755Ff02e3389E2098dCa2f8FF4"
 # TEST_WALLET = "0xa72a8C3aA5911b07E887deE3E86f8f58D39534dE"
 # TEST_WALLET = "0x3cC961AF75174b7378f5afa4df0759De0ded6ca7"
@@ -17,10 +18,10 @@ from config import HWHYPE_END_SNAPSHOT_DATE, HWHYPE_SNAPSHOT_DATE, THRESHOLD
 # TEST_WALLET = "0x3922bf5084fB9ABDA908D703760754aa9DA4B70e"
 # TEST_WALLET = "0x1002C55e7A7F36d215CB680482bCF3A078Cb6f99" # yt
 # TEST_WALLET = "0x692dc86F5D1064846D2283A45DE1226b5414E587" # yt
-TEST_WALLET = "0xE13689A4e7765E9FC891A5B8B672aaF229e77f91"  # yt
+# TEST_WALLET = "0xE13689A4e7765E9FC891A5B8B672aaF229e77f91"  # yt
 # TEST_WALLET = "0x075267ffcA613e8a86cb8ecA03655281A0e2137b"
 # TEST_WALLET = "0x8EB0c55e0c1536182dB91f699fC85C923283FD0e"
-TEST_WALLET = "0x289D8e2578d821aAad1aaaf4d26c21D8D339eFf4"
+# TEST_WALLET = "0x289D8e2578d821aAad1aaaf4d26c21D8D339eFf4"
 
 hwhype_snapshot = datetime.datetime.strptime(HWHYPE_SNAPSHOT_DATE, "%Y-%m-%d %H:%M:%S")
 
@@ -64,7 +65,7 @@ hwhype_hist_df = (
         (pl.col("latest_balance") * pl.col("scaling")).alias("latest_balance_scaled")
     )
 )
-logger.debug(f"hwhype_hist_df: {hwhype_hist_df.head(5)}")
+# logger.debug(f"hwhype_hist_df: {hwhype_hist_df.head(5)}")
 # total by wallet_address and date
 total_hwhype_hist_df = hwhype_hist_df.group_by(["wallet_address", "date"]).agg(
     pl.col("latest_balance_scaled").sum().alias("total_latest_balance_scaled")
@@ -130,23 +131,5 @@ total_hwhype_hist_df = total_hwhype_hist_df.with_columns(
 )
 
 
-# analyze user distribution
-analyze_hist_df = (
-    total_hwhype_hist_df.filter(
-        (pl.col("total_latest_balance_scaled_snapshot") > 0)
-        & (pl.col("date") > hwhype_snapshot)
-    )
-    .with_columns(
-        (
-            pl.col("total_latest_balance_scaled")
-            / pl.col("total_latest_balance_scaled_snapshot")
-        ).alias("ratio")
-    )
-    .with_columns(pl.col("ratio").mean().over("wallet_address").alias("mean_ratio"))
-)
-
-analyze_hist_df.filter(pl.col("wallet_address") == TEST_WALLET).write_csv(
-    "analysis/hwhype_bal_bonus/analyze_hist_df_test.csv"
-)
-
 plot(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET)
+plot_dist(total_hwhype_hist_df)
