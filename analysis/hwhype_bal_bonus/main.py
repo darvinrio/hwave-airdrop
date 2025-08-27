@@ -3,6 +3,7 @@ import polars as pl
 from loguru import logger
 
 from analysis.hwhype_bal_bonus.helper.dist import plot_dist
+from analysis.hwhype_bal_bonus.helper.stats import log_stats
 from analysis.hwhype_bal_bonus.helper.user import plot_user
 from config import HWHYPE_END_SNAPSHOT_DATE, HWHYPE_SNAPSHOT_DATE, THRESHOLD
 
@@ -129,5 +130,7 @@ total_hwhype_hist_df = total_hwhype_hist_df.with_columns(
 )
 
 
+
 plot_user(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET)
 plot_dist(total_hwhype_hist_df)
+log_stats(total_hwhype_hist_df)
