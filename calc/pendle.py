@@ -63,7 +63,9 @@ def export_pendle(df: pl.DataFrame) -> None:
     logger.info(f"Processing Pendle Integrations: {protocols}")
 
     filtered_df = df.filter(pl.col("protocol_id").is_in(protocols))
-    filtered_df.write_csv("export/pendle_points.csv")
+    filtered_df.sort("wallet_address", "protocol_id").write_csv(
+        "export/pendle_points.csv"
+    )
 
 
 if __name__ == "__main__":

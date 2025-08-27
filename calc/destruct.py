@@ -7,7 +7,10 @@ from config import DECIMAL_PRECISION, PENDLE_YT_CUT
 
 
 def destruct_points(
-    df: pl.DataFrame, historical: bool = False, protocol: bool = False
+    df: pl.DataFrame,
+    historical: bool = False,
+    protocol: bool = False,
+    process_pendle: bool = False,
 ) -> pl.DataFrame:
     """
     Destructs the points in the DataFrame into separate columns for each point type.
@@ -17,6 +20,7 @@ def destruct_points(
         df (pl.DataFrame): Input DataFrame containing points data.
         historical (bool): If True, includes 'date' in the output DataFrame.
         protocol (bool): If True, includes 'protocol_id' in the output DataFrame.
+        pendle_yt_override (bool): If True, overrides config Pendle YT cut processing.
 
     Returns:
         pl.DataFrame: DataFrame with destructed points.
@@ -65,10 +69,11 @@ def destruct_points(
         group_by_columns.append("protocol_id")
 
     des_df = des_df.select(select_columns)
-    if PENDLE_YT_CUT:
+    if process_pendle:
+        # include 5% treasury cut for pendle
         des_df = process_pendle_yt_cut(des_df)
-    # export pendle points
-    export_pendle(des_df)
+        # export pendle points
+        export_pendle(des_df)
 
     # group by wallet_address and sum the points to remove protocol and sub_protocol
     des_df = des_df.group_by(group_by_columns).agg(
