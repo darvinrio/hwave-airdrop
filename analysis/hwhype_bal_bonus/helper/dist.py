@@ -1,4 +1,5 @@
 import datetime
+from loguru import logger
 import polars as pl
 import altair as alt
 
@@ -38,7 +39,8 @@ def plot_dist(total_hwhype_hist_df: pl.DataFrame):
         .unique()
     )
 
-    analyze_hist_df = analyze_hist_df.filter(pl.col("mean_ratio") < 1)
+    # analyze_hist_df = analyze_hist_df.filter(pl.col("mean_ratio") < 1)
+    logger.info(f"analyze_hist_df: {analyze_hist_df.shape}")
 
     # .filter(pl.col("wallet_address") == TEST_WALLET)
     analyze_hist_df.sort("wallet_address").write_csv(
