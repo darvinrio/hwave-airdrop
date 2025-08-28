@@ -18,6 +18,7 @@ def plot_user(df, tokens_df, TEST_WALLET):
             .sum()
             .cast(pl.Float64)
             .alias("latest_usd_balance"),
+            pl.col("latest_balance").sum().cast(pl.Float64).alias("latest_balance"),
             pl.col("wave").sum().cast(pl.Float64).alias("wave"),
             pl.col("tokens").sum().cast(pl.Float64).alias("tokens"),
         )
@@ -26,6 +27,7 @@ def plot_user(df, tokens_df, TEST_WALLET):
             "protocol_id",
             # "protocol_sub_protocol",
             "latest_usd_balance",
+            "latest_balance",
             "wave",
             "tokens",
         )
@@ -39,6 +41,7 @@ def plot_user(df, tokens_df, TEST_WALLET):
         "latest_usd_balance",
         "wave",
         "tokens",
+        "latest_balance",
     ]
     breakdown_charts = []
     for breakdown in breakdowns:
@@ -62,7 +65,6 @@ def plot_user(df, tokens_df, TEST_WALLET):
             )
         )
         breakdown_charts.append(breakdown_chart)
-
     usd_balance = (
         alt.Chart(test_df)
         .mark_line(point=True)
@@ -128,12 +130,18 @@ def plot_user(df, tokens_df, TEST_WALLET):
         )
     )
 
+    # Break breakdown_charts into rows of two
+    breakdown_rows = []
+    for i in range(0, len(breakdown_charts), 2):
+        if i + 1 < len(breakdown_charts):
+            breakdown_rows.append(
+                alt.hconcat(breakdown_charts[i], breakdown_charts[i + 1])
+            )
+        else:
+            breakdown_rows.append(breakdown_charts[i])
+
     grid = (
-        alt.vconcat(
-            alt.hconcat(chart, apr),
-            alt.hconcat(*breakdown_charts),
-            # alt.hconcat(),
-        )
+        alt.vconcat(alt.hconcat(chart, apr), *breakdown_rows)
         .configure_concat(spacing=30)
         .properties(
             title=f"User Analysis for {TEST_WALLET}",

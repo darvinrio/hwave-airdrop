@@ -12,12 +12,14 @@ from config import (
     HWHYPE_BONUS_ALLOCATION,
     DEFI_ALLOCATION,
 )
+from utils.checksum import safe_checksum_address
 
 # export PYTHONPATH=$PYTHONPATH:$(pwd)
-# TEST_WALLET = "0xFee2D4498085581DDE097b9924E4E3544682D767"
+TEST_WALLET = "0xFee2D4498085581DDE097b9924E4E3544682D767"
 TEST_WALLET = "0xaF7FD67AE6B3E25F83291D5600fBe3B776EEa4d3"
+TEST_WALLET = safe_checksum_address(TEST_WALLET)
 FDV_LOW = 10_000_000
-FDV_HIGH = 100_000_000
+FDV_HIGH = 50_000_000
 TOTAL_SUPPLY = TOKEN_SUPPLY
 # TOTAL_ALLOCATION = DEFI_ALLOCATION + HWHYPE_BONUS_ALLOCATION + TOP_100_REFERRAL_ALLOCATION
 TOKEN_PRICE_FDV_LOW = FDV_LOW / TOTAL_SUPPLY
@@ -38,7 +40,7 @@ dist_df = (
     .select("wallet_address", "defi_wave", "defi_hwave", "tokens_per_defi_wave")
 )
 
-# logger.info(f"dist_df: {dist_df.filter(pl.col('wallet_address') == TEST_WALLET)}")
+logger.info(f"dist_df: {dist_df.filter(pl.col('wallet_address') == TEST_WALLET)}")
 
 hwhype_hist_df = get_account_endpoint_data("hwhype_999", historical=True)
 hwhlp_hist_df = get_account_endpoint_data("hwhlp_999", historical=True)
@@ -50,6 +52,7 @@ hist_df = (
         "sub_protocol_id",
         "date",
         "points",
+        "latest_balance",
         "latest_usd_balance",
     )
     .with_columns(
@@ -62,9 +65,11 @@ hist_df = (
         ]
     )
     .drop("points")
+    .filter(pl.col("wave") > 0)
     .cast(
         {
             "date": pl.Datetime,
+            "latest_balance": pl.Float64,
             "latest_usd_balance": pl.Float64,
         }
     )
@@ -75,6 +80,10 @@ hist_df = (
     )
 )
 hist_df = process_pendle_yt_cut(hist_df)
+
+# filter out low tvl
+hist_df = hist_df.filter(pl.col("latest_usd_balance") > 1000)
+# hist_df = hist_df.filter(~(pl.col("protocol_id").str.contains("pendleyt")))
 
 with_tokens_df = hist_df.join(
     dist_df.select("wallet_address", "tokens_per_defi_wave"), on="wallet_address"
@@ -133,20 +142,20 @@ fdv_df = daily_agg_df.with_columns(
         * pl.lit(TOKEN_PRICE_FDV_LOW * 365)
         / pl.col("total_usd_balance")
     )
-    .clip(upper_bound=10)
+    # .clip(upper_bound=10)
     .alias("apr_fdv_low"),
     (
         pl.col("total_tokens")
         * pl.lit(TOKEN_PRICE_FDV_HIGH * 365)
         / pl.col("total_usd_balance")
     )
-    .clip(upper_bound=10)
+    # .clip(upper_bound=10)
     .alias("apr_fdv_high"),
 )
 
 
 plot_user(fdv_df, with_tokens_df, TEST_WALLET)
-# plot_dist(token_per_balance_df)
+plot_dist(fdv_df)
 
 # # test_df = daily_usd_df.filter(pl.col("wallet_address") == TEST_WALLET)
 
