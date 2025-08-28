@@ -21,7 +21,7 @@ hist_df = pl.concat([hwhype_hist_df, hwhlp_hist_df]).select(
             pl.col("points")
             .str.extract(r'"point_id":"wave","points":"([^"]*)"')
             .cast(pl.Float64)
-            .cast(pl.Decimal(None, DECIMAL_PRECISION+2))
+            .cast(pl.Decimal(None, DECIMAL_PRECISION))
             .fill_null(0.0)
             .alias("wave"),
         ]
@@ -43,7 +43,7 @@ sum_df = hist_df.group_by(
 ).agg(
     pl.col("wave").sum().alias("total_wave")
 )
-t_df = sum_df.filter(pl.col('wallet_address') == TEST_WALLET).sort(
+t_df = sum_df.sort(
     "wallet_address",
     "protocol_id",
     "sub_protocol_id",
@@ -54,7 +54,7 @@ latest_df = pl.concat([
     get_account_endpoint_data("hwhlp_999"),
     get_account_endpoint_data("hwhype_999"),
 ])
-t2_df = latest_df.filter(pl.col('wallet_address') == TEST_WALLET).select(
+t2_df = latest_df.select(
     "wallet_address",
     "protocol_id",
     "sub_protocol_id",
@@ -84,5 +84,8 @@ j_df = t_df.join(
     (pl.col("total_wave") - pl.col("wave")).alias("wave_diff"),
     (pl.col("total_wave") - pl.col("wave")).abs().alias("abs_wave_diff"),
 ).sort("abs_wave_diff", descending=True)
+# j_df = j_df.filter(pl.col('wallet_address') == TEST_WALLET)
+# j_df = j_df.head(100)
+logger.info(f"joined df: {j_df.head(10)}")
 j_df.write_csv("tests/hist_v_latest/csv/joined.csv")
 logger.info(j_df.select("abs_wave_diff").sum())
