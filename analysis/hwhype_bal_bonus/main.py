@@ -130,7 +130,6 @@ total_hwhype_hist_df = total_hwhype_hist_df.with_columns(
 )
 
 
-
 plot_user(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET)
 plot_dist(total_hwhype_hist_df)
 log_stats(total_hwhype_hist_df)
