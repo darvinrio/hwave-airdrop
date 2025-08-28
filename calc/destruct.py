@@ -1,7 +1,7 @@
-from click import group
 from loguru import logger
 import polars as pl
 
+from calc.flat_bonus import append_flat_bonuses
 from calc.pendle import export_pendle, process_pendle_yt_cut
 from config import DECIMAL_PRECISION
 
@@ -74,6 +74,9 @@ def destruct_points(
         des_df = process_pendle_yt_cut(des_df)
         # export pendle points
         export_pendle(des_df)
+        
+    # add manual flat bonuses
+    des_df = append_flat_bonuses(des_df)
 
     # group by wallet_address and sum the points to remove protocol and sub_protocol
     des_df = des_df.group_by(group_by_columns).agg(
