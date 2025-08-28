@@ -47,7 +47,7 @@ def get_account_endpoint_data(
     )
     if hwhype_df.is_empty():
         logger.warning("hwhype sentio api return empty df, not updating data")
-        return None
+        return pl.DataFrame()
     hwhype_df.write_csv(cache_path)
     logger.info(f"Fetched and cached data to {cache_path}")
     return pl.read_csv(cache_path, infer_schema_length=0)
