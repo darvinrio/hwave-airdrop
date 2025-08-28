@@ -30,9 +30,7 @@ logger.info(f"TOKEN_PRICE_FDV_HIGH: {TOKEN_PRICE_FDV_HIGH}")
 dist_df = (
     pl.read_csv("export/final_distributed_summary.csv", infer_schema_length=0)
     .with_columns(
-        (pl.col("defi_hwave_wei").cast(pl.Decimal) / (10**18)).alias(
-            "defi_hwave"
-        ),
+        (pl.col("defi_hwave_wei").cast(pl.Decimal) / (10**18)).alias("defi_hwave"),
     )
     .with_columns(
         (pl.col("defi_hwave") / pl.col("defi_wave")).alias("tokens_per_defi_wave")
@@ -44,14 +42,17 @@ dist_df = (
 
 hwhype_hist_df = get_account_endpoint_data("hwhype_999", historical=True)
 hwhlp_hist_df = get_account_endpoint_data("hwhlp_999", historical=True)
-hist_df = pl.concat([hwhype_hist_df, hwhlp_hist_df]).select(
+hist_df = (
+    pl.concat([hwhype_hist_df, hwhlp_hist_df])
+    .select(
         "wallet_address",
         "protocol_id",
         "sub_protocol_id",
         "date",
         "points",
         "latest_usd_balance",
-    ).with_columns(
+    )
+    .with_columns(
         [
             pl.col("points")
             .str.extract(r'"point_id":"wave","points":"([^"]*)"')
@@ -59,24 +60,25 @@ hist_df = pl.concat([hwhype_hist_df, hwhlp_hist_df]).select(
             .fill_null(0.0)
             .alias("wave"),
         ]
-    ).drop("points").cast(
+    )
+    .drop("points")
+    .cast(
         {
             "date": pl.Datetime,
             "latest_usd_balance": pl.Float64,
         }
-    ).with_columns(
+    )
+    .with_columns(
         (pl.col("protocol_id") + ":" + pl.col("sub_protocol_id")).alias(
             "protocol_sub_protocol"
         )
     )
+)
 hist_df = process_pendle_yt_cut(hist_df)
 
 with_tokens_df = hist_df.join(
-    dist_df.select("wallet_address", "tokens_per_defi_wave"),
-    on = "wallet_address"
-).with_columns(
-    (pl.col("wave") * pl.col("tokens_per_defi_wave")).alias("tokens")
-)
+    dist_df.select("wallet_address", "tokens_per_defi_wave"), on="wallet_address"
+).with_columns((pl.col("wave") * pl.col("tokens_per_defi_wave")).alias("tokens"))
 
 # t_df = with_tokens_df.filter(pl.col('wallet_address') == TEST_WALLET)
 # t_df.sort("protocol_id", "sub_protocol_id","date").write_csv("analysis/user_apr/csv/tokens.csv")
@@ -97,37 +99,49 @@ daily_usd_df = (
         .cum_sum()
         .over("wallet_address", order_by="date")
         .alias("cum_usd_balance"),
-        
         pl.col("total_tokens")
         .cum_sum()
         .over("wallet_address", order_by="date")
         .alias("cum_tokens"),
-        
         pl.col("total_wave")
         .cum_sum()
         .over("wallet_address", order_by="date")
         .alias("cum_wave"),
-        
-        
     )
     .sort(["wallet_address", "date"])
 )
 # logger.info(f"daily_usd_df: {daily_usd_df.filter(pl.col('wallet_address') == TEST_WALLET)}")
 
-daily_agg_df = daily_usd_df.group_by("date", "wallet_address").agg(
-    pl.col("total_usd_balance").sum().alias("total_usd_balance"),
-    # pl.col("cum_usd_balance").sum().alias("cum_usd_balance"),
-    pl.col("total_tokens").sum().alias("total_tokens"),
-    # pl.col("cum_tokens").sum().alias("cum_tokens"),
-    pl.col("total_wave").sum().cast(pl.Float64).alias("total_wave"),
-    # pl.col("cum_wave").sum().alias("cum_wave"),
-).sort(["wallet_address", "date"])
+daily_agg_df = (
+    daily_usd_df.group_by("date", "wallet_address")
+    .agg(
+        pl.col("total_usd_balance").sum().alias("total_usd_balance"),
+        # pl.col("cum_usd_balance").sum().alias("cum_usd_balance"),
+        pl.col("total_tokens").sum().alias("total_tokens"),
+        # pl.col("cum_tokens").sum().alias("cum_tokens"),
+        pl.col("total_wave").sum().cast(pl.Float64).alias("total_wave"),
+        # pl.col("cum_wave").sum().alias("cum_wave"),
+    )
+    .sort(["wallet_address", "date"])
+)
 
 # daily_agg_df.filter(pl.col('wallet_address') == TEST_WALLET).write_csv("analysis/user_apr/csv/tokens.csv")
 
 fdv_df = daily_agg_df.with_columns(
-    (pl.col("total_tokens") * pl.lit(TOKEN_PRICE_FDV_LOW * 365) / pl.col("total_usd_balance")).clip(upper_bound=10).alias("apr_fdv_low"),
-    (pl.col("total_tokens") * pl.lit(TOKEN_PRICE_FDV_HIGH * 365) / pl.col("total_usd_balance")).clip(upper_bound=10).alias("apr_fdv_high"),
+    (
+        pl.col("total_tokens")
+        * pl.lit(TOKEN_PRICE_FDV_LOW * 365)
+        / pl.col("total_usd_balance")
+    )
+    .clip(upper_bound=10)
+    .alias("apr_fdv_low"),
+    (
+        pl.col("total_tokens")
+        * pl.lit(TOKEN_PRICE_FDV_HIGH * 365)
+        / pl.col("total_usd_balance")
+    )
+    .clip(upper_bound=10)
+    .alias("apr_fdv_high"),
 )
 
 
