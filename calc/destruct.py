@@ -74,7 +74,7 @@ def destruct_points(
         des_df = process_pendle_yt_cut(des_df)
         # export pendle points
         export_pendle(des_df)
-        
+
     # add manual flat bonuses
     des_df = append_flat_bonuses(des_df)
 
