@@ -52,9 +52,9 @@ uv run black .
 
 3. `2%` Airdropped to early adopters of hwHYPE, with continued holding
    1. Eligibility Criteria:
-      1. Non-zero `hwhype_invariant` @ `HWHYPE_SNAPSHOT_DATE`
-      2. Total Scaled balance after snapshot till TGE date is within `THRESHOLD` of snapshot amount
+      1. Total Scaled balance after snapshot till TGE date is within `THRESHOLD` of snapshot amount
          1. Total Scaled balance is calculated as `sum(latest_balance * scaling)`
+      2. Non-zero Total Scaled Balance @ `HWHYPE_SNAPSHOT_DATE`
       3. Scaling
 
       ```json
