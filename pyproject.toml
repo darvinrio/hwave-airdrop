@@ -13,6 +13,9 @@ dependencies = [
     "jmespath>=1.0.1",
     "loguru>=0.7.3",
     "millify>=0.1.1",
+    "networkx>=3.4.2",
     "polars>=1.32.2",
+    "python-louvain>=0.16",
     "requests>=2.32.4",
+    "scikit-learn>=1.7.1",
 ]
