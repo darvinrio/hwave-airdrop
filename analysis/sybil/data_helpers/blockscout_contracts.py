@@ -47,7 +47,7 @@ pair_pool_df.select("contract_address").write_csv(
     "analysis/sybil/data_helpers/csv/pair_pool.csv"
 )
 
-borin_df = df.filter(pl.col("contract_name")=='BoringVault')
+borin_df = df.filter(pl.col("contract_name") == "BoringVault")
 borin_df.select("contract_address").write_csv(
     "analysis/sybil/data_helpers/csv/boring.csv"
 )

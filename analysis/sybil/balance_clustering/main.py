@@ -30,7 +30,7 @@ scaler = StandardScaler()
 X_scaled = scaler.fit_transform(X)
 
 logger.debug(f"Feature matrix shape: {X_scaled.shape}")
-logger.debug(f"Sample of normalized data:\n{X_scaled[:3, :5]}")  # First 3 addresses, 
+logger.debug(f"Sample of normalized data:\n{X_scaled[:3, :5]}")  # First 3 addresses,
 
 # Step 3: Optional Dimensionality Reduction (Recommended for better clustering)
 # Reduce to capture 95% of variance while improving clustering performance
@@ -43,20 +43,19 @@ logger.debug(f"Sample of normalized data:\n{X_scaled[:3, :5]}")  # First 3 addre
 # Step 4: DBSCAN Clustering for Sybil Detection
 # Fine-tune eps (distance threshold) and min_samples for sybil detection
 dbscan = DBSCAN(
-    eps=0.01,        # Lower values = tighter clusters (more strict sybil detection)
+    eps=0.01,  # Lower values = tighter clusters (more strict sybil detection)
     min_samples=5,  # Minimum addresses needed to form a sybil cluster
-    metric='euclidean'
+    metric="euclidean",
 )
 cluster_labels = dbscan.fit_predict(X_scaled)
 
 # Create results DataFrame
-results_df = pl.DataFrame({
-    "address": addresses,
-    "cluster": cluster_labels
-})
+results_df = pl.DataFrame({"address": addresses, "cluster": cluster_labels})
 results_df.write_csv("analysis/sybil/balance_clustering/dbscan_clusters.csv")
 
-print(f"Number of clusters found: {len(set(cluster_labels)) - (1 if -1 in cluster_labels else 0)}")
+print(
+    f"Number of clusters found: {len(set(cluster_labels)) - (1 if -1 in cluster_labels else 0)}"
+)
 print(f"Number of noise points (legitimate addresses): {sum(cluster_labels == -1)}")
 print(f"Number of potential sybil addresses: {sum(cluster_labels != -1)}")
 

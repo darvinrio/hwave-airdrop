@@ -11,8 +11,11 @@ from analysis.sybil.transfer_louvain.vis.py_vis import print_community_summary
 
 import json
 
-dist_df = pl.read_csv("export/final_distributed_summary.csv", infer_schema_length=0).filter(
-    (pl.col('defi_wave').cast(pl.Float64) > 0) | (pl.col('total_referred_wave').cast(pl.Float64) > 0)
+dist_df = pl.read_csv(
+    "export/final_distributed_summary.csv", infer_schema_length=0
+).filter(
+    (pl.col("defi_wave").cast(pl.Float64) > 0)
+    | (pl.col("total_referred_wave").cast(pl.Float64) > 0)
 )
 
 df = pl.read_csv("cache/transfers/reduced_transfers.csv")
@@ -20,19 +23,17 @@ logger.info(f"loaded: {df.head(5)}")
 logger.info(f"shape: {df.shape}")
 
 
-def create_weighted_edges(df:pl.DataFrame) -> pl.DataFrame:
+def create_weighted_edges(df: pl.DataFrame) -> pl.DataFrame:
     """
     Group transactions by sender-receiver pairs and sum amounts to create weighted edges.
     This aggregates multiple transactions between the same addresses into single weighted edges.
     """
-    weighted_edges = (
-        df.group_by(["sender", "receiver"])
-        .agg(
-            pl.col("amount").sum().alias("weight"),
-            pl.col("timestamp").count().alias("transaction_count")
-        )
+    weighted_edges = df.group_by(["sender", "receiver"]).agg(
+        pl.col("amount").sum().alias("weight"),
+        pl.col("timestamp").count().alias("transaction_count"),
     )
     return weighted_edges
+
 
 def run_louvain_detection(G, resolution=1.0):
     """
@@ -40,27 +41,29 @@ def run_louvain_detection(G, resolution=1.0):
     """
     # Convert to undirected for community detection (combines bidirectional edges)
     G_undirected = G.to_undirected()
-    
+
     # Combine weights for edges that exist in both directions
     for u, v in G_undirected.edges():
         if G.has_edge(u, v) and G.has_edge(v, u):
-            combined_weight = G[u][v]['weight'] + G[v][u]['weight']
-            G_undirected[u][v]['weight'] = combined_weight
-    
+            combined_weight = G[u][v]["weight"] + G[v][u]["weight"]
+            G_undirected[u][v]["weight"] = combined_weight
+
     # Run Louvain algorithm
     partition = community_louvain.best_partition(
-        G_undirected, 
-        weight='weight',
+        G_undirected,
+        weight="weight",
         resolution=resolution,
         # randomize=False,
         # random_state=42
     )
-    
+
     # Calculate modularity score
-    modularity = community_louvain.modularity(partition, G_undirected, weight='weight')
-    
-    print(f"Found {len(set(partition.values()))} communities with modularity: {modularity:.4f}")
-    
+    modularity = community_louvain.modularity(partition, G_undirected, weight="weight")
+
+    print(
+        f"Found {len(set(partition.values()))} communities with modularity: {modularity:.4f}"
+    )
+
     return partition, modularity
 
 
@@ -87,9 +90,10 @@ communities, modularity_score = run_louvain_detection(G, resolution=1.0)
 #     json.dump(communities, f, indent=2)
 
 # Filter communities to only those with at least one address in distribution list
-dist_addresses = set(dist_df['wallet_address'].to_list())
+dist_addresses = set(dist_df["wallet_address"].to_list())
 filtered_communities = {
-    addr: community_id for addr, community_id in communities.items() 
+    addr: community_id
+    for addr, community_id in communities.items()
     if addr in dist_addresses
 }
 
@@ -98,11 +102,14 @@ relevant_community_ids = set(filtered_communities.values())
 
 # Filter the full communities dict to only include addresses from relevant communities
 communities = {
-    addr: community_id for addr, community_id in communities.items()
+    addr: community_id
+    for addr, community_id in communities.items()
     if community_id in relevant_community_ids
 }
 
-print(f"Filtered to {len(relevant_community_ids)} communities containing distribution addresses")
+print(
+    f"Filtered to {len(relevant_community_ids)} communities containing distribution addresses"
+)
 print(f"Total addresses in filtered communities: {len(communities)}")
 
 
@@ -111,28 +118,36 @@ community_analysis, community_df = analyze_communities(communities, df)
 print(community_analysis)
 
 # Add distribution address count to community analysis
-dist_addresses = set(dist_df['wallet_address'].to_list())
+dist_addresses = set(dist_df["wallet_address"].to_list())
 
 # Calculate how many distribution addresses are in each community
 community_dist_counts = {}
-for community_id in community_analysis['community'].to_list():
+for community_id in community_analysis["community"].to_list():
     # Get addresses for this community from the community_df
     community_addresses = set(
-        community_df.filter(pl.col("community") == community_id)['address'].to_list()
+        community_df.filter(pl.col("community") == community_id)["address"].to_list()
     )
     dist_count = len(community_addresses.intersection(dist_addresses))
     community_dist_counts[community_id] = dist_count
 
 # Add the distribution count column
 community_analysis = community_analysis.with_columns(
-    pl.Series("dist_addresses_count", [community_dist_counts[cid] for cid in community_analysis['community'].to_list()])
+    pl.Series(
+        "dist_addresses_count",
+        [
+            community_dist_counts[cid]
+            for cid in community_analysis["community"].to_list()
+        ],
+    )
 ).sort("dist_addresses_count", descending=True)
 
 # print("Community analysis with distribution address counts:")
 # print(community_analysis)
 
 # Focus on larger communities for manual review
-potential_sybil_communities = community_analysis.filter(pl.col("dist_addresses_count") >= 4)
+potential_sybil_communities = community_analysis.filter(
+    pl.col("dist_addresses_count") >= 4
+)
 print("Potential sybil communities:", potential_sybil_communities)
 
 # Get communities to visualize (filter to manageable size for visualization)
@@ -148,13 +163,17 @@ print(f"\nGenerating visualization for {len(f_list)} communities...")
 # Distribution addresses already defined above for highlighting
 print(f"Distribution addresses to highlight: {len(dist_addresses)}")
 
-visualize_with_pyvis(G, communities, filter_communities=f_list, 
-                    distribution_addresses=dist_addresses,
-                    output_file="analysis/sybil/transfer_louvain/louvain_dashboard.html")
+visualize_with_pyvis(
+    G,
+    communities,
+    filter_communities=f_list,
+    distribution_addresses=dist_addresses,
+    output_file="analysis/sybil/transfer_louvain/louvain_dashboard.html",
+)
 
 print("\nVisualization complete! Key features:")
 print("- Node labels show community ID (C#)")
-print("- Node colors represent different communities") 
+print("- Node colors represent different communities")
 print("- Node sizes reflect degree centrality and community importance")
 print("- 🎯 DIAMOND NODES with RED BORDERS = Distribution addresses (your concern)")
 print("- ⚪ CIRCLE NODES with GRAY BORDERS = Non-distribution addresses")
