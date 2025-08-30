@@ -51,9 +51,6 @@ logger.info(f"\ngraph created with {graph.number_of_nodes()} nodes and {graph.nu
 
 partition = community_louvain.best_partition(graph=graph, weight='weight')
 # logger.info(f"Communities detected:")
-# for wallet, community in partition.items():
-#     logger.info(f"Wallet {wallet}: Community {community}")
-# Convert partition to DataFrame and save to CSV
 partition_df = pl.DataFrame({
     "wallet_address": list(partition.keys()),
     "community": list(partition.values())
