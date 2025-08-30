@@ -1,3 +1,4 @@
+from encodings.punycode import T
 from pyvis.network import Network
 import networkx as nx
 
@@ -10,6 +11,7 @@ def visualize_with_pyvis(
     output_file="network.html",
     height="800px",
     width="100%",
+    distribution_only_connections=True,
 ):
     """
     Create interactive network visualization with Louvain community coloring using PyVis.
@@ -22,6 +24,7 @@ def visualize_with_pyvis(
     - distribution_addresses: set of addresses that are in the distribution list (to highlight)
     - output_file: filename for HTML output
     - height/width: dimensions of the visualization
+    - distribution_only_connections: if True, only show edges/nodes where at least one node is a distribution address
 
     Returns:
     - PyVis Network object (also saves HTML file)
@@ -55,12 +58,34 @@ def visualize_with_pyvis(
             f"{G_filtered.number_of_nodes()} nodes, {G_filtered.number_of_edges()} edges"
         )
 
+    # Filter to only show connections involving distribution addresses if specified
+    if distribution_only_connections and distribution_addresses:
+        # Keep only edges where at least one node is a distribution address
+        edges_to_remove = []
+        for source, target in G_filtered.edges():
+            if source not in distribution_addresses and target not in distribution_addresses:
+                edges_to_remove.append((source, target))
+        
+        G_filtered.remove_edges_from(edges_to_remove)
+        
+        # Remove isolated nodes (nodes with no remaining edges)
+        isolated_nodes = [node for node in G_filtered.nodes() if G_filtered.degree(node) == 0]
+        G_filtered.remove_nodes_from(isolated_nodes)
+        
+        print(
+            f"Filtered to distribution-connected edges only: "
+            f"{G_filtered.number_of_nodes()} nodes, {G_filtered.number_of_edges()} edges"
+        )
+
     # Create pyvis network with simplified interactive features
     net = Network(
         height="800px",
         width="100%",
         bgcolor="#222222",
         font_color="white",
+        filter_menu=True,
+        select_menu=True,
+        cdn_resources='remote',
         # neighborhood_highlight=True,
     )
 
@@ -165,6 +190,8 @@ def visualize_with_pyvis(
             shape=node_shape,
             borderWidth=border_width,
             borderColor=border_color,
+            # Filterable parameter for UI
+            community=community,
         )
 
     # Add edges with weight-based styling

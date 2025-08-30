@@ -21,6 +21,13 @@ dist_df = pl.read_csv(
 df = pl.read_csv("cache/transfers/reduced_transfers.csv")
 logger.info(f"loaded: {df.head(5)}")
 logger.info(f"shape: {df.shape}")
+ignore_contract_list = [
+    '0x96C6cBB6251Ee1c257b2162ca0f39AA5Fa44B1FB', # hbHYPE
+]
+df = df.filter(
+    ~(pl.col("sender").is_in(ignore_contract_list)),
+    ~(pl.col("receiver").is_in(ignore_contract_list))
+)
 
 
 def create_weighted_edges(df: pl.DataFrame) -> pl.DataFrame:
@@ -163,12 +170,16 @@ print(f"\nGenerating visualization for {len(f_list)} communities...")
 # Distribution addresses already defined above for highlighting
 print(f"Distribution addresses to highlight: {len(dist_addresses)}")
 
+# Option to reduce clutter by only showing connections involving distribution addresses
+distribution_only_mode = True  # Set to False to see all connections
+
 visualize_with_pyvis(
     G,
     communities,
     filter_communities=f_list,
     distribution_addresses=dist_addresses,
     output_file="analysis/sybil/transfer_louvain/louvain_dashboard.html",
+    distribution_only_connections=distribution_only_mode,
 )
 
 print("\nVisualization complete! Key features:")
