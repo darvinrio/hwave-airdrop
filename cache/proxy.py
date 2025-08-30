@@ -38,7 +38,7 @@ def get_account_endpoint_data(
     if os.path.exists(cache_path) and not refresh:
         logger.debug(f"Loading cached data from {cache_path}")
         return pl.read_csv(cache_path, infer_schema_length=0)
-    hwhype_endpoint = f"https://endpoint.sentio.xyz/swell-network/{source}/account_latest_endpoint_staging"
+    hwhype_endpoint = f"https://endpoint.sentio.xyz/swell-network/{source}/account_latest_endpoint"
     if historical:
         hwhype_endpoint = f"https://endpoint.sentio.xyz/swell-network/{source}_dash/endpoint_account_historical_staging"
     hwhype_df = fetch_sentio_paginated_to_df(
@@ -75,7 +75,7 @@ def get_referral_map_data(refresh=False, cache_dir="cache/data"):
         logger.debug(f"Loading cached data from {cache_path}")
         return pl.read_csv(cache_path, infer_schema_length=0)
 
-    referral_endpoint = "https://referral-service-api.hyperwavefi.xyz/api/v1/internal/referral/leaderboard"
+    referral_endpoint = "https://referral-service-api.hyperwavefi.xyz/api/v1/internal/referral/leaderboard/season1"
     referral_df = fetch_hyperwave_referrals_paginated_to_df(
         referral_endpoint,
     )
