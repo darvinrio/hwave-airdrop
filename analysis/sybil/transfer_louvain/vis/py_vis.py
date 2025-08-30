@@ -63,15 +63,20 @@ def visualize_with_pyvis(
         # Keep only edges where at least one node is a distribution address
         edges_to_remove = []
         for source, target in G_filtered.edges():
-            if source not in distribution_addresses and target not in distribution_addresses:
+            if (
+                source not in distribution_addresses
+                and target not in distribution_addresses
+            ):
                 edges_to_remove.append((source, target))
-        
+
         G_filtered.remove_edges_from(edges_to_remove)
-        
+
         # Remove isolated nodes (nodes with no remaining edges)
-        isolated_nodes = [node for node in G_filtered.nodes() if G_filtered.degree(node) == 0]
+        isolated_nodes = [
+            node for node in G_filtered.nodes() if G_filtered.degree(node) == 0
+        ]
         G_filtered.remove_nodes_from(isolated_nodes)
-        
+
         print(
             f"Filtered to distribution-connected edges only: "
             f"{G_filtered.number_of_nodes()} nodes, {G_filtered.number_of_edges()} edges"
@@ -85,7 +90,7 @@ def visualize_with_pyvis(
         font_color="white",
         filter_menu=True,
         select_menu=True,
-        cdn_resources='remote',
+        cdn_resources="remote",
         # neighborhood_highlight=True,
     )
 
@@ -235,7 +240,8 @@ def visualize_with_pyvis(
         )
 
     # Set optimized physics for better performance
-    net.set_options("""
+    net.set_options(
+        """
     var options = {
       "physics": {
         "enabled": true,
@@ -258,7 +264,8 @@ def visualize_with_pyvis(
         "tooltipDelay": 200
       }
     }
-    """)
+    """
+    )
 
     # Save as HTML
     net.save_graph(output_file)

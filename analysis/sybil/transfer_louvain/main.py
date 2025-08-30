@@ -22,16 +22,15 @@ df = pl.read_csv("cache/transfers/reduced_transfers.csv")
 logger.info(f"loaded: {df.head(5)}")
 logger.info(f"shape: {df.shape}")
 ignore_contract_list = [
-    '0x96C6cBB6251Ee1c257b2162ca0f39AA5Fa44B1FB', # hbHYPE
-    '0x1605A4a1Ca9757978f504F69C48a7ee06613cA43', # Liquidity Token
-    '0x4Fe93ebC4Ce6Ae4f81601cC7Ce7139023919E003', # Enso Shortcuts
+    "0x96C6cBB6251Ee1c257b2162ca0f39AA5Fa44B1FB",  # hbHYPE
+    "0x1605A4a1Ca9757978f504F69C48a7ee06613cA43",  # Liquidity Token
+    "0x4Fe93ebC4Ce6Ae4f81601cC7Ce7139023919E003",  # Enso Shortcuts
 ]
 df = df.filter(
     ~(pl.col("sender").is_in(ignore_contract_list)),
     ~(pl.col("receiver").is_in(ignore_contract_list)),
-    ~(pl.col(""))
+    ~(pl.col("")),
 )
-
 
 
 def create_weighted_edges(df: pl.DataFrame) -> pl.DataFrame:
