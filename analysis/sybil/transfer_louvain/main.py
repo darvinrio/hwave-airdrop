@@ -5,7 +5,7 @@ import community as community_louvain
 from analysis.sybil.transfer_louvain.analyze import analyze_communities
 from analysis.sybil.transfer_louvain.graph import create_graph_from_polars
 from analysis.sybil.transfer_louvain.patterns import identify_suspicious_patterns
-from analysis.sybil.transfer_louvain.vis import create_network_dashboard, visualize_with_nx_altair
+from analysis.sybil.transfer_louvain.vis import visualize_with_nx_altair
 import json
 
 dist_df = pl.read_csv("export/final_distributed_summary.csv", infer_schema_length=0)
@@ -46,7 +46,9 @@ def run_louvain_detection(G, resolution=1.0):
     partition = community_louvain.best_partition(
         G_undirected, 
         weight='weight',
-        resolution=resolution
+        resolution=resolution,
+        # randomize=False,
+        # random_state=42
     )
     
     # Calculate modularity score
@@ -110,7 +112,9 @@ print("Potential sybil communities:", potential_sybil_communities)
 # dist_df = pl.read_csv("export/final_distributed_summary.csv")
 # required_clusters = communities_df.join(dist_df, left_on="address", right_on="wallet_address", how="inner")
 
+f_list = potential_sybil_communities.filter(pl.col("size") < 16).select("community").to_series().to_list()
 # dashboard = create_network_dashboard(G, communities, df)
-dashboard = visualize_with_nx_altair(G, communities)
+dashboard = visualize_with_nx_altair(G, communities, filter_communities=f_list)
 dashboard.save("analysis/sybil/transfer_louvain/louvain_dashboard.html")
+# visualize_with_pyvis(G, communities, filter_communities=f_list, output_file="analysis/sybil/transfer_louvain/louvain_dashboard.html")
 # dashboard.show()

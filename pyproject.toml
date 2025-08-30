@@ -17,6 +17,7 @@ dependencies = [
     "nx-altair>=0.1.6",
     "polars>=1.32.2",
     "python-louvain>=0.16",
+    "pyvis>=0.3.2",
     "requests>=2.32.4",
     "scikit-learn>=1.7.1",
 ]
