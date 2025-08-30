@@ -5,7 +5,7 @@ from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
 from analysis.sybil.balance_clustering.vis import visualize_balances, visualize_clusters
-from analysis.sybil.helpers.community import create_features
+from analysis.sybil.balance_louvain.community import create_features
 from analysis.sybil.helpers.load import load_hist_data, pivot_data
 
 

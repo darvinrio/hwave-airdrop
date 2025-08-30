@@ -6,8 +6,8 @@ from community import community_louvain
 from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.preprocessing import StandardScaler
 
-from analysis.sybil.helpers.analyze import analyze_communities
-from analysis.sybil.helpers.community import (
+from analysis.sybil.balance_louvain.analyze import analyze_communities
+from analysis.sybil.balance_louvain.community import (
     create_features,
     create_graph_from_similarity,
 )
