@@ -14,6 +14,8 @@ wheels/
 cache/data
 cache/hyperscan_address_info
 cache/ethereum_address_info
+cache/hyperevm_funding
+cache/transfers
 output
 
 # Logs
