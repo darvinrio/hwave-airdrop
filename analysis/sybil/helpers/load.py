@@ -54,3 +54,8 @@ def pivot_data(df: pl.DataFrame) -> pl.DataFrame:
     ).fill_null(0)
     # logger.info(df.head())
     return df
+
+if __name__ == "__main__":
+    hist_df = load_hist_data()
+    pivoted_df = pivot_data(hist_df)
+    # pivoted_df.write_csv("analysis/sybil/data/hwave_airdrop_2024_09_26.csv")
