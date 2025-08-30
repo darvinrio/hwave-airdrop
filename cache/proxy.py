@@ -5,6 +5,9 @@ import polars as pl
 
 from sources.api.referral_map_endpoint import fetch_hyperwave_referrals_paginated_to_df
 from sources.api.sentio_endpoint import fetch_sentio_paginated_to_df
+from sources.api.hyperscan_contracts_endpoint import (
+    fetch_hyperscan_contracts_paginated_to_df,
+)
 
 load_dotenv()
 SENTIO_API_KEY = os.getenv("SENTIO_API_KEY")
@@ -38,7 +41,9 @@ def get_account_endpoint_data(
     if os.path.exists(cache_path) and not refresh:
         logger.debug(f"Loading cached data from {cache_path}")
         return pl.read_csv(cache_path, infer_schema_length=0)
-    hwhype_endpoint = f"https://endpoint.sentio.xyz/swell-network/{source}/account_latest_endpoint"
+    hwhype_endpoint = (
+        f"https://endpoint.sentio.xyz/swell-network/{source}/account_latest_endpoint"
+    )
     if historical:
         hwhype_endpoint = f"https://endpoint.sentio.xyz/swell-network/{source}_dash/endpoint_account_historical_staging"
     hwhype_df = fetch_sentio_paginated_to_df(
@@ -118,5 +123,41 @@ def get_jigsaw_mapping_data(refresh=False, cache_dir="cache/data"):
         logger.warning("jigsaw mapping sentio api return empty df, not updating data")
         return None
     jigsaw_mapping_df.write_csv(cache_path)
+    logger.info(f"Fetched and cached data to {cache_path}")
+    return pl.read_csv(cache_path, infer_schema_length=0)
+
+
+def get_hyperscan_contracts_data(refresh=False, cache_dir="cache/data"):
+    """
+    Fetches and caches smart contracts data from the Hyperscan API.
+
+    Parameters:
+        refresh (bool, optional): If True, forces a refresh and fetches new data from the endpoint. Defaults to False.
+        cache_dir (str, optional): Directory to store cached data. Defaults to "cache/data".
+
+    Returns:
+        pl.DataFrame or None: The smart contracts data as a Polars DataFrame, or None if the fetched data is empty.
+
+    Side Effects:
+        - Creates the cache directory if it does not exist.
+        - Reads from or writes to a CSV file in the cache directory.
+        - Logs information and warnings about data loading and fetching.
+    """
+    os.makedirs(cache_dir, exist_ok=True)
+    cache_path = os.path.join(cache_dir, "4_hyperscan_contracts.csv")
+    if os.path.exists(cache_path) and not refresh:
+        logger.debug(f"Loading cached data from {cache_path}")
+        return pl.read_csv(cache_path, infer_schema_length=0)
+
+    contracts_df = fetch_hyperscan_contracts_paginated_to_df(
+        page_size=50,
+        max_pages=None,
+        sanitize_output=True,
+        strict_sanitization=False,
+    )
+    if contracts_df.is_empty():
+        logger.warning("Hyperscan contracts API return empty df, not updating data")
+        return None
+    contracts_df.write_csv(cache_path)
     logger.info(f"Fetched and cached data to {cache_path}")
     return pl.read_csv(cache_path, infer_schema_length=0)
