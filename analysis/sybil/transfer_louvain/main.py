@@ -5,10 +5,15 @@ import community as community_louvain
 from analysis.sybil.transfer_louvain.analyze import analyze_communities
 from analysis.sybil.transfer_louvain.graph import create_graph_from_polars
 from analysis.sybil.transfer_louvain.patterns import identify_suspicious_patterns
-from analysis.sybil.transfer_louvain.vis import visualize_with_nx_altair
+from analysis.sybil.transfer_louvain.vis.py_vis import visualize_with_pyvis
+from analysis.sybil.transfer_louvain.vis.vis import visualize_with_nx_altair
+from analysis.sybil.transfer_louvain.vis.py_vis import print_community_summary
+
 import json
 
-dist_df = pl.read_csv("export/final_distributed_summary.csv", infer_schema_length=0)
+dist_df = pl.read_csv("export/final_distributed_summary.csv", infer_schema_length=0).filter(
+    (pl.col('defi_wave').cast(pl.Float64) > 0) | (pl.col('total_referred_wave').cast(pl.Float64) > 0)
+)
 
 df = pl.read_csv("cache/transfers/reduced_transfers.csv")
 logger.info(f"loaded: {df.head(5)}")
@@ -102,19 +107,57 @@ print(f"Total addresses in filtered communities: {len(communities)}")
 
 
 # Step 5: Analyze results
-community_analysis, community_mapping = analyze_communities(communities, df)
+community_analysis, community_df = analyze_communities(communities, df)
 print(community_analysis)
 
+# Add distribution address count to community analysis
+dist_addresses = set(dist_df['wallet_address'].to_list())
+
+# Calculate how many distribution addresses are in each community
+community_dist_counts = {}
+for community_id in community_analysis['community'].to_list():
+    # Get addresses for this community from the community_df
+    community_addresses = set(
+        community_df.filter(pl.col("community") == community_id)['address'].to_list()
+    )
+    dist_count = len(community_addresses.intersection(dist_addresses))
+    community_dist_counts[community_id] = dist_count
+
+# Add the distribution count column
+community_analysis = community_analysis.with_columns(
+    pl.Series("dist_addresses_count", [community_dist_counts[cid] for cid in community_analysis['community'].to_list()])
+).sort("dist_addresses_count", descending=True)
+
+# print("Community analysis with distribution address counts:")
+# print(community_analysis)
+
 # Focus on larger communities for manual review
-potential_sybil_communities = community_analysis.filter(pl.col("size") >= 5)
+potential_sybil_communities = community_analysis.filter(pl.col("dist_addresses_count") >= 4)
 print("Potential sybil communities:", potential_sybil_communities)
 
-# dist_df = pl.read_csv("export/final_distributed_summary.csv")
-# required_clusters = communities_df.join(dist_df, left_on="address", right_on="wallet_address", how="inner")
+# Get communities to visualize (filter to manageable size for visualization)
+f_list = potential_sybil_communities.select("community").to_series().to_list()
+# .filter(pl.col("size") < 16)
 
-f_list = potential_sybil_communities.filter(pl.col("size") < 16).select("community").to_series().to_list()
-# dashboard = create_network_dashboard(G, communities, df)
-dashboard = visualize_with_nx_altair(G, communities, filter_communities=f_list)
-dashboard.save("analysis/sybil/transfer_louvain/louvain_dashboard.html")
-# visualize_with_pyvis(G, communities, filter_communities=f_list, output_file="analysis/sybil/transfer_louvain/louvain_dashboard.html")
-# dashboard.show()
+# Import and use the enhanced community analysis
+print_community_summary(communities, G)
+
+# Create enhanced Louvain community visualization
+print(f"\nGenerating visualization for {len(f_list)} communities...")
+
+# Distribution addresses already defined above for highlighting
+print(f"Distribution addresses to highlight: {len(dist_addresses)}")
+
+visualize_with_pyvis(G, communities, filter_communities=f_list, 
+                    distribution_addresses=dist_addresses,
+                    output_file="analysis/sybil/transfer_louvain/louvain_dashboard.html")
+
+print("\nVisualization complete! Key features:")
+print("- Node labels show community ID (C#)")
+print("- Node colors represent different communities") 
+print("- Node sizes reflect degree centrality and community importance")
+print("- 🎯 DIAMOND NODES with RED BORDERS = Distribution addresses (your concern)")
+print("- ⚪ CIRCLE NODES with GRAY BORDERS = Non-distribution addresses")
+print("- Thick edges = intra-community, thin edges = inter-community")
+print("- Hover over nodes/edges for detailed information")
+print("- Focus on diamond nodes for sybil analysis of your airdrop recipients!")
