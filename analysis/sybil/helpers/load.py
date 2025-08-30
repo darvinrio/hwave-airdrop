@@ -2,8 +2,9 @@ import polars as pl
 
 from cache.proxy import get_account_endpoint_data
 
+
 def load_hist_data():
-    
+
     hwhype_hist_df = get_account_endpoint_data("hwhype_999", historical=True)
     hwhlp_hist_df = get_account_endpoint_data("hwhlp_999", historical=True)
     hist_df = (
@@ -41,7 +42,7 @@ def load_hist_data():
             )
         )
     )
-    
+
     return hist_df
 
 
@@ -54,6 +55,7 @@ def pivot_data(df: pl.DataFrame) -> pl.DataFrame:
     ).fill_null(0)
     # logger.info(df.head())
     return df
+
 
 if __name__ == "__main__":
     hist_df = load_hist_data()
