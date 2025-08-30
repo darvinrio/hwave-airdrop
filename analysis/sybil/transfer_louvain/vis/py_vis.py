@@ -55,8 +55,14 @@ def visualize_with_pyvis(
             f"{G_filtered.number_of_nodes()} nodes, {G_filtered.number_of_edges()} edges"
         )
 
-    # Create PyVis network with simpler settings
-    net = Network(height=height, width=width, bgcolor="#1a1a1a", font_color="white")
+    # Create pyvis network with simplified interactive features
+    net = Network(
+        height="800px",
+        width="100%",
+        bgcolor="#222222",
+        font_color="white",
+        # neighborhood_highlight=True,
+    )
 
     # Use simpler physics settings
     net.barnes_hut()  # Use default settings instead of complex custom ones
@@ -200,6 +206,32 @@ def visualize_with_pyvis(
         net.add_edge(
             source, target, width=edge_width, color=edge_color, title=edge_title
         )
+
+    # Set optimized physics for better performance
+    net.set_options("""
+    var options = {
+      "physics": {
+        "enabled": true,
+        "stabilization": {
+          "enabled": true,
+          "iterations": 100,
+          "updateInterval": 25
+        },
+        "barnesHut": {
+          "gravitationalConstant": -8000,
+          "centralGravity": 0.3,
+          "springLength": 95,
+          "springConstant": 0.04,
+          "damping": 0.09
+        }
+      },
+      "interaction": {
+        "hover": true,
+        "selectConnectedEdges": false,
+        "tooltipDelay": 200
+      }
+    }
+    """)
 
     # Save as HTML
     net.save_graph(output_file)
