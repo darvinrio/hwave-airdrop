@@ -14,8 +14,8 @@ import json
 dist_df = pl.read_csv(
     "export/final_distributed_summary.csv", infer_schema_length=0
 ).filter(
-    (pl.col("defi_wave").cast(pl.Float64) > 0)
-    | (pl.col("total_referred_wave").cast(pl.Float64) > 0)
+    ((pl.col("defi_wave").cast(pl.Float64)) > 10000)
+    | ((pl.col("total_referred_wave").cast(pl.Float64)) > 10000)
 )
 
 df = pl.read_csv("cache/transfers/reduced_transfers.csv")
@@ -23,11 +23,15 @@ logger.info(f"loaded: {df.head(5)}")
 logger.info(f"shape: {df.shape}")
 ignore_contract_list = [
     '0x96C6cBB6251Ee1c257b2162ca0f39AA5Fa44B1FB', # hbHYPE
+    '0x1605A4a1Ca9757978f504F69C48a7ee06613cA43', # Liquidity Token
+    '0x4Fe93ebC4Ce6Ae4f81601cC7Ce7139023919E003', # Enso Shortcuts
 ]
 df = df.filter(
     ~(pl.col("sender").is_in(ignore_contract_list)),
-    ~(pl.col("receiver").is_in(ignore_contract_list))
+    ~(pl.col("receiver").is_in(ignore_contract_list)),
+    ~(pl.col(""))
 )
+
 
 
 def create_weighted_edges(df: pl.DataFrame) -> pl.DataFrame:
@@ -93,8 +97,8 @@ communities, modularity_score = run_louvain_detection(G, resolution=1.0)
 # communities_df.write_csv("analysis/sybil/transfer_louvain/louvain_communities.csv")
 
 # # Save communities to JSON file
-# with open("analysis/sybil/transfer_louvain/louvain_communities.json", "w") as f:
-#     json.dump(communities, f, indent=2)
+with open("analysis/sybil/transfer_louvain/louvain_communities.json", "w") as f:
+    json.dump(communities, f, indent=2)
 
 # Filter communities to only those with at least one address in distribution list
 dist_addresses = set(dist_df["wallet_address"].to_list())
