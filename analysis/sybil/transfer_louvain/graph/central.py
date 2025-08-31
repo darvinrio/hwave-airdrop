@@ -1,4 +1,4 @@
-from ast import List
+from typing import List
 from networkx import DiGraph
 import polars as pl
 import networkx as nx
@@ -6,7 +6,7 @@ import networkx as nx
 
 def export_central_nodes_csv(
     G: DiGraph,
-    distribution_addresses: List[str] = None,
+    distribution_addresses: List[str] = [],
     output_file="central_nodes_analysis.csv",
     top_n=50,
 ):
@@ -23,10 +23,7 @@ def export_central_nodes_csv(
     Returns:
     - polars DataFrame with the analysis results
     """
-    if distribution_addresses is None:
-        distribution_addresses = set()
-    elif not isinstance(distribution_addresses, set):
-        distribution_addresses = set(distribution_addresses)
+    distribution_addresses = set(distribution_addresses)
 
     print(
         f"Analyzing connections to {len(distribution_addresses)} distribution addresses..."

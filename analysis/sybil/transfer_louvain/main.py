@@ -2,6 +2,7 @@ from loguru import logger
 import polars as pl
 
 from analysis.sybil.transfer_louvain.analyze import analyze_communities
+from analysis.sybil.transfer_louvain.graph.central import export_central_nodes_csv
 from analysis.sybil.transfer_louvain.graph.filter import filter_graph_by_addresses
 from analysis.sybil.transfer_louvain.graph.create import (
     create_graph_from_polars,
@@ -9,14 +10,12 @@ from analysis.sybil.transfer_louvain.graph.create import (
 )
 from analysis.sybil.transfer_louvain.graph.louvain import run_louvain_detection
 from analysis.sybil.transfer_louvain.patterns import identify_suspicious_patterns
-from analysis.sybil.transfer_louvain.graph.vis import (
-    visualize_with_pyvis,
-    export_central_nodes_csv,
-)
+from analysis.sybil.transfer_louvain.graph.vis import visualize_with_pyvis
 from analysis.sybil.transfer_louvain.graph.vis import print_community_summary
 from analysis.sybil.transfer_louvain.ignore_list import ignore_contract_list
 
 import json
+
 
 dist_df = pl.read_csv(
     "export/final_distributed_summary.csv", infer_schema_length=0
@@ -125,7 +124,8 @@ print_community_summary(communities, G)
 
 # Step 7: Filter graph to focus on distribution-connected nodes
 print("\n=== Filtering Graph for Distribution Analysis ===")
-G_filtered, dist_addresses = filter_graph_by_addresses(G, dist_df, label="distribution")
+dist_addresses = dist_df.select("wallet_address").to_series().to_list()
+G_filtered = filter_graph_by_addresses(G, dist_addresses, label="distribution")
 
 # Step 8: Export central nodes analysis (identify potential swap pools/exchanges)
 print("\n=== Central Nodes Analysis ===")
