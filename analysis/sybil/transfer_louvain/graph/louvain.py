@@ -1,6 +1,6 @@
-
 import community as community_louvain
 from networkx import DiGraph
+
 
 def run_louvain_detection(G: DiGraph, resolution=1.0):
     """

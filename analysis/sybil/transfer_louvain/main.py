@@ -3,10 +3,16 @@ import polars as pl
 
 from analysis.sybil.transfer_louvain.analyze import analyze_communities
 from analysis.sybil.transfer_louvain.graph.filter import filter_graph_by_addresses
-from analysis.sybil.transfer_louvain.graph.create import create_graph_from_polars, create_weighted_edges
+from analysis.sybil.transfer_louvain.graph.create import (
+    create_graph_from_polars,
+    create_weighted_edges,
+)
 from analysis.sybil.transfer_louvain.graph.louvain import run_louvain_detection
 from analysis.sybil.transfer_louvain.patterns import identify_suspicious_patterns
-from analysis.sybil.transfer_louvain.graph.vis import visualize_with_pyvis, export_central_nodes_csv
+from analysis.sybil.transfer_louvain.graph.vis import (
+    visualize_with_pyvis,
+    export_central_nodes_csv,
+)
 from analysis.sybil.transfer_louvain.graph.vis import print_community_summary
 from analysis.sybil.transfer_louvain.ignore_list import ignore_contract_list
 
@@ -40,10 +46,9 @@ G = create_graph_from_polars(weighted_edges, min_weight_threshold=1000)
 
 # Step 4: Run community detection
 communities, modularity_score = run_louvain_detection(G, resolution=1.0)
-communities_df = pl.DataFrame({
-    "address": list(communities.keys()),
-    "community": list(communities.values())
-})
+communities_df = pl.DataFrame(
+    {"address": list(communities.keys()), "community": list(communities.values())}
+)
 communities_df.write_csv("analysis/sybil/transfer_louvain/louvain_communities.csv")
 
 # # Save communities to JSON file
@@ -125,10 +130,10 @@ G_filtered, dist_addresses = filter_graph_by_addresses(G, dist_df, label="distri
 # Step 8: Export central nodes analysis (identify potential swap pools/exchanges)
 print("\n=== Central Nodes Analysis ===")
 central_nodes_df = export_central_nodes_csv(
-    G_filtered, 
-    dist_addresses, 
+    G_filtered,
+    dist_addresses,
     output_file="analysis/sybil/transfer_louvain/csv/central_nodes_analysis.csv",
-    top_n=100
+    top_n=100,
 )
 
 # Step 9: Create enhanced Louvain community visualization

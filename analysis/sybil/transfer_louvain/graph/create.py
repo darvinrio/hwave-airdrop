@@ -18,8 +18,9 @@ def create_weighted_edges(df: pl.DataFrame) -> pl.DataFrame:
     return weighted_edges
 
 
-
-def create_graph_from_polars(weighted_edges: pl.DataFrame, min_weight_threshold=0) -> nx.DiGraph:
+def create_graph_from_polars(
+    weighted_edges: pl.DataFrame, min_weight_threshold=0
+) -> nx.DiGraph:
     """
     Create a NetworkX directed graph from Polars dataframe without converting to pandas.
     """
