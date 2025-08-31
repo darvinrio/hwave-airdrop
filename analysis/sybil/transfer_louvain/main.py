@@ -48,7 +48,7 @@ communities, modularity_score = run_louvain_detection(G, resolution=1.0)
 communities_df = pl.DataFrame(
     {"address": list(communities.keys()), "community": list(communities.values())}
 )
-communities_df.write_csv("analysis/sybil/transfer_louvain/louvain_communities.csv")
+communities_df.write_csv("analysis/sybil/transfer_louvain/csv/louvain_communities.csv")
 
 # # Save communities to JSON file
 # with open("analysis/sybil/transfer_louvain/louvain_communities.json", "w") as f:

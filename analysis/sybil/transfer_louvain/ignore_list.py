@@ -39,5 +39,18 @@ ignore_contract_list = [
     "0xdF7feAADA36cf687962B286661A8b68CCA17E0f7",  # hyperbeat lst vault
     "0x1f95EDec4cc064ab78C2223Bb18df9390b9deb95",  # liq book token
     "0xD317d8Bf73fCB1758bAA772819163B452D6e2b01",  # hyperbeat deposit
-    "0xcd25a8404f136e762c5c18285223815bc3407f24",  # hypurrfi repayer
+    "0xcD25A8404f136E762c5c18285223815BC3407f24",  # hypurrfi repayer
+    "0x5beE90c94460149C7305357272E5FDbC80116354", # hyperbeat vlp deposit
+    "0xeF4fB24aD0916217251F553c0596F8Edc630EB66", # debridge dln source
+    "0xd4F480965D2347d421F1bEC7F545682E5Ec2151D", # pendle swap
+    "0x1Da7920cA7f9ee28D481BC439dccfED09F52a237", # dn hype deposit
+    "0x7464596747655e1D3715104D00C5cD01Db8631e3", # gluex executor
+    "0xb86740605118F50f4af9A97D3dA11cdEBa300d05", # lifi permit2 proxy
+    "0x3c1403335d0ca7d0A73c9E775B25514537C2b809", # uni v3 pool
+    "0x5B8AFa572f6827B93a02e851c4e30D98C76d4c91", # ramses pool
+    "0x07B93B6766A40Df8C96440DC55708ca997229872", # looks like a router
+    "0xFC1286EeddF81d6955eDAd5C8D99B8Aa32F3D2AA", # hyperbeat liq hype deposit
+    "0x3CF44Ef1500C1d559c8e81dfFD6Baeb0966b2712", # another ramses pool
+    "0x90C65AF030096af36A637eCd9cEb93155B38f444", # hyperlend related
+    "0xC2a4e0ECfBF151887EA4AD02f0b4b591BF93302e", # hyperevm settler
 ]

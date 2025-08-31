@@ -29,32 +29,43 @@ def export_central_nodes_csv(
         f"Analyzing connections to {len(distribution_addresses)} distribution addresses..."
     )
 
-    # Calculate metrics for each node
     node_metrics = []
 
     for node in G.nodes():
-        # Get all neighbors of this node
-        neighbors = set(G.neighbors(node))
+        # Get ALL edges connected to this node (both incoming and outgoing)
+        in_edges = list(G.in_edges(node, data=True))
+        out_edges = list(G.out_edges(node, data=True))
+        
+        # Combine all edges
+        all_edges = in_edges + out_edges
+
+        # Extract unique neighbors from edges (both directions)
+        neighbors = set()
+        for u, v, _ in all_edges:
+            # Add the other node (not the current node)
+            other_node = u if v == node else v
+            neighbors.add(other_node)
 
         # Count connections to distribution addresses
         dist_connections = len(neighbors.intersection(distribution_addresses))
 
-        # Count total connections (degree)
+        # Count total connections (degree considering both directions)
         total_connections = len(neighbors)
 
         # Calculate ratio of distribution connections to total connections
         dist_ratio = dist_connections / max(total_connections, 1)
 
-        # Get total transaction weight to distribution addresses
+        # Get total transaction weight from all edges (both directions)
         dist_weight = 0
         total_weight = 0
 
-        for neighbor in neighbors:
-            edge_data = G.get_edge_data(node, neighbor, {})
+        for u, v, edge_data in all_edges:
             weight = edge_data.get("weight", 0)
             total_weight += weight
 
-            if neighbor in distribution_addresses:
+            # Check if this edge connects to a distribution address
+            other_node = u if v == node else v
+            if other_node in distribution_addresses:
                 dist_weight += weight
 
         # Check if this node is itself a distribution address
