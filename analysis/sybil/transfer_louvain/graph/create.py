@@ -2,7 +2,7 @@ import networkx as nx
 import polars as pl
 
 
-def create_graph_from_polars(weighted_edges: pl.DataFrame, min_weight_threshold=0):
+def create_graph_from_polars(weighted_edges: pl.DataFrame, min_weight_threshold=0) -> nx.DiGraph:
     """
     Create a NetworkX directed graph from Polars dataframe without converting to pandas.
     """
