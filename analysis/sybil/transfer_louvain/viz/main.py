@@ -7,7 +7,7 @@ from analysis.sybil.transfer_louvain.viz.constants import physics_options
 
 def visualize(
     G: DiGraph,
-    communities: Dict[str, int],
+    communities: Dict[str, int] = None,
     output_file: str = "graph.html",
 ):
     N = Network(
@@ -19,6 +19,8 @@ def visualize(
         select_menu=True,
         cdn_resources="remote",
     )
+    if communities is None:
+        communities = {node: -1 for node in G.nodes}
     community_colors = generate_community_colors(communities)
 
     for node in G.nodes:
@@ -40,7 +42,10 @@ def visualize(
     for edge in G.edges(data=True):
         src, dst, attr = edge
         weight = attr.get("weight", 1)
-        N.add_edge(src, dst, value=weight, title=str(weight), color="#ffffff")
+        token = attr.get("token", "N/A")
+        N.add_edge(
+            src, dst, value=weight, title=str(weight), color="#ffffff", token=token
+        )
 
     N.set_options(physics_options)
     N.save_graph(output_file)

@@ -1,4 +1,5 @@
 import random
+import token
 import networkx as nx
 from networkx import DiGraph
 import polars as pl
@@ -17,7 +18,7 @@ def create_weighted_edges(df: pl.DataFrame) -> pl.DataFrame:
     #     pl.col("amt").sum().alias("weight"),
     #     pl.col("txs").sum().alias("transaction_count"),
     # )
-    weighted_edges = df.group_by(["sender", "receiver"]).agg(
+    weighted_edges = df.group_by(["sender", "receiver", "symbol"]).agg(
         pl.lit(1).alias("weight"),
         # pl.col("txs").sum().alias("transaction_count"),
     )
@@ -44,6 +45,7 @@ def create_graph_from_polars(
             row["sender"],
             row["receiver"],
             weight=row["weight"],
+            token=row["symbol"],
             # transaction_count=row["transaction_count"],
         )
 
