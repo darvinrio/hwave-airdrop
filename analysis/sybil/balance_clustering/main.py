@@ -4,7 +4,7 @@ from sklearn.cluster import DBSCAN
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
-from analysis.sybil.balance_clustering.vis import visualize_balances, visualize_clusters
+from analysis.sybil.balance_clustering.vis import visualize_activity, visualize_balances, visualize_clusters
 from analysis.sybil.balance_louvain.community import create_features
 from analysis.sybil.helpers.load import load_hist_data, pivot_data
 
@@ -61,3 +61,9 @@ print(f"Number of potential sybil addresses: {sum(cluster_labels != -1)}")
 
 visualize_clusters(X_scaled, addresses, cluster_labels)
 visualize_balances(df, results_df)
+
+for cluster_id in set(cluster_labels):
+    if cluster_id == -1:
+        continue  # Skip noise
+    # logger.info(f"Visualizing activity for cluster {cluster_id}")
+    visualize_activity(results_df, cluster_id=cluster_id)

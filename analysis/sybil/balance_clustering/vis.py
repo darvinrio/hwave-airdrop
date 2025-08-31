@@ -1,3 +1,5 @@
+import time
+from loguru import logger
 from sklearn.manifold import TSNE
 import polars as pl
 import altair as alt
@@ -52,7 +54,7 @@ def visualize_clusters(X_pca, addresses, cluster_labels):
         )
     )
 
-    scatter.save("analysis/sybil/balance_clustering/cluster_viz.html")
+    scatter.save("analysis/sybil/balance_clustering/html/cluster_viz.html")
 
 
 def visualize_balances(df: pl.DataFrame, cluster_df: pl.DataFrame):
@@ -71,7 +73,7 @@ def visualize_balances(df: pl.DataFrame, cluster_df: pl.DataFrame):
     None
         Displays a bar chart of average balances per cluster.
     """
-    sybil_df = cluster_df.filter(pl.col("cluster") > 1)
+    sybil_df = cluster_df.filter(pl.col("cluster") > 4)
     # sybil_df = sybil_df.filter(
     #     pl.col("cluster") == 16,
     # )
@@ -105,4 +107,51 @@ def visualize_balances(df: pl.DataFrame, cluster_df: pl.DataFrame):
         .properties(title="Points by Cluster", width=800, height=400)
     )
 
-    line_chart.save("analysis/sybil/balance_clustering/cluster_balance_viz.html")
+    line_chart.save("analysis/sybil/balance_clustering/html/cluster_balance_viz.html")
+
+def visualize_activity(cluster_df: pl.DataFrame, cluster_id: int):
+    
+    activity_df = pl.concat([
+        pl.read_csv("cache/transfers/hwhlp_activity.csv", infer_schema_length=0, truncate_ragged_lines=True),
+        pl.read_csv("cache/transfers/hwhype_activity.csv", infer_schema_length=0, truncate_ragged_lines=True),
+    ]).with_columns([
+        pl.col("timestamp").str.to_datetime("%Y-%m-%d %H:%M:%S%.3f"),
+        pl.col("new_balance").cast(pl.Decimal(None,8)).cast(pl.Float64),
+    ]).with_columns([
+        pl.col("timestamp").rank().over("account").alias("tx_order")
+    ]).with_columns([
+        (pl.col("tx_order").cast(pl.String) + "_" + pl.col("protocol_id")).alias("protocol_tx_order")
+    ])
+    merged_df = activity_df.join(
+        cluster_df.filter(pl.col("cluster") == cluster_id),
+        left_on=pl.col("account").str.to_lowercase(),
+        right_on=pl.col("address").str.to_lowercase(),
+        how="inner",
+    )
+    
+    # logger.debug(f"merged df: {merged_df.head(5)}")
+    
+    scatter_chart = (
+        alt.Chart(merged_df)
+        .mark_point(
+            filled=True,
+            size=30,
+            opacity=0.7,
+            stroke="black",
+            strokeWidth=0.5,
+        )
+        .encode(
+            x=alt.X("timestamp:T", axis=alt.Axis(title="timestamp"), scale=alt.Scale(type='log')),
+            y=alt.Y("new_balance:Q", axis=alt.Axis(title="New Balance")), #, scale=alt.Scale(type='log')),
+            # color=alt.Color("account:N", legend=alt.Legend(title="Account")),
+            color=alt.Color("protocol_tx_order:N", legend=alt.Legend(title="Order")),
+            tooltip=["timestamp", "new_balance", "protocol_id", "trigger_event", "account"],
+        )
+        .properties(
+            title=f"Activity Over Time for Cluster {cluster_id}", width=800, height=400
+        )
+    )
+    
+    scatter_chart.save(f"analysis/sybil/balance_clustering/html/cluster/{cluster_id}_activity_viz.html")
+    
+    
