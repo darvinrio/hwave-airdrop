@@ -64,4 +64,5 @@ ignore_contract_list = hyperscan_contract_list + [
     "0xC2a4e0ECfBF151887EA4AD02f0b4b591BF93302e",  # hyperevm settler
     "0x1f5635d4981F2E90c58C8E19582f22c0a46227bB",  # hyperbeat lsthype
     "0x3ADBA296C54a0D2d6E0387fF42fAdf09532b646B",  # nft trading
+    "0x950F44e0E7C81306E36a203b7640034e2D0D2a82",  # hyperwave atomic withdrawal
 ]
