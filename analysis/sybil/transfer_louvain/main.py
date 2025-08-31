@@ -5,9 +5,10 @@ import community as community_louvain
 from analysis.sybil.transfer_louvain.analyze import analyze_communities
 from analysis.sybil.transfer_louvain.graph import create_graph_from_polars
 from analysis.sybil.transfer_louvain.patterns import identify_suspicious_patterns
-from analysis.sybil.transfer_louvain.vis.py_vis import visualize_with_pyvis
+from analysis.sybil.transfer_louvain.vis.py_vis import visualize_with_pyvis, export_central_nodes_csv
 from analysis.sybil.transfer_louvain.vis.vis import visualize_with_nx_altair
 from analysis.sybil.transfer_louvain.vis.py_vis import print_community_summary
+from analysis.sybil.transfer_louvain.ignore_list import ignore_contract_list
 
 import json
 
@@ -18,18 +19,13 @@ dist_df = pl.read_csv(
     | ((pl.col("total_referred_wave").cast(pl.Float64)) > 10000)
 )
 
-df = pl.read_csv("cache/transfers/reduced_transfers.csv")
+df = pl.read_csv("cache/transfers/agg_transfers.csv")
 logger.info(f"loaded: {df.head(5)}")
 logger.info(f"shape: {df.shape}")
-ignore_contract_list = [
-    "0x96C6cBB6251Ee1c257b2162ca0f39AA5Fa44B1FB",  # hbHYPE
-    "0x1605A4a1Ca9757978f504F69C48a7ee06613cA43",  # Liquidity Token
-    "0x4Fe93ebC4Ce6Ae4f81601cC7Ce7139023919E003",  # Enso Shortcuts
-]
 df = df.filter(
     ~(pl.col("sender").is_in(ignore_contract_list)),
     ~(pl.col("receiver").is_in(ignore_contract_list)),
-    ~(pl.col("")),
+    # ~(pl.col("")),
 )
 
 
@@ -38,9 +34,13 @@ def create_weighted_edges(df: pl.DataFrame) -> pl.DataFrame:
     Group transactions by sender-receiver pairs and sum amounts to create weighted edges.
     This aggregates multiple transactions between the same addresses into single weighted edges.
     """
+    # weighted_edges = df.group_by(["sender", "receiver"]).agg(
+    #     pl.col("amount").sum().alias("weight"),
+    #     pl.col("timestamp").count().alias("transaction_count"),
+    # )
     weighted_edges = df.group_by(["sender", "receiver"]).agg(
-        pl.col("amount").sum().alias("weight"),
-        pl.col("timestamp").count().alias("transaction_count"),
+        pl.col("amt").sum().alias("weight"),
+        pl.col("txs").sum().alias("transaction_count"),
     )
     return weighted_edges
 
@@ -89,15 +89,15 @@ G = create_graph_from_polars(weighted_edges, min_weight_threshold=1000)
 
 # Step 4: Run community detection
 communities, modularity_score = run_louvain_detection(G, resolution=1.0)
-# communities_df = pl.DataFrame({
-#     "address": list(communities.keys()),
-#     "community": list(communities.values())
-# })
-# communities_df.write_csv("analysis/sybil/transfer_louvain/louvain_communities.csv")
+communities_df = pl.DataFrame({
+    "address": list(communities.keys()),
+    "community": list(communities.values())
+})
+communities_df.write_csv("analysis/sybil/transfer_louvain/louvain_communities.csv")
 
 # # Save communities to JSON file
-with open("analysis/sybil/transfer_louvain/louvain_communities.json", "w") as f:
-    json.dump(communities, f, indent=2)
+# with open("analysis/sybil/transfer_louvain/louvain_communities.json", "w") as f:
+#     json.dump(communities, f, indent=2)
 
 # Filter communities to only those with at least one address in distribution list
 dist_addresses = set(dist_df["wallet_address"].to_list())
@@ -167,7 +167,16 @@ f_list = potential_sybil_communities.select("community").to_series().to_list()
 # Import and use the enhanced community analysis
 print_community_summary(communities, G)
 
-# Create enhanced Louvain community visualization
+# Step 7: Export central nodes analysis (identify potential swap pools/exchanges)
+print("\n=== Central Nodes Analysis ===")
+central_nodes_df = export_central_nodes_csv(
+    G, 
+    dist_addresses, 
+    output_file="analysis/sybil/transfer_louvain/central_nodes_analysis.csv",
+    top_n=100
+)
+
+# Step 8: Create enhanced Louvain community visualization
 print(f"\nGenerating visualization for {len(f_list)} communities...")
 
 # Distribution addresses already defined above for highlighting
@@ -185,12 +194,12 @@ visualize_with_pyvis(
     distribution_only_connections=distribution_only_mode,
 )
 
-print("\nVisualization complete! Key features:")
-print("- Node labels show community ID (C#)")
-print("- Node colors represent different communities")
-print("- Node sizes reflect degree centrality and community importance")
-print("- 🎯 DIAMOND NODES with RED BORDERS = Distribution addresses (your concern)")
-print("- ⚪ CIRCLE NODES with GRAY BORDERS = Non-distribution addresses")
-print("- Thick edges = intra-community, thin edges = inter-community")
-print("- Hover over nodes/edges for detailed information")
-print("- Focus on diamond nodes for sybil analysis of your airdrop recipients!")
+# print("\nVisualization complete! Key features:")
+# print("- Node labels show community ID (C#)")
+# print("- Node colors represent different communities")
+# print("- Node sizes reflect degree centrality and community importance")
+# print("- 🎯 DIAMOND NODES with RED BORDERS = Distribution addresses (your concern)")
+# print("- ⚪ CIRCLE NODES with GRAY BORDERS = Non-distribution addresses")
+# print("- Thick edges = intra-community, thin edges = inter-community")
+# print("- Hover over nodes/edges for detailed information")
+# print("- Focus on diamond nodes for sybil analysis of your airdrop recipients!")

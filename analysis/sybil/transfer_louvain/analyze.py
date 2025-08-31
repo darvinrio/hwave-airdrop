@@ -28,8 +28,8 @@ def analyze_communities(partition, df: pl.DataFrame, suspicious_addresses=None):
         .group_by("community")
         .agg(
             [
-                pl.col("amount").sum().alias("total_sent"),
-                pl.col("amount").count().alias("tx_count"),
+                pl.col("amt").sum().alias("total_sent"),
+                pl.col("txs").sum().alias("tx_count"),
             ]
         )
     )
