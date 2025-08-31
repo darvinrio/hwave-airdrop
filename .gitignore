@@ -4,6 +4,7 @@ __pycache__/
 build/
 dist/
 wheels/
+lib/
 *.egg-info
 lib/
 
@@ -15,8 +16,8 @@ lib/
 cache/data
 cache/hyperscan_address_info
 cache/ethereum_address_info
-cache/hyperevm_funding
 cache/transfers
+cache/hyperevm_funding
 output
 
 # Logs
