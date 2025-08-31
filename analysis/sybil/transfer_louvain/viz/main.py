@@ -43,8 +43,9 @@ def visualize(
         src, dst, attr = edge
         weight = attr.get("weight", 1)
         token = attr.get("token", "N/A")
+        edge_title = f"Edge: {src} -> {dst} Token: {token}"
         N.add_edge(
-            src, dst, value=weight, title=str(weight), color="#ffffff", token=token
+            src, dst, value=weight, title=edge_title, color="#ffffff", token=token
         )
 
     N.set_options(physics_options)

@@ -65,4 +65,6 @@ ignore_contract_list = hyperscan_contract_list + [
     "0x1f5635d4981F2E90c58C8E19582f22c0a46227bB",  # hyperbeat lsthype
     "0x3ADBA296C54a0D2d6E0387fF42fAdf09532b646B",  # nft trading
     "0x950F44e0E7C81306E36a203b7640034e2D0D2a82",  # hyperwave atomic withdrawal
+    "0xa1e44F4a1fC928c006e1CA9E4FB033cde6e052A1",  # liquidity book
+    "0x948c975ce359307337A229F1E76577BC0A20088E",  # liquidity book
 ]
