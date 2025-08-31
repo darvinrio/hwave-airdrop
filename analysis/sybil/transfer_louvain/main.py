@@ -1,10 +1,10 @@
 from loguru import logger
 import polars as pl
-import community as community_louvain
 
 from analysis.sybil.transfer_louvain.analyze import analyze_communities
 from analysis.sybil.transfer_louvain.graph.filter import filter_graph_by_addresses
-from analysis.sybil.transfer_louvain.graph.create import create_graph_from_polars
+from analysis.sybil.transfer_louvain.graph.create import create_graph_from_polars, create_weighted_edges
+from analysis.sybil.transfer_louvain.graph.louvain import run_louvain_detection
 from analysis.sybil.transfer_louvain.patterns import identify_suspicious_patterns
 from analysis.sybil.transfer_louvain.graph.vis import visualize_with_pyvis, export_central_nodes_csv
 from analysis.sybil.transfer_louvain.graph.vis import print_community_summary
@@ -27,55 +27,6 @@ df = df.filter(
     ~(pl.col("receiver").is_in(ignore_contract_list)),
     # ~(pl.col("")),
 )
-
-
-def create_weighted_edges(df: pl.DataFrame) -> pl.DataFrame:
-    """
-    Group transactions by sender-receiver pairs and sum amounts to create weighted edges.
-    This aggregates multiple transactions between the same addresses into single weighted edges.
-    """
-    # weighted_edges = df.group_by(["sender", "receiver"]).agg(
-    #     pl.col("amount").sum().alias("weight"),
-    #     pl.col("timestamp").count().alias("transaction_count"),
-    # )
-    weighted_edges = df.group_by(["sender", "receiver"]).agg(
-        pl.col("amt").sum().alias("weight"),
-        pl.col("txs").sum().alias("transaction_count"),
-    )
-    return weighted_edges
-
-
-def run_louvain_detection(G, resolution=1.0):
-    """
-    Apply Louvain community detection to identify clusters of addresses.
-    """
-    # Convert to undirected for community detection (combines bidirectional edges)
-    G_undirected = G.to_undirected()
-
-    # Combine weights for edges that exist in both directions
-    for u, v in G_undirected.edges():
-        if G.has_edge(u, v) and G.has_edge(v, u):
-            combined_weight = G[u][v]["weight"] + G[v][u]["weight"]
-            G_undirected[u][v]["weight"] = combined_weight
-
-    # Run Louvain algorithm
-    partition = community_louvain.best_partition(
-        G_undirected,
-        weight="weight",
-        resolution=resolution,
-        # randomize=False,
-        # random_state=42
-    )
-
-    # Calculate modularity score
-    modularity = community_louvain.modularity(partition, G_undirected, weight="weight")
-
-    print(
-        f"Found {len(set(partition.values()))} communities with modularity: {modularity:.4f}"
-    )
-
-    return partition, modularity
-
 
 # Step 1: Create weighted edges
 weighted_edges = create_weighted_edges(df)
@@ -176,7 +127,7 @@ print("\n=== Central Nodes Analysis ===")
 central_nodes_df = export_central_nodes_csv(
     G_filtered, 
     dist_addresses, 
-    output_file="analysis/sybil/transfer_louvain/central_nodes_analysis.csv",
+    output_file="analysis/sybil/transfer_louvain/csv/central_nodes_analysis.csv",
     top_n=100
 )
 
@@ -194,7 +145,7 @@ visualize_with_pyvis(
     communities,
     filter_communities=f_list,
     distribution_addresses=dist_addresses,
-    output_file="analysis/sybil/transfer_louvain/louvain_dashboard.html",
+    output_file="analysis/sybil/transfer_louvain/html/louvain_dashboard.html",
     distribution_only_connections=distribution_only_mode,
 )
 
