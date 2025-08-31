@@ -14,7 +14,6 @@ dependencies = [
     "loguru>=0.7.3",
     "millify>=0.1.1",
     "networkx>=3.4.2",
-    "nx-altair>=0.1.6",
     "polars>=1.32.2",
     "python-louvain>=0.16",
     "pyvis>=0.3.2",

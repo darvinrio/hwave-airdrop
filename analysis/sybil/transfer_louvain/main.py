@@ -3,11 +3,11 @@ import polars as pl
 import community as community_louvain
 
 from analysis.sybil.transfer_louvain.analyze import analyze_communities
-from analysis.sybil.transfer_louvain.graph import create_graph_from_polars
+from analysis.sybil.transfer_louvain.graph.filter import filter_graph_by_addresses
+from analysis.sybil.transfer_louvain.graph.create import create_graph_from_polars
 from analysis.sybil.transfer_louvain.patterns import identify_suspicious_patterns
-from analysis.sybil.transfer_louvain.vis.py_vis import visualize_with_pyvis, export_central_nodes_csv
-from analysis.sybil.transfer_louvain.vis.vis import visualize_with_nx_altair
-from analysis.sybil.transfer_louvain.vis.py_vis import print_community_summary
+from analysis.sybil.transfer_louvain.graph.vis import visualize_with_pyvis, export_central_nodes_csv
+from analysis.sybil.transfer_louvain.graph.vis import print_community_summary
 from analysis.sybil.transfer_louvain.ignore_list import ignore_contract_list
 
 import json
@@ -167,26 +167,30 @@ f_list = potential_sybil_communities.select("community").to_series().to_list()
 # Import and use the enhanced community analysis
 print_community_summary(communities, G)
 
-# Step 7: Export central nodes analysis (identify potential swap pools/exchanges)
+# Step 7: Filter graph to focus on distribution-connected nodes
+print("\n=== Filtering Graph for Distribution Analysis ===")
+G_filtered, dist_addresses = filter_graph_by_addresses(G, dist_df, label="distribution")
+
+# Step 8: Export central nodes analysis (identify potential swap pools/exchanges)
 print("\n=== Central Nodes Analysis ===")
 central_nodes_df = export_central_nodes_csv(
-    G, 
+    G_filtered, 
     dist_addresses, 
     output_file="analysis/sybil/transfer_louvain/central_nodes_analysis.csv",
     top_n=100
 )
 
-# Step 8: Create enhanced Louvain community visualization
+# Step 9: Create enhanced Louvain community visualization
 print(f"\nGenerating visualization for {len(f_list)} communities...")
 
 # Distribution addresses already defined above for highlighting
 print(f"Distribution addresses to highlight: {len(dist_addresses)}")
 
-# Option to reduce clutter by only showing connections involving distribution addresses
-distribution_only_mode = True  # Set to False to see all connections
+# Use the same filtered graph for consistency between analysis and visualization
+distribution_only_mode = False  # Set to False since we're using pre-filtered graph
 
 visualize_with_pyvis(
-    G,
+    G_filtered,
     communities,
     filter_communities=f_list,
     distribution_addresses=dist_addresses,
