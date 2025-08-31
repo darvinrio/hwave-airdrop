@@ -1,5 +1,4 @@
-
-physics_options =  """
+physics_options = """
     var options = {
       "physics": {
         "enabled": true,

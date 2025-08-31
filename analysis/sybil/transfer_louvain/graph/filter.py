@@ -53,10 +53,9 @@ def filter_graph_by_addresses(
 
     return G_filtered
 
+
 def filter_graph_by_community_size(
-    G: DiGraph, 
-    communities: Dict[str, int], 
-    min_size: int = 4
+    G: DiGraph, communities: Dict[str, int], min_size: int = 4
 ) -> Tuple[DiGraph, Dict[str, int]]:
     """
     Filter a graph to only include nodes that belong to communities of at least min_size.
@@ -68,29 +67,39 @@ def filter_graph_by_community_size(
     Returns:
     - G_filtered: NetworkX graph with only relevant edges and nodes
     """
-    
+
     community_sizes = {}
     for node in G.nodes():
         community_id = communities.get(node)
         if community_id is not None:
-            G.nodes[node]['community'] = community_id
+            G.nodes[node]["community"] = community_id
             if community_id not in community_sizes:
                 community_sizes[community_id] = 1
             else:
                 community_sizes[community_id] += 1
         else:
-            G.nodes[node]['community'] = -1
-            
+            G.nodes[node]["community"] = -1
+
     # Identify communities that meet the size threshold
-    valid_community_ids = [community_id for community_id, size in community_sizes.items() if size >= min_size and community_id != -1]
-    valid_communities = {node: comm_id for node, comm_id in communities.items() if comm_id in valid_community_ids}
-    
+    valid_community_ids = [
+        community_id
+        for community_id, size in community_sizes.items()
+        if size >= min_size and community_id != -1
+    ]
+    valid_communities = {
+        node: comm_id
+        for node, comm_id in communities.items()
+        if comm_id in valid_community_ids
+    }
+
     print(f"Filtering graph to communities with at least {min_size} members...")
     print(f"Original graph: {G.number_of_nodes()} nodes, {G.number_of_edges()} edges")
     print(f"Communities meeting size threshold: {len(valid_community_ids)}")
-    
+
     # Create new graph with nodes in valid communities
-    nodes_to_keep = [n for n in G.nodes() if G.nodes[n].get('community') in valid_community_ids]
+    nodes_to_keep = [
+        n for n in G.nodes() if G.nodes[n].get("community") in valid_community_ids
+    ]
     G_filtered = G.subgraph(nodes_to_keep).copy()
     print(
         f"Filtered graph: {G_filtered.number_of_nodes()} nodes, {G_filtered.number_of_edges()} edges"

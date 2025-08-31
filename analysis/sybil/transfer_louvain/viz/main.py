@@ -4,6 +4,7 @@ from networkx import DiGraph
 from pyvis.network import Network
 from analysis.sybil.transfer_louvain.viz.constants import physics_options
 
+
 def visualize(
     G: DiGraph,
     communities: Dict[str, int],
@@ -19,7 +20,7 @@ def visualize(
         cdn_resources="remote",
     )
     community_colors = generate_community_colors(communities)
-    
+
     for node in G.nodes:
         is_node_airdrop = G.nodes[node].get("is_airdrop_recipient", False)
         # node_community = communities.get(node, -1)
@@ -27,13 +28,20 @@ def visualize(
         node_title = f"Node: {node} Community: {node_community}"
         node_color = community_colors.get(node_community, "#999999")  # Default gray
         node_shape = "diamond" if is_node_airdrop else "dot"
-        N.add_node(node, title = node_title, label=node, shape=node_shape, color=node_color, community=node_community)
-        
+        N.add_node(
+            node,
+            title=node_title,
+            label=node,
+            shape=node_shape,
+            color=node_color,
+            community=node_community,
+        )
+
     for edge in G.edges(data=True):
         src, dst, attr = edge
         weight = attr.get("weight", 1)
-        N.add_edge(src, dst, value=weight, title=str(weight), color="#ffffff")  
-        
+        N.add_edge(src, dst, value=weight, title=str(weight), color="#ffffff")
+
     N.set_options(physics_options)
     N.save_graph(output_file)
 

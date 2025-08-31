@@ -53,26 +53,26 @@ def create_graph_from_polars(
     return G
 
 
-def get_sample_subgraph(G:DiGraph, n_nodes=15, high_degree_ratio=0.3, seed=None):
+def get_sample_subgraph(G: DiGraph, n_nodes=15, high_degree_ratio=0.3, seed=None):
     """Mix of high-degree nodes and random nodes for better connectivity"""
     if seed:
         random.seed(seed)
-    
+
     all_nodes = list(G.nodes())
     if len(all_nodes) <= n_nodes:
         return G
-    
+
     # Get some high-degree nodes
     n_high_degree = int(n_nodes * high_degree_ratio)
     high_degree_nodes = sorted(all_nodes, key=G.degree, reverse=True)[:n_high_degree]
-    
+
     # Get remaining nodes randomly
     n_random = n_nodes - n_high_degree
     remaining_nodes = [n for n in all_nodes if n not in high_degree_nodes]
     random_nodes = random.sample(remaining_nodes, min(n_random, len(remaining_nodes)))
-    
+
     # Combine
     sampled_nodes = high_degree_nodes + random_nodes
     subset_G = G.subgraph(sampled_nodes).copy()
-    
+
     return subset_G

@@ -35,7 +35,7 @@ def export_central_nodes_csv(
         # Get ALL edges connected to this node (both incoming and outgoing)
         in_edges = list(G.in_edges(node, data=True))
         out_edges = list(G.out_edges(node, data=True))
-        
+
         # Combine all edges
         all_edges = in_edges + out_edges
 

@@ -3,7 +3,10 @@ import polars as pl
 
 from analysis.sybil.transfer_louvain.analyze import analyze_communities
 from analysis.sybil.transfer_louvain.graph.central import export_central_nodes_csv
-from analysis.sybil.transfer_louvain.graph.filter import filter_graph_by_addresses, filter_graph_by_community_size
+from analysis.sybil.transfer_louvain.graph.filter import (
+    filter_graph_by_addresses,
+    filter_graph_by_community_size,
+)
 from analysis.sybil.transfer_louvain.graph.create import (
     create_graph_from_polars,
     create_weighted_edges,
@@ -49,9 +52,7 @@ communities_df = pl.DataFrame(
 communities_df.write_csv("analysis/sybil/transfer_louvain/csv/louvain_communities.csv")
 
 filter_list = dist_df.select("wallet_address").to_series().to_list()
-G_filtered = filter_graph_by_addresses(
-    G, filter_list, label="airdrop_recipient"
-)
+G_filtered = filter_graph_by_addresses(G, filter_list, label="airdrop_recipient")
 
 SYBIL_THRESHOLD = 4
 G_sybil, sybil_communities = filter_graph_by_community_size(
@@ -67,4 +68,8 @@ central_nodes_df = export_central_nodes_csv(
 
 # G_subset =get_sample_subgraph(G, n_nodes=500)
 # print(G_subset)
-visualize(G_sybil, communities=sybil_communities ,output_file="analysis/sybil/transfer_louvain/html/graph.html")
+visualize(
+    G_sybil,
+    communities=sybil_communities,
+    output_file="analysis/sybil/transfer_louvain/html/graph.html",
+)
