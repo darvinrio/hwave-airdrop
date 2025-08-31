@@ -3,7 +3,7 @@ import polars as pl
 
 from analysis.sybil.transfer_louvain.analyze import analyze_communities
 from analysis.sybil.transfer_louvain.graph.central import export_central_nodes_csv
-from analysis.sybil.transfer_louvain.graph.filter import filter_graph_by_addresses
+from analysis.sybil.transfer_louvain.graph.filter import filter_graph_by_addresses, filter_graph_by_community_size
 from analysis.sybil.transfer_louvain.graph.create import (
     create_graph_from_polars,
     create_weighted_edges,
@@ -21,6 +21,8 @@ dist_df = pl.read_csv(
     | ((pl.col("total_referred_wave").cast(pl.Float64)) > 10000)
 )
 
+logger.info(f"filter list shape: {len(ignore_contract_list)}")
+
 df = pl.read_csv("cache/transfers/agg_transfers.csv")
 # logger.info(f"loaded: {df.head(5)}")
 # logger.info(f"shape: {df.shape}")
@@ -35,12 +37,14 @@ weighted_edges = create_weighted_edges(df)
 logger.info("Weighted edges shape:", weighted_edges.shape)
 
 # nx digraph from weighted edges df
-G = create_graph_from_polars(weighted_edges, min_weight_threshold=1000)
+G = create_graph_from_polars(weighted_edges, min_weight_threshold=0)
 
 # community detection
-communities, modularity_score = run_louvain_detection(G, resolution=1.0)
+communities, modularity_score = run_louvain_detection(G, resolution=0.5)
 communities_df = pl.DataFrame(
     {"address": list(communities.keys()), "community": list(communities.values())}
+).with_columns(
+    pl.col("address").count().over("community").alias("member_count"),
 )
 communities_df.write_csv("analysis/sybil/transfer_louvain/csv/louvain_communities.csv")
 
@@ -49,8 +53,13 @@ G_filtered = filter_graph_by_addresses(
     G, filter_list, label="airdrop_recipient"
 )
 
+SYBIL_THRESHOLD = 4
+G_sybil, sybil_communities = filter_graph_by_community_size(
+    G_filtered, communities, min_size=SYBIL_THRESHOLD
+)
+
 central_nodes_df = export_central_nodes_csv(
-    G_filtered,
+    G_sybil,
     filter_list,
     output_file="analysis/sybil/transfer_louvain/csv/central_nodes_analysis.csv",
     top_n=100,
@@ -58,4 +67,4 @@ central_nodes_df = export_central_nodes_csv(
 
 # G_subset =get_sample_subgraph(G, n_nodes=500)
 # print(G_subset)
-visualize(G_filtered, communities=communities ,output_file="analysis/sybil/transfer_louvain/html/graph.html")
+visualize(G_sybil, communities=sybil_communities ,output_file="analysis/sybil/transfer_louvain/html/graph.html")

@@ -13,9 +13,13 @@ def create_weighted_edges(df: pl.DataFrame) -> pl.DataFrame:
     #     pl.col("amount").sum().alias("weight"),
     #     pl.col("timestamp").count().alias("transaction_count"),
     # )
+    # weighted_edges = df.group_by(["sender", "receiver"]).agg(
+    #     pl.col("amt").sum().alias("weight"),
+    #     pl.col("txs").sum().alias("transaction_count"),
+    # )
     weighted_edges = df.group_by(["sender", "receiver"]).agg(
-        pl.col("amt").sum().alias("weight"),
-        pl.col("txs").sum().alias("transaction_count"),
+        pl.lit(1).alias("weight"),
+        # pl.col("txs").sum().alias("transaction_count"),
     )
     return weighted_edges
 
@@ -40,7 +44,7 @@ def create_graph_from_polars(
             row["sender"],
             row["receiver"],
             weight=row["weight"],
-            transaction_count=row["transaction_count"],
+            # transaction_count=row["transaction_count"],
         )
 
     print(

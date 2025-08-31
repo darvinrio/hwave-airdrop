@@ -1,4 +1,8 @@
-ignore_contract_list = [
+import polars as pl
+
+hyperscan_contract_list = pl.read_csv("cache/data/4_hyperscan_contracts.csv", infer_schema_length=0).select("contract_address").to_series().to_list()
+
+ignore_contract_list = hyperscan_contract_list + [
     "0x77930A9cd3Db2A9e49f730Db8743bece140260C9",  # hyperbeat hbusdt redeeemer
     "0x96C6cBB6251Ee1c257b2162ca0f39AA5Fa44B1FB",  # hbHYPE
     "0x1605A4a1Ca9757978f504F69C48a7ee06613cA43",  # Liquidity Token
@@ -53,4 +57,6 @@ ignore_contract_list = [
     "0x3CF44Ef1500C1d559c8e81dfFD6Baeb0966b2712", # another ramses pool
     "0x90C65AF030096af36A637eCd9cEb93155B38f444", # hyperlend related
     "0xC2a4e0ECfBF151887EA4AD02f0b4b591BF93302e", # hyperevm settler
+    "0x1f5635d4981F2E90c58C8E19582f22c0a46227bB", # hyperbeat lsthype
+    "0x3ADBA296C54a0D2d6E0387fF42fAdf09532b646B", # nft trading
 ]

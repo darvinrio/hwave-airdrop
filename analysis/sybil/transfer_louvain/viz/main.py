@@ -1,7 +1,6 @@
 from typing import Dict
 import community
 from networkx import DiGraph
-from polars import col
 from pyvis.network import Network
 from analysis.sybil.transfer_louvain.viz.constants import physics_options
 
@@ -23,11 +22,12 @@ def visualize(
     
     for node in G.nodes:
         is_node_airdrop = G.nodes[node].get("is_airdrop_recipient", False)
-        node_community = communities.get(node, -1)
+        # node_community = communities.get(node, -1)
+        node_community = G.nodes[node].get("community", -1)
         node_title = f"Node: {node} Community: {node_community}"
         node_color = community_colors.get(node_community, "#999999")  # Default gray
         node_shape = "diamond" if is_node_airdrop else "dot"
-        N.add_node(node, title = node_title, label=node, shape=node_shape, color=node_color)
+        N.add_node(node, title = node_title, label=node, shape=node_shape, color=node_color, community=node_community)
         
     for edge in G.edges(data=True):
         src, dst, attr = edge
