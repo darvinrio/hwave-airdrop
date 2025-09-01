@@ -58,7 +58,7 @@ def process_pendle_yt_cut(df: pl.DataFrame) -> pl.DataFrame:
     return out_df
 
 
-def export_pendle(df: pl.DataFrame) -> None:
+def export_pendle_csv(df: pl.DataFrame) -> None:
     """
     Export point data of Pendle LP and YT holders.
     """

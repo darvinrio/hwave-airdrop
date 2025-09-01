@@ -2,7 +2,7 @@ from loguru import logger
 import polars as pl
 
 from calc.flat_bonus import append_flat_bonuses
-from calc.pendle import export_pendle, process_pendle_yt_cut
+from calc.pendle import export_pendle_csv, process_pendle_yt_cut
 from config import DECIMAL_PRECISION
 
 
@@ -71,7 +71,7 @@ def destruct_points(
     des_df = des_df.select(select_columns)
     if export_pendle:
         # export pendle points
-        export_pendle(des_df)
+        export_pendle_csv(des_df)
 
     # include 5% treasury cut for pendle
     des_df = process_pendle_yt_cut(des_df)

@@ -285,4 +285,6 @@ combined_grid = alt.vconcat(
 ).resolve_axis(x="independent", y="independent")
 
 combined_grid.save("analysis/referral_top100/linear_airdrop_top100_referrals.html")
-top100_df.sort("referral_rank").write_csv("analysis/referral_top100/top100_referral.csv")
+top100_df.sort("referral_rank").write_csv(
+    "analysis/referral_top100/top100_referral.csv"
+)

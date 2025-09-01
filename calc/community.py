@@ -98,7 +98,7 @@ def load_community_data() -> pl.DataFrame:
         (liquians_df, "liquina", 0.05),
         (catbal_df, "catbal", 0.05),
         (baldbros_df, "baldbros", 0.05),
-        (defiwhale_extra_df, "defiwhale_extra", 0.05),
+        (defiwhale_extra_df, "defiwhale", 0.05),
         # api sources
         (pips_df, "pip", 0.05),
         (hlnames_df, "hl_names", 0.05),
