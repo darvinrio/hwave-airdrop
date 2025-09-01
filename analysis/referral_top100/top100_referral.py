@@ -19,6 +19,7 @@ total_referred_points_df = (
     concat_df.group_by(["referrer_address", "referral_code"])
     .agg(
         pl.col("defi_wave").sum().alias("total_referred_wave"),
+        pl.col("yt_defi_wave").sum().alias("total_referred_yt_wave"),
         pl.col("wallet_address").count().alias("total_referred_count"),
         pl.col("defi_wave").mean().alias("mean_referred_wave"),
         pl.col("defi_wave").median().alias("median_referred_wave"),
@@ -39,12 +40,18 @@ top100_df = (
             "referrer_address",
             "referral_code",
             "total_referred_wave",
+            "total_referred_yt_wave",
             "total_referred_count",
             "referral_rank",
             # "mean_referred_wave",
             # "median_referred_wave",
             # "quantile_referred_wave",
         ]
+    )
+    .with_columns(
+        (pl.col("total_referred_yt_wave") / pl.col("total_referred_wave")).alias(
+            "yt_ratio"
+        )
     )
     .rename({"referrer_address": "wallet_address"})
 )
@@ -68,6 +75,45 @@ points_mean = (
 )
 points_chart = (points_bar + points_mean).properties(
     title="total_referred_wave", width=chart_width, height=chart_height
+)
+
+# yt points bar
+yt_points_bar = (
+    alt.Chart(top100_df)
+    .mark_bar()
+    .encode(
+        x=alt.X("referral_rank").sort("-y"),
+        y=alt.Y("total_referred_yt_wave", title="total_referred_yt_wave"),
+        tooltip=[
+            "referral_rank",
+            "wallet_address",
+            "total_referred_yt_wave",
+            "yt_ratio",
+        ],
+    )
+)
+yt_points_ratio = (
+    alt.Chart(top100_df)
+    .mark_line(color="orange", point=True)
+    .encode(
+        x=alt.X("referral_rank").sort("-y"),
+        y=alt.Y("yt_ratio:Q", title="yt_ratio", scale=alt.Scale(domain=[0, 1])),
+        tooltip=[
+            "referral_rank",
+            "wallet_address",
+            "total_referred_yt_wave",
+            "yt_ratio",
+        ],
+    )
+)
+yt_points_chart = (
+    alt.layer(yt_points_bar, yt_points_ratio)
+    .resolve_scale(y="independent")
+    .properties(
+        title="total_referred_yt_wave and yt_ratio",
+        width=chart_width,
+        height=chart_height,
+    )
 )
 
 referral_count_bar = (
@@ -234,8 +280,11 @@ combined_grid = alt.vconcat(
     alt.hconcat(points_chart, referral_count_chart),
     alt.hconcat(linear_airdrop_chart, linear_airdrop_clipped_chart),
     alt.hconcat(linear_airdrop_scaled_chart, linear_airdrop_clipped_scaled_chart),
-    all_lines_chart,
+    alt.hconcat(yt_points_chart),
+    alt.hconcat(all_lines_chart),
 ).resolve_axis(x="independent", y="independent")
 
 combined_grid.save("analysis/referral_top100/linear_airdrop_top100_referrals.html")
-top100_df.write_csv("analysis/referral_top100/top100_referral.csv")
+top100_df.sort("referral_rank").write_csv(
+    "analysis/referral_top100/top100_referral.csv"
+)

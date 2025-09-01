@@ -25,7 +25,13 @@ def process_pendle_yt_cut(df: pl.DataFrame) -> pl.DataFrame:
         .then(pl.col("wave") * 0.95)
         .otherwise(pl.col("wave"))
         .cast(pl.Decimal(None, DECIMAL_PRECISION))
-        .alias("wave")
+        .alias("wave"),
+        # separate column for yt wavepoints
+        pl.when(pl.col("protocol_id").is_in(protocols))
+        .then(pl.col("wave") * 0.95)
+        .otherwise(pl.lit(0))
+        .cast(pl.Decimal(None, DECIMAL_PRECISION))
+        .alias("yt_wave"),
     )
 
     pendles_cut = (
@@ -52,7 +58,7 @@ def process_pendle_yt_cut(df: pl.DataFrame) -> pl.DataFrame:
     return out_df
 
 
-def export_pendle(df: pl.DataFrame) -> None:
+def export_pendle_csv(df: pl.DataFrame) -> None:
     """
     Export point data of Pendle LP and YT holders.
     """
@@ -60,9 +66,11 @@ def export_pendle(df: pl.DataFrame) -> None:
     protocols = protocols.filter(
         protocols.str.contains("pendleyt") | protocols.str.contains("pendlelp")
     ).to_list()
-    logger.info(f"Processing Pendle Integrations: {protocols}")
+    logger.info(f"Exporting CSV Pendle Integrations: {protocols}")
 
-    filtered_df = df.filter(pl.col("protocol_id").is_in(protocols))
+    filtered_df = df.filter(pl.col("protocol_id").is_in(protocols)).select(
+        "wallet_address", "protocol_id", "sub_protocol_id", "wave"
+    )
     filtered_df.sort("wallet_address", "protocol_id").write_csv(
         "export/pendle_points.csv"
     )

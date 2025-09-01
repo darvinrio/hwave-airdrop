@@ -2,7 +2,7 @@ from loguru import logger
 import polars as pl
 
 from calc.flat_bonus import append_flat_bonuses
-from calc.pendle import export_pendle, process_pendle_yt_cut
+from calc.pendle import export_pendle_csv, process_pendle_yt_cut
 from config import DECIMAL_PRECISION
 
 
@@ -10,7 +10,7 @@ def destruct_points(
     df: pl.DataFrame,
     historical: bool = False,
     protocol: bool = False,
-    process_pendle: bool = False,
+    export_pendle: bool = False,
 ) -> pl.DataFrame:
     """
     Destructs the points in the DataFrame into separate columns for each point type.
@@ -69,11 +69,12 @@ def destruct_points(
         group_by_columns.append("protocol_id")
 
     des_df = des_df.select(select_columns)
-    if process_pendle:
-        # include 5% treasury cut for pendle
-        des_df = process_pendle_yt_cut(des_df)
+    if export_pendle:
         # export pendle points
-        export_pendle(des_df)
+        export_pendle_csv(des_df)
+
+    # include 5% treasury cut for pendle
+    des_df = process_pendle_yt_cut(des_df)
 
     # add manual flat bonuses
     des_df = append_flat_bonuses(des_df)
@@ -83,6 +84,7 @@ def destruct_points(
         [
             pl.col("hype_invariant").sum().alias("hype_invariant"),
             pl.col("hwhlp_invariant").sum().alias("hwhlp_invariant"),
+            pl.col("yt_wave").sum().alias("yt_defi_wave"),
             pl.col("wave").sum().alias("defi_wave"),
         ]
     )
