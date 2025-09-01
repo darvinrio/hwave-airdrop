@@ -83,7 +83,9 @@ def load_community_data() -> pl.DataFrame:
     liquians_df = pl.read_csv("sources/csv/multiplier_sources/liquians.csv")
     catbal_df = pl.read_csv("sources/csv/multiplier_sources/catbal.csv")
     baldbros_df = pl.read_csv("sources/csv/multiplier_sources/baldbros.csv")
-    defiwhale_extra_df = pl.read_csv("sources/csv/multiplier_sources/defiwhale_extra.csv")
+    defiwhale_extra_df = pl.read_csv(
+        "sources/csv/multiplier_sources/defiwhale_extra.csv"
+    )
     # api sources
     pips_df = pl.read_csv("sources/csv/multiplier_sources/pips.csv")
     hlnames_df = pl.read_csv("sources/csv/multiplier_sources/hlnames.csv")
