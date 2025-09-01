@@ -79,7 +79,7 @@ logger.info(
 
 # destruct df
 logger.info("Destructing points...")
-destructed_df = destruct.destruct_points(latest_df, process_pendle=True)
+destructed_df = destruct.destruct_points(latest_df, export_pendle=True)
 destructed_df.write_csv("output/3_destructed.csv")
 logger.success("Destructed data calculated successfully.")
 
