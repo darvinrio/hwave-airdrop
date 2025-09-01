@@ -85,6 +85,31 @@ uv run black .
 > 1. Negative Excess WEI is calculation bug
 > 2. Excess WEI will always be less than the number of addresses receiving distribution
 
+## Calculation Flow
+
+1. Load points data.
+2. Filter out blacklisted addresses.
+3. Resolve Jigsaw Mapping (replace Holding Address to Owner addresses)
+4. For each address aggregate the amount of `defi wave points`.
+   1. Deduct 5% of YT points and add it to Pendle Treasury Address
+   2. Prepare an Export of Pendle LP and YT points to share with Pendle Team
+5. Append Referral data and for each referrer x referral code, calculate:
+   1. sum of referred wave (sum of `defi wave points` of users referred)
+   2. `referral bonus` (5% of referred wave above)
+   3. referral rank based on referral_bonus
+   4. `referral code bonus` (5% of self `defi wave points` for activating code)
+6. Append Community bonus and for each wallet calculate:
+   1. sum total of multiplier
+   2. `community bonus` as multiplier % of `defi wave points`
+7. Sum `defi wave points`, `referral bonus`, `referral code bonus` and `community bonus` -> `total wave`
+   1. Linear Distribute 13% of Total Supply to `total wave`
+8. Calculate hwHYPE bonus
+   1. Follow eligibility criteria to generate eligible `bonus points` (based on points earned in the first week and if they are eligible)
+   2. Linear Distribute 2% of Total supply to `bonus points`
+9. Calculate Top 100 Referral Bonus
+   1. Follow eligibility criteria to generate eligible `top 100 referral points` (based on capped points earned from referral)
+   2. Linear distribute 1% of Total supply `top 100 referral points`
+
 ## Configuration
 
 Key configuration options in `config.py`:
@@ -109,6 +134,8 @@ Required environment variables (set in `.env` file):
 
 ## Todo
 
+- ***Convert to UTC timestamps***
+- ***Add Invariant Checking, Negative Checking***
 - ~~Add Blacklists~~
 - ~~Fix Linear Distribution code~~
 - ~~Fix Decimal Precision to a constant~~
@@ -117,8 +144,6 @@ Required environment variables (set in `.env` file):
 - ~~Pendle 5% cut, expand to all points and historical~~
 - ~~Pendle export~~
 - ~~Hwhype eligibility -> Update the date to the current date when running the script~~
-- Convert to UTC timestamps
-- Add Invariant Checking, Negative Checking
 - ~~Add Contracts and Integrations detection~~
 - ~~Add Historical data~~
 
@@ -138,12 +163,12 @@ Contains data sources for the distribution calculation:
 **Primary Endpoints:**
 
 1. **Sentio API** - `https://endpoint.sentio.xyz/swell-network/`
-   - `{source}/account_latest_endpoint` - Latest DeFi position snapshots for hwHYPE and hwHLP -> sources - ["hwhlp_999_dash", "hwhype_999_dash"]
-   - `{source}_dash/endpoint_account_historical_staging` - Historical DeFi position data -> sources - ["hwhlp_999_dash", "hwhype_999_dash"]
+   - `{source}/account_latest_endpoint` - Latest DeFi position snapshots for hwHYPE and hwHLP -> sources - ["hwhlp_999", "hwhype_999"]
+   - `{source}_dash/endpoint_account_historical_staging` - Historical DeFi position data -> sources - ["hwhlp_999", "hwhype_999"]
    - `jigsaw_1_dash/holding_address_mapping` - Jigsaw wallet address mappings
 
 2. **Hyperwave Referral API** - `https://referral-service-api.hyperwavefi.xyz/`
-   - `api/v1/internal/referral/leaderboard` - Referral mapping and leaderboard data
+   - `api/v1/internal/referral/leaderboard/season1` - Referral mapping and leaderboard data
 
 3. **Hyperscan API** - `https://www.hyperscan.com/api/v2/`
    - `tokens/{address}/holders` - Token holder data for specified contracts
@@ -172,6 +197,7 @@ Contains data sources for the distribution calculation:
   - `otties.csv` - Otties community data
   - `pips.csv` - Pips community data
   - `savethewhales.csv` - Save The Whales community data
+  - `defiwhale_extra.csv` - Manual addition to DeFiWhales community, for those missing out the Referral IDs
 
 ### Calculation Logic (`calc/`)
 
