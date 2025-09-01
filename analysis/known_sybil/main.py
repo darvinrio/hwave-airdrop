@@ -5,6 +5,7 @@ known_df: pl.DataFrame = pl.concat(
     [
         pl.scan_csv("sources/csv/sybil/dune_eth.csv"),
         pl.scan_csv("sources/csv/sybil/sentio_hyperevm.csv"),
+        pl.scan_csv("analysis/known_sybil/random.csv")
     ]
 )
 # cols :
@@ -29,6 +30,7 @@ sybil_df = dist_df.join(
 
 reason_agg_df = sybil_df.group_by("reason").agg(
     pl.col("defi_wave").cast(pl.Float64).sum().alias("total_defi_wave"),
+    pl.col("community_bonus_wave").cast(pl.Float64).sum().alias("total_community_bonus_wave"),
     pl.col("referral_bonus_wave").cast(pl.Float64).sum().alias("total_referral_bonus_wave"),
     pl.col("referral_code_bonus_wave").cast(pl.Float64).sum().alias("total_referral_code_bonus_wave"),
     # pl.col("metadata_id").unique().alias("metadata_ids"),
