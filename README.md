@@ -35,14 +35,18 @@ uv run black .
 
 1. `13%` Airdropped to DeFi points + Bonuses
    1. DeFi points from Exposure - sourced from Sentio
-   2. Protocol Addresses and Contracts blacklisted via [blacklist.csv](sources/csv/blacklist.csv)
-   3. **NEW**: Jigsaw wallet address mapping resolves holding addresses to actual user wallets
-   4. `5%` Bonus on own DeFi points for activating other's referral code
-   5. `5%` Bonus on sum DeFi points from addresses using own referral code
-   6. Community Boosts on own DeFi points, sourced from:
+   2. Manual Point Additons
+       1. dewhales - backdated point for certain deposits [[src sheet]](https://docs.google.com/spreadsheets/d/1OQbixHxbQ455HMLgLGv4759Mwp0r0BnLnYwUynjTYow/edit?usp=sharing)
+   3. Protocol Addresses and Contracts blacklisted via [blacklist.csv](sources/csv/blacklist.csv)
+   4. Jigsaw wallet address mapping resolves holding addresses to actual user wallets
+   5. `5%` Bonus on own DeFi points for activating other's referral code
+   6. `5%` Bonus on sum DeFi points from addresses using own referral code
+   7. Community Boosts on own DeFi points, sourced from:
       1. [referral_boost.csv](sources/csv/referral_boost.csv) - communities using referral code
-      2. [multiplier_sources](sources/csv/multiplier_sources) - communities using APIs or CSVs
-   7. Pendle YT protocols have a 5% cut deducted from users and applied to Pendle Treasury.
+      2. [multiplier_sources](sources/csv/multiplier_sources) - communities using APIs or CSVs.
+      3. Manual Addition:
+         1. `0x38e481367E0c50f4166AD2A1C9fde0E3c662CFBa` - 5% boost to bring it in line with **DefiWhale** community
+   8. Pendle YT protocols have a 5% cut deducted from users and applied to Pendle Treasury.
 
 2. `1%` Airdropped to top 100 users with highest sum of DeFi points from referred addresses
    1. Linear distribution based on referral performance.
@@ -176,13 +180,13 @@ Core calculation modules for distribution logic:
 - `destruct.py` - Extracts and parses point data into their own columns from raw API responses
   - Supports both current snapshot and historical data processing
   - Historical mode preserves date information for time-series analysis
-  - **NEW**: Applies Pendle YT cut when enabled in configuration
+  - Applies Pendle YT cut when enabled in configuration
 - `referral.py` - Calculates referral bonuses and rankings
 - `community.py` - Applies community multipliers and bonuses
 - `linear_distribute.py` - Handles linear distribution calculations with high precision decimal arithmetic
-- `pendle_cut.py` - **NEW**: Implements 5% cut on Pendle YT protocol points to treasury
+- `pendle_cut.py` - Implements 5% cut on Pendle YT protocol points to treasury
 - `filter.py` - Filters out blacklisted addresses from the distribution
-- `jigsaw.py` - **NEW**: Resolves Jigsaw wallet address mappings from holding addresses to actual wallets
+- `jigsaw.py` - Resolves Jigsaw wallet address mappings from holding addresses to actual wallets
 - `hwhype_eligible.py` - Determines HWHYPE bonus eligibility based on holding criteria
 - `top100.py` - Calculates top 100 referrer bonuses
 
@@ -190,7 +194,7 @@ Core calculation modules for distribution logic:
 
 - `proxy.py` - Caching proxy for API calls to reduce external requests
   - Supports both latest snapshot and historical data endpoints
-  - **NEW**: Supports Jigsaw wallet address mapping data from Sentio
+  - Supports Jigsaw wallet address mapping data from Sentio
   - Automatically handles cache management for different data types
 - `data/` - Cached API responses and processed data files (doesn't upload the data into git)
 
@@ -200,10 +204,10 @@ Generated files from the distribution calculation pipeline:
 (Not uploaded to git)
 
 - `1_latest.csv` - Combined latest holder data from all sources (after jigsaw mapping)
-- `1a_pre_filter_latest.csv` - **NEW**: Data before blacklist filtering
-- `1b_filtered_data.csv` - **NEW**: Blacklisted addresses that were filtered out
-- `1c_pre_jigsaw_latest.csv` - **NEW**: Data before jigsaw address mapping
-- `1d_jigsaw_holding_addresses_entries.csv` - **NEW**: Entries that were affected by jigsaw mapping
+- `1a_pre_filter_latest.csv` - Data before blacklist filtering
+- `1b_filtered_data.csv` - Blacklisted addresses that were filtered out
+- `1c_pre_jigsaw_latest.csv` - Data before jigsaw address mapping
+- `1d_jigsaw_holding_addresses_entries.csv` - Entries that were affected by jigsaw mapping
 - `2_referral_map.csv` - Processed referral mapping data
 - `3_destructed.csv` - Parsed and structured point data
 - `4_df_with_referrals.csv` - Data with referral calculations applied
@@ -211,12 +215,12 @@ Generated files from the distribution calculation pipeline:
 - `5_df_with_community_bonus.csv` - Data with community bonuses applied
 - `5a_community_bonus.csv` - Community bonus details
 - `5b_community_bonus_agg.csv` - Aggregated community bonus data
-- `6_final_defi_wave.csv` - **UPDATED**: Final wave calculations with all bonuses
-- `7_final_with_hwhype_eligible.csv` - **NEW**: Data with HWHYPE eligibility
-- `7a_hwhype_eligible.csv` - **NEW**: HWHYPE eligibility details
-- `8_final_with_referral_bonus.csv` - **NEW**: Data with top 100 referral bonuses
-- `8a_referral_bonus.csv` - **NEW**: Top 100 referral bonus details
-- `9_final_distributed.csv` - **NEW**: Final token distribution in wei
+- `6_final_defi_wave.csv` - Final wave calculations with all bonuses
+- `7_final_with_hwhype_eligible.csv` - Data with HWHYPE eligibility
+- `7a_hwhype_eligible.csv` - HWHYPE eligibility details
+- `8_final_with_referral_bonus.csv` - Data with top 100 referral bonuses
+- `8a_referral_bonus.csv` - Top 100 referral bonus details
+- `9_final_distributed.csv` - Final token distribution in wei
 
 ### Analysis (`analysis/`)
 
@@ -244,7 +248,7 @@ Data analysis and visualization scripts:
 
 ### Export (`export/`)
 
-**NEW**: Final distribution data for production use:
+Final distribution data for production use:
 
 - `final_distributed_summary.csv` - Clean final distribution data with all calculated allocations
 - `README.md` - Detailed documentation of all columns in the final distribution file
@@ -255,5 +259,5 @@ The export directory contains the finalized token distribution ready for deploym
 
 - `checksum.py` - Address validation and checksumming utilities
 - `sanitization.py` - Data sanitization and validation functions
-- `df_stats.py` - **NEW**: DataFrame statistics and logging utilities
-- `millify.py` - **NEW**: Number formatting utilities for large values
+- `df_stats.py` - DataFrame statistics and logging utilities
+- `millify.py` - Number formatting utilities for large values
