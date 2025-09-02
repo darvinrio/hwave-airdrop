@@ -21,6 +21,7 @@ from config import (
     TOP_100_REFERRAL_ALLOCATION,
 )
 from utils.df_stats import log_rows, log_summarize_metrics
+from utils.merkle import generate_merkle_root_and_store_leaves
 from utils.millify import fmt_number
 
 logger.remove()
@@ -247,7 +248,7 @@ referral_bonus_distributed_df = (
 )
 referral_bonus_distributed_df.write_csv("output/9_final_distributed.csv")
 
-referral_bonus_distributed_df.select(
+referral_bonus_distributed_df = referral_bonus_distributed_df.select(
     pl.all().exclude(
         "hype_invariant",
         "hwhlp_invariant",
@@ -256,4 +257,17 @@ referral_bonus_distributed_df.select(
         "eligible_hype_invariant_decimal",
         "referral_bonus_wave_decimal",
     )
-).write_csv("export/final_distributed_summary.csv")
+).filter(pl.col("total_hwave_wei") > 0)
+
+referral_bonus_distributed_df.write_csv(
+    "export/final_distributed_summary.csv"
+)
+
+# generate merkle tree and export leaves
+merkle_root = generate_merkle_root_and_store_leaves(
+    referral_bonus_distributed_df.rename({"total_hwave_wei": "wei_value"}).select(
+        "wallet_address", "wei_value"
+    ),
+    output_folder_path="export",
+)
+logger.success(f"Merkle root generated and leaves exported. Merkle Root: {merkle_root}")
