@@ -31,6 +31,7 @@ sybil_df = pre_dist_df.join(
     on=pl.col("wallet_address").str.to_lowercase(),
     how="inner",
 )
+# sybil_df.collect().write_csv("t.csv")
 
 # logger.info(f"{sybil_df.head(5)}")
 
@@ -52,7 +53,7 @@ reason_agg_df = (
         .alias("total_referral_code_bonus_wave"),
         # pl.col("metadata_id").unique().alias("metadata_ids"),
         pl.col("referral_code").unique().alias("referral_codes"),
-        pl.col("referral_rank").min().alias("min_referral_rank"),
+        pl.col("referral_rank").cast(pl.Int64).min().alias("min_referral_rank"),
         pl.col("defi_hwave_wei")
         .cast(pl.Decimal(None, 0))
         .sum()
