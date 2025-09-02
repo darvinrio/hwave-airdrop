@@ -12,7 +12,10 @@ known_df: pl.DataFrame = pl.concat(
 # wallet_address,reason
 
 
-dist_df = pl.scan_csv("analysis/known_sybil/pre_sybil_final_distributed_summary.csv", infer_schema_length=0)
+dist_df = pl.scan_csv(
+    "analysis/known_sybil/pre_sybil_final_distributed_summary.csv",
+    infer_schema_length=0,
+)
 # cols :
 # wallet_address,defi_wave,referrer_address,referral_code,own_referral_code,total_referred_wave,total_referred_count,referral_bonus_wave,referral_code_bonus_wave,referral_rank,community_multiplier,metadata_ids,community_bonus_wave,total_wave,hwhype_bonus_eligibility,eligible_hype_invariant,defi_hwave_wei,hwhype_bonus_hwave_wei,referral_bonus_hwave_wei,total_hwave_wei
 
