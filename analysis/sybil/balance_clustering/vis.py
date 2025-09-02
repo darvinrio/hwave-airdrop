@@ -1,8 +1,11 @@
-import time
 from loguru import logger
+from numpy import size
 from sklearn.manifold import TSNE
 import polars as pl
 import altair as alt
+
+chart_width = 500
+chart_height = 300
 
 
 def visualize_clusters(X_pca, addresses, cluster_labels):
@@ -57,7 +60,9 @@ def visualize_clusters(X_pca, addresses, cluster_labels):
     scatter.save("analysis/sybil/balance_clustering/html/cluster_viz.html")
 
 
-def visualize_balances(df: pl.DataFrame, cluster_df: pl.DataFrame):
+def visualize_balances(
+    df: pl.DataFrame, cluster_df: pl.DataFrame, filter_cluster_id: int = None
+):
     """
     Visualize balance distributions across clusters.
 
@@ -73,7 +78,12 @@ def visualize_balances(df: pl.DataFrame, cluster_df: pl.DataFrame):
     None
         Displays a bar chart of average balances per cluster.
     """
-    sybil_df = cluster_df.filter(pl.col("cluster") > 4)
+    sybil_df = cluster_df.filter(pl.col("cluster") > 0)
+
+    if filter_cluster_id is not None:
+        sybil_df = sybil_df.filter(
+            pl.col("cluster") == filter_cluster_id,
+        )
     # sybil_df = sybil_df.filter(
     #     pl.col("cluster") == 16,
     # )
@@ -89,10 +99,15 @@ def visualize_balances(df: pl.DataFrame, cluster_df: pl.DataFrame):
             pl.col("wave").sum().alias("total_wave"),
             pl.col("latest_balance").mean().alias("mean_balance"),
             pl.col("date").min().alias("first_seen"),
+            pl.col("date").max().alias("last_seen"),
         ]
     )
 
-    line_chart = (
+    point_summary = point_summary.filter(pl.col("last_seen") < pl.datetime(2025, 8, 28))
+
+    selection = alt.selection_point(fields=["cluster"], bind="legend")
+
+    first_seen_chart = (
         alt.Chart(point_summary)
         .mark_point()
         .encode(
@@ -102,12 +117,81 @@ def visualize_balances(df: pl.DataFrame, cluster_df: pl.DataFrame):
                 "mean_balance:Q", axis=alt.Axis(title="Average Balance")
             ),  # , scale=alt.Scale(type='log')),
             color=alt.Color("cluster:N", legend=alt.Legend(title="Cluster ID")),
-            tooltip=["total_wave", "mean_balance", "cluster", "wallet_address"],
+            tooltip=[
+                "total_wave",
+                "mean_balance",
+                "cluster",
+                "wallet_address",
+                "last_seen",
+                "first_seen",
+            ],
+            opacity=alt.when(selection).then(alt.value(1)).otherwise(alt.value(0)),
         )
-        .properties(title="Points by Cluster", width=800, height=400)
+        .properties(title="First Seen", width=chart_width, height=chart_height)
+    ).add_params(selection)
+    last_seen_chart = (
+        alt.Chart(point_summary)
+        .mark_point()
+        .encode(
+            # x=alt.X('total_wave:Q', axis=alt.Axis(title='Total wave'), scale=alt.Scale(type='log')),
+            x=alt.X("last_seen:T", axis=alt.Axis(title="Date Last Seen")),
+            y=alt.Y(
+                "mean_balance:Q", axis=alt.Axis(title="Average Balance")
+            ),  # , scale=alt.Scale(type='log')),
+            color=alt.Color("cluster:N", legend=alt.Legend(title="Cluster ID")),
+            tooltip=[
+                "total_wave",
+                "mean_balance",
+                "cluster",
+                "wallet_address",
+                "last_seen",
+                "first_seen",
+            ],
+            opacity=alt.when(selection).then(alt.value(1)).otherwise(alt.value(0)),
+        )
+        .properties(title="Last seen", width=chart_width, height=chart_height)
+    ).add_params(selection)
+
+    first_last_seen_chart = (
+        alt.Chart(point_summary)
+        .mark_point(
+            # size=
+        )
+        .encode(
+            # x=alt.X('total_wave:Q', axis=alt.Axis(title='Total wave'), scale=alt.Scale(type='log')),
+            x=alt.X("first_seen:T", axis=alt.Axis(title="Date First Seen")),
+            y=alt.X("last_seen:T", axis=alt.Axis(title="Date Last Seen")),
+            # size=alt.Size("mean_balance:Q", axis=alt.Axis(title="Average Balance"), scale=alt.Scale(type='log')),
+            color=alt.Color("cluster:N", legend=alt.Legend(title="Cluster ID")),
+            tooltip=[
+                "total_wave",
+                "mean_balance",
+                "cluster",
+                "wallet_address",
+                "last_seen",
+                "first_seen",
+            ],
+            opacity=alt.when(selection).then(alt.value(1)).otherwise(alt.value(0)),
+        )
+        .properties(
+            title="First seen v Last seen", width=chart_width, height=chart_height
+        )
+    ).add_params(selection)
+
+    charts = (
+        alt.vconcat(
+            alt.hconcat(first_seen_chart, last_seen_chart), first_last_seen_chart
+        )
+        .resolve_scale(y="shared")
+        .properties(
+            title=alt.Title(
+                text=f"Cluster Balances",
+                subtitle=f"Ignore cluster -1 and 0. Ignore addresses last seen on Aug 28, 2025.",
+            ),
+        )
     )
 
-    line_chart.save("analysis/sybil/balance_clustering/html/cluster_balance_viz.html")
+    charts.save("analysis/sybil/balance_clustering/html/cluster_balance_viz.html")
 
 
 def visualize_activity(cluster_df: pl.DataFrame, cluster_id: int):
@@ -133,7 +217,9 @@ def visualize_activity(cluster_df: pl.DataFrame, cluster_id: int):
                 pl.col("new_balance").cast(pl.Decimal(None, 8)).cast(pl.Float64),
             ]
         )
-        .with_columns([pl.col("timestamp").rank().over("account").alias("tx_order")])
+        .with_columns(
+            [pl.col("timestamp").rank("dense").over("account").alias("tx_order")]
+        )
         .with_columns(
             [
                 (
@@ -150,6 +236,8 @@ def visualize_activity(cluster_df: pl.DataFrame, cluster_id: int):
     )
 
     # logger.debug(f"merged df: {merged_df.head(5)}")
+
+    selection = alt.selection_point(fields=["protocol_tx_order"], bind="legend")
 
     scatter_chart = (
         alt.Chart(merged_df)
@@ -178,12 +266,54 @@ def visualize_activity(cluster_df: pl.DataFrame, cluster_id: int):
                 "trigger_event",
                 "account",
             ],
+            opacity=alt.when(selection).then(alt.value(1)).otherwise(alt.value(0)),
         )
         .properties(
-            title=f"Activity Over Time for Cluster {cluster_id}", width=800, height=400
+            title=f"Activity Over Time for Cluster {cluster_id}",
+            width=chart_width,
+            height=chart_height,
         )
+        .add_params(selection)
     )
 
-    scatter_chart.save(
+    order_chart = (
+        alt.Chart(merged_df)
+        .mark_point(
+            filled=True,
+            size=30,
+            opacity=0.7,
+            stroke="black",
+            strokeWidth=0.5,
+        )
+        .encode(
+            x=alt.X(
+                "tx_order:O",
+                axis=alt.Axis(title="Transaction Order"),
+            ),
+            y=alt.Y(
+                "new_balance:Q", axis=alt.Axis(title="New Balance")
+            ),  # , scale=alt.Scale(type='log')),
+            # color=alt.Color("account:N", legend=alt.Legend(title="Account")),
+            color=alt.Color("protocol_tx_order:N", legend=alt.Legend(title="Order")),
+            tooltip=[
+                "timestamp",
+                "new_balance",
+                "protocol_id",
+                "trigger_event",
+                "account",
+            ],
+            opacity=alt.when(selection).then(alt.value(1)).otherwise(alt.value(0)),
+        )
+        .properties(
+            title=f"Activity by Order for Cluster {cluster_id}",
+            width=chart_width,
+            height=chart_height,
+        )
+        .add_params(selection)
+    )
+
+    chart = alt.vconcat(scatter_chart, order_chart).resolve_scale(color="independent")
+
+    chart.save(
         f"analysis/sybil/balance_clustering/html/cluster/{cluster_id}_activity_viz.html"
     )
