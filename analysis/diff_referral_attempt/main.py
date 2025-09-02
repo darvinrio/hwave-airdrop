@@ -39,18 +39,15 @@ total_referred_points_df = (
         pl.col("total_referred_wave")
         .rank("dense", descending=True)
         .alias("referral_rank"),
-        
         (pl.col("total_referred_yt_wave") / pl.col("total_referred_wave")).alias(
             "yt_ratio"
-        )
+        ),
     )
 )
 
 top100_df = total_referred_points_df.filter(
     pl.col("referral_rank") <= 100,
-).with_columns(
-    pl.col()
-)
+).with_columns(pl.col())
 
 top100_df.sort("referral_rank").write_csv("t.csv")
 
