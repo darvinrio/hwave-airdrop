@@ -317,3 +317,78 @@ def visualize_activity(cluster_df: pl.DataFrame, cluster_id: int):
     chart.save(
         f"analysis/sybil/balance_clustering/html/cluster/{cluster_id}_activity_viz.html"
     )
+
+
+def visualize_facets(
+    df: pl.DataFrame, cluster_df: pl.DataFrame, filter_cluster_id: int = None
+):
+
+    sybil_df = cluster_df.filter(pl.col("cluster") > 0)
+
+    if filter_cluster_id is not None:
+        sybil_df = sybil_df.filter(
+            pl.col("cluster") == filter_cluster_id,
+        )
+    # sybil_df = sybil_df.filter(
+    #     pl.col("cluster") == 16,
+    # )
+    merged_df = df.join(
+        sybil_df,
+        left_on=pl.col("wallet_address").str.to_lowercase(),
+        right_on=pl.col("address").str.to_lowercase(),
+        how="inner",
+    )
+
+    point_summary = (
+        merged_df.group_by("wallet_address", "cluster")
+        .agg(
+            [
+                pl.col("wave").sum().alias("total_wave"),
+                pl.col("latest_balance").mean().alias("mean_balance"),
+                pl.col("date").min().alias("first_seen"),
+                pl.col("date").max().alias("last_seen"),
+            ]
+        )
+        .with_columns(
+            pl.col("wallet_address").count().over("cluster").alias("cluster_size"),
+        )
+        .with_columns(
+            (
+                pl.col("cluster").cast(pl.String)
+                + pl.lit(" size: ")
+                + pl.col("cluster_size").cast(pl.String)
+            ).alias("cluster_label"),
+        )
+    )
+
+    scheme = "purpleblue"
+    # Basic scatter, assuming columns: first_seen, mean_balance, cluster, wallet_address, etc.
+    facet_chart = (
+        alt.Chart(point_summary)
+        .mark_point(filled=True)
+        .encode(
+            x=alt.X("first_seen:T", axis=alt.Axis(title="first seen")),
+            # y=alt.Y("mean_balance:Q", axis=alt.Axis(title="avg Balance")),
+            y=alt.Y("last_seen:T", axis=alt.Axis(title="last seen")),
+            color=alt.Color("mean_balance:Q", scale=alt.Scale(scheme=scheme)),
+            size=alt.Size(
+                "mean_balance:Q", title="Avg Balance", scale=alt.Scale(range=[10, 100])
+            ),
+            # color=alt.Color("cluster:N", legend=None),
+            tooltip=[
+                "wallet_address",
+                "cluster",
+                "mean_balance",
+                "first_seen",
+                "last_seen",
+            ],
+            facet=alt.Facet("cluster_label:N", title="Cluster ID", columns=3),
+        )
+        .properties(
+            title="Wallets Grouped by Cluster (Faceted View)",
+            width=300,  # adjust as desired
+            height=200,
+        )
+        .resolve_scale(y="independent", x="independent")
+    )
+    facet_chart.save("analysis/sybil/balance_clustering/html/cluster_facet_viz.html")

@@ -8,6 +8,7 @@ from analysis.sybil.balance_clustering.vis import (
     visualize_activity,
     visualize_balances,
     visualize_clusters,
+    visualize_facets,
 )
 from analysis.sybil.balance_louvain.community import create_features
 from analysis.sybil.helpers.load import load_hist_data, pivot_data
@@ -63,8 +64,9 @@ print(
 print(f"Number of noise points (legitimate addresses): {sum(cluster_labels == -1)}")
 print(f"Number of potential sybil addresses: {sum(cluster_labels != -1)}")
 
-visualize_clusters(X_scaled, addresses, cluster_labels)
+# visualize_clusters(X_scaled, addresses, cluster_labels)
 visualize_balances(df, results_df)
+visualize_facets(df, results_df)
 
 for cluster_id in set(cluster_labels):
     if cluster_id == -1:
