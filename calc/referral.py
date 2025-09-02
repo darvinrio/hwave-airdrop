@@ -2,6 +2,7 @@ import polars as pl
 from loguru import logger
 
 from config import DECIMAL_PRECISION
+from calc.sybil import get_sybil_df
 
 
 def calculate_referral_data(
@@ -26,7 +27,7 @@ def calculate_referral_data(
         concat_df.drop_nulls(subset=["referrer_address"])
         .group_by(["referrer_address", "referral_code"])
         .agg(
-            pl.col("defi_wave").sum().alias("total_referred_wave"),
+            pl.col("bonus_eligible_defi_wave").sum().alias("total_referred_wave"),
             pl.col("wallet_address").count().alias("total_referred_count"),
         )
         .rename(
