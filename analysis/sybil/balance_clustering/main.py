@@ -7,6 +7,8 @@ from sklearn.preprocessing import StandardScaler
 from analysis.sybil.balance_clustering.vis import (
     visualize_activity,
     visualize_balances,
+    visualize_cluster_activity,
+    visualize_cluster_activity_summary,
     visualize_clusters,
     visualize_facets,
 )
@@ -64,12 +66,14 @@ print(
 print(f"Number of noise points (legitimate addresses): {sum(cluster_labels == -1)}")
 print(f"Number of potential sybil addresses: {sum(cluster_labels != -1)}")
 
-# visualize_clusters(X_scaled, addresses, cluster_labels)
+visualize_clusters(X_scaled, addresses, cluster_labels)
 visualize_balances(df, results_df)
 visualize_facets(df, results_df)
+visualize_cluster_activity(results_df)
+visualize_cluster_activity_summary(results_df)
 
-for cluster_id in set(cluster_labels):
-    if cluster_id == -1:
-        continue  # Skip noise
-    # logger.info(f"Visualizing activity for cluster {cluster_id}")
-    visualize_activity(results_df, cluster_id=cluster_id)
+# for cluster_id in set(cluster_labels):
+#     if cluster_id == -1:
+#         continue  # Skip noise
+#     # logger.info(f"Visualizing activity for cluster {cluster_id}")
+#     visualize_activity(results_df, cluster_id=cluster_id)

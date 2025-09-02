@@ -392,3 +392,205 @@ def visualize_facets(
         .resolve_scale(y="independent", x="independent")
     )
     facet_chart.save("analysis/sybil/balance_clustering/html/cluster_facet_viz.html")
+
+
+def visualize_cluster_activity(cluster_df: pl.DataFrame):
+
+    activity_df = (
+        pl.concat(
+            [
+                pl.read_csv(
+                    "cache/transfers/hwhlp_activity.csv",
+                    infer_schema_length=0,
+                    truncate_ragged_lines=True,
+                ),
+                pl.read_csv(
+                    "cache/transfers/hwhype_activity.csv",
+                    infer_schema_length=0,
+                    truncate_ragged_lines=True,
+                ),
+            ]
+        )
+        .with_columns(
+            [
+                pl.col("timestamp").str.to_datetime("%Y-%m-%d %H:%M:%S%.3f"),
+                pl.col("new_balance").cast(pl.Decimal(None, 8)).cast(pl.Float64),
+            ]
+        )
+        .with_columns(
+            [pl.col("timestamp").rank("dense").over("account").alias("tx_order")]
+        )
+        .with_columns(
+            [
+                (
+                    pl.col("tx_order").cast(pl.String) + "_" + pl.col("protocol_id")
+                ).alias("protocol_tx_order")
+            ]
+        )
+    )
+
+    sybil_df = cluster_df.filter(pl.col("cluster") > 0)
+    merged_df = activity_df.join(
+        sybil_df,
+        # cluster_df.filter(pl.col("cluster") == cluster_id),
+        left_on=pl.col("account").str.to_lowercase(),
+        right_on=pl.col("address").str.to_lowercase(),
+        how="inner",
+    )
+
+    scatter_chart = (
+        alt.Chart(merged_df)
+        .mark_point(
+            filled=True,
+            size=30,
+            opacity=0.7,
+            stroke="black",
+            strokeWidth=0.5,
+        )
+        .encode(
+            # x=alt.X(
+            #     "timestamp:T",
+            #     axis=alt.Axis(title="timestamp"),
+            #     scale=alt.Scale(type="log"),
+            # ),
+            x=alt.X(
+                "tx_order:O",
+                axis=alt.Axis(title="Transaction Order"),
+            ),
+            y=alt.Y(
+                "new_balance:Q",
+                axis=alt.Axis(title="New Balance"),
+                # scale=alt.Scale(type="log"),
+            ),
+            # color=alt.Color("account:N", legend=alt.Legend(title="Account")),
+            # color=alt.Color("protocol_tx_order:N", legend=alt.Legend(title="Order")),
+            color=alt.Color("protocol_id:N", legend=alt.Legend(title="Protocol")),
+            tooltip=[
+                "timestamp",
+                "new_balance",
+                "protocol_id",
+                "trigger_event",
+                "account",
+            ],
+            facet=alt.Facet("cluster:N", title="Cluster ID", columns=3),
+        )
+        .properties(
+            title=f"Activity Over Time",
+            width=300,
+            height=200,
+        )
+        .resolve_scale(y="independent", x="independent")
+    )
+
+    scatter_chart.save(f"analysis/sybil/balance_clustering/html/all_activity_viz.html")
+
+
+def visualize_cluster_activity_summary(cluster_df: pl.DataFrame):
+
+    activity_df = (
+        pl.concat(
+            [
+                pl.read_csv(
+                    "cache/transfers/hwhlp_activity.csv",
+                    infer_schema_length=0,
+                    truncate_ragged_lines=True,
+                ),
+                pl.read_csv(
+                    "cache/transfers/hwhype_activity.csv",
+                    infer_schema_length=0,
+                    truncate_ragged_lines=True,
+                ),
+            ]
+        )
+        .with_columns(
+            [
+                pl.col("timestamp").str.to_datetime("%Y-%m-%d %H:%M:%S%.3f"),
+                pl.col("new_balance").cast(pl.Decimal(None, 8)).cast(pl.Float64),
+            ]
+        )
+        .with_columns(
+            [pl.col("timestamp").rank("dense").over("account").alias("tx_order")]
+        )
+        .with_columns(
+            [
+                (
+                    pl.col("tx_order").cast(pl.String) + "_" + pl.col("protocol_id")
+                ).alias("protocol_tx_order")
+            ]
+        )
+    )
+
+    sybil_df = cluster_df.filter(pl.col("cluster") > 0)
+    merged_df = activity_df.join(
+        sybil_df,
+        # cluster_df.filter(pl.col("cluster") == cluster_id),
+        left_on=pl.col("account").str.to_lowercase(),
+        right_on=pl.col("address").str.to_lowercase(),
+        how="inner",
+    )
+
+    merged_summary = merged_df.group_by("cluster", "account").agg(
+        [
+            pl.col("timestamp").min().alias("first_seen"),
+            pl.col("timestamp").max().alias("last_seen"),
+            pl.col("new_balance").max().alias("max_balance"),
+            pl.col("new_balance").min().alias("min_balance"),
+            pl.col("tx_order").max().alias("num_transactions"),
+        ]
+    )
+    merged_summary = merged_summary.filter(
+        pl.col("last_seen") < pl.datetime(2025, 8, 28)
+    )
+
+    scatter_chart = (
+        alt.Chart(merged_summary)
+        .mark_point(
+            filled=True,
+            size=30,
+            opacity=0.7,
+            stroke="black",
+            strokeWidth=0.5,
+        )
+        .encode(
+            # x=alt.X(
+            #     "timestamp:T",
+            #     axis=alt.Axis(title="timestamp"),
+            #     scale=alt.Scale(type="log"),
+            # ),
+            x=alt.X(
+                "first_seen:T",
+                axis=alt.Axis(title="First seen"),
+            ),
+            y=alt.Y(
+                "last_seen:T",
+                axis=alt.Axis(title="Last seen"),
+                # scale=alt.Scale(type="log"),
+            ),
+            # color=alt.Color("account:N", legend=alt.Legend(title="Account")),
+            # color=alt.Color("protocol_tx_order:N", legend=alt.Legend(title="Order")),
+            color=alt.Color("protocol_id:N", legend=alt.Legend(title="Protocol")),
+            tooltip=[
+                # "first_seen",
+                alt.Tooltip(
+                    "first_seen:T", title="first seen", format="%Y-%m-%d %H:%M:%S"
+                ),
+                # "last_seen",
+                alt.Tooltip(
+                    "last_seen:T", title="last seen", format="%Y-%m-%d %H:%M:%S"
+                ),
+                "num_transactions",
+                "account",
+            ],
+            facet=alt.Facet("cluster:N", title="Cluster ID", columns=3),
+        )
+        .properties(
+            title=f"Activity Over Time",
+            width=300,
+            height=200,
+        )
+        .resolve_scale(y="independent", x="independent")
+    )
+
+    scatter_chart.save(
+        f"analysis/sybil/balance_clustering/html/all_activity_summary_viz.html"
+    )
