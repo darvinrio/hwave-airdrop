@@ -181,7 +181,7 @@ def calculate_community_bonus(
             .cast(pl.Decimal(None, DECIMAL_PRECISION)),
         )
         .with_columns(
-            (pl.col("community_multiplier") * pl.col("defi_wave"))
+            (pl.col("community_multiplier") * pl.col("bonus_eligible_defi_wave"))
             .cast(pl.Decimal(None, DECIMAL_PRECISION))
             .alias("community_bonus_wave")
         )

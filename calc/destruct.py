@@ -3,6 +3,7 @@ import polars as pl
 
 from calc.flat_bonus import append_flat_bonuses
 from calc.pendle import export_pendle_csv, process_pendle_yt_cut
+from calc.sybil import label_sybil_addresses
 from config import DECIMAL_PRECISION
 
 
@@ -51,6 +52,9 @@ def destruct_points(
         ]
     ).drop("points")
 
+    # label sybil addresses
+    des_df = label_sybil_addresses(des_df)
+
     select_columns = [
         "wallet_address",
         "base_asset",
@@ -59,8 +63,10 @@ def destruct_points(
         "hype_invariant",
         "hwhlp_invariant",
         "wave",
+        "is_sybil",
+        "sybil_reason",
     ]
-    group_by_columns = ["wallet_address"]
+    group_by_columns = ["wallet_address", "is_sybil", "sybil_reason"]
     if historical:
         select_columns.append("date")
         group_by_columns.append("date")
@@ -86,6 +92,13 @@ def destruct_points(
             pl.col("hwhlp_invariant").sum().alias("hwhlp_invariant"),
             pl.col("yt_wave").sum().alias("yt_defi_wave"),
             pl.col("wave").sum().alias("defi_wave"),
+            (
+                pl.when(pl.col("is_sybil"))
+                .then(pl.lit(0).cast(pl.Decimal(None, DECIMAL_PRECISION)))
+                .otherwise(pl.col("wave"))
+            )
+            .sum()
+            .alias("bonus_eligible_defi_wave"),
         ]
     )
 

@@ -26,7 +26,7 @@ def calculate_referral_data(
         concat_df.drop_nulls(subset=["referrer_address"])
         .group_by(["referrer_address", "referral_code"])
         .agg(
-            pl.col("defi_wave").sum().alias("total_referred_wave"),
+            pl.col("bonus_eligible_defi_wave").sum().alias("total_referred_wave"),
             pl.col("wallet_address").count().alias("total_referred_count"),
         )
         .rename(
@@ -62,7 +62,7 @@ def calculate_referral_data(
             .is_not_null()
             .cast(pl.Int8)
             .cast(pl.Decimal(None, 0))
-            * (pl.col("defi_wave"))
+            * (pl.col("bonus_eligible_defi_wave"))
             * 0.05
         )
         .cast(pl.Decimal(None, DECIMAL_PRECISION))

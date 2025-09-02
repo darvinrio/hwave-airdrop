@@ -6,6 +6,7 @@ dist/
 wheels/
 lib/
 *.egg-info
+lib/
 
 # Virtual environments
 .venv

@@ -73,8 +73,10 @@ def plot_dist(total_hwhype_hist_df: pl.DataFrame):
         alt.Chart(analyze_hist_df)
         .mark_point()
         .encode(
-            alt.X("total_latest_balance_scaled_snapshot:Q", scale=alt.Scale(type='log')),
-            alt.Y("mean_total_latest_balance_scaled:Q", scale=alt.Scale(type='log')),
+            alt.X(
+                "total_latest_balance_scaled_snapshot:Q", scale=alt.Scale(type="log")
+            ),
+            alt.Y("mean_total_latest_balance_scaled:Q", scale=alt.Scale(type="log")),
             tooltip=[
                 "total_latest_balance_scaled_snapshot",
                 "mean_total_latest_balance_scaled",

@@ -29,6 +29,11 @@ if true, 0.05 referral code boost will not be applied to referral based communit
 if true, internally -> 0.05 multiplier is subtracted from referral based communities
 """
 
+FLAG_SYBIL = True
+"""
+set to True to flag sybil addresses
+"""
+
 # final token supply
 TOKEN_SUPPLY = 1_000_000_000
 DEFI_ALLOCATION = 0.13 * TOKEN_SUPPLY
