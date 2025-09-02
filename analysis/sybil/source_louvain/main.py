@@ -4,10 +4,12 @@ import polars as pl
 from analysis.sybil.source_louvain.create import create_weighted_edges
 from analysis.sybil.transfer_louvain.graph.central import export_central_nodes_csv
 from analysis.sybil.transfer_louvain.graph.create import create_graph_from_polars
-from analysis.sybil.transfer_louvain.graph.filter import filter_graph_by_addresses, filter_graph_by_community_size
+from analysis.sybil.transfer_louvain.graph.filter import (
+    filter_graph_by_addresses,
+    filter_graph_by_community_size,
+)
 from analysis.sybil.transfer_louvain.graph.louvain import run_louvain_detection
 from analysis.sybil.transfer_louvain.viz.main import visualize
-
 
 
 dist_df = pl.read_csv(
@@ -17,13 +19,20 @@ dist_df = pl.read_csv(
     | ((pl.col("total_referred_wave").cast(pl.Float64)) > 10000)
 )
 
-df = pl.read_csv("analysis/sybil/data_helpers/csv/hyperevm_etherscan_funding_sources.csv", infer_schema_length=0).rename(
-    {
-        "fundingAddress": "sender",
-        "address": "receiver",
-        "value": "amt",
-    }
-).cast({"amt": pl.Float64})
+df = (
+    pl.read_csv(
+        "analysis/sybil/data_helpers/csv/hyperevm_etherscan_funding_sources.csv",
+        infer_schema_length=0,
+    )
+    .rename(
+        {
+            "fundingAddress": "sender",
+            "address": "receiver",
+            "value": "amt",
+        }
+    )
+    .cast({"amt": pl.Float64})
+)
 
 
 # weighted edges df
