@@ -45,17 +45,16 @@ def calculate_referral_data(
         total_referred_points_df, how="full", on="wallet_address", coalesce=True
     ).with_columns(
         # pl.col("wallet_address").fill_null(pl.col("referrer_address_right")).alias("wallet_address"),
-        pl.col("total_referred_wave")
-        .fill_null(0.0)
-        .alias("total_referred_wave"),
+        pl.col("total_referred_wave").fill_null(0.0).alias("total_referred_wave"),
         # fill nulls of following columns
         # is_sybil,yt_defi_wave,defi_wave,bonus_eligible_defi_wave
         pl.col("is_sybil").fill_null(False).alias("is_sybil"),
         pl.col("yt_defi_wave").fill_null(0.0).alias("yt_defi_wave"),
         pl.col("defi_wave").fill_null(0.0).alias("defi_wave"),
-        pl.col("bonus_eligible_defi_wave").fill_null(0.0).alias("bonus_eligible_defi_wave"),
+        pl.col("bonus_eligible_defi_wave")
+        .fill_null(0.0)
+        .alias("bonus_eligible_defi_wave"),
     )
-    
 
     # calc referral bonus, referral code bonus, referral rank
     # 5% of total referred wave
