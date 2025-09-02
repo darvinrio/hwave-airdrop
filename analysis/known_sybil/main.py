@@ -1,5 +1,7 @@
 from loguru import logger
+from numpy import diff
 import polars as pl
+import altair as alt
 
 known_df: pl.DataFrame = pl.concat(
     [
@@ -101,56 +103,123 @@ diff_df = pre_dist_df.join(
     suffix="_post",
 )
 
-diff_df.select(
+diff_df = (
+    diff_df.select(
+        pl.col("wallet_address"),
+        pl.col("own_referral_code"),
+        pl.col("is_sybil_post").alias("is_sybil"),
+        pl.col("defi_hwave_wei").alias("defi_hwave_wei_pre"),
+        pl.col("defi_hwave_wei_post"),
+        pl.col("hwhype_bonus_hwave_wei").alias("hwhype_bonus_hwave_wei_pre"),
+        pl.col("hwhype_bonus_hwave_wei_post"),
+        pl.col("referral_bonus_hwave_wei").alias("referral_bonus_hwave_wei_pre"),
+        pl.col("referral_bonus_hwave_wei_post"),
+        pl.col("total_hwave_wei").alias("total_hwave_wei_pre"),
+        pl.col("total_hwave_wei_post"),
+    )
+    .cast(
+        {
+            "defi_hwave_wei_pre": pl.Decimal(None, 0),
+            "defi_hwave_wei_post": pl.Decimal(None, 0),
+            "hwhype_bonus_hwave_wei_pre": pl.Decimal(None, 0),
+            "hwhype_bonus_hwave_wei_post": pl.Decimal(None, 0),
+            "referral_bonus_hwave_wei_pre": pl.Decimal(None, 0),
+            "referral_bonus_hwave_wei_post": pl.Decimal(None, 0),
+            "total_hwave_wei_pre": pl.Decimal(None, 0),
+            "total_hwave_wei_post": pl.Decimal(None, 0),
+        }
+    )
+    .with_columns(
+        (pl.col("defi_hwave_wei_post") - pl.col("defi_hwave_wei_pre")).alias(
+            "defi_hwave_wei_diff"
+        ),
+        (
+            pl.col("hwhype_bonus_hwave_wei_post") - pl.col("hwhype_bonus_hwave_wei_pre")
+        ).alias("hwhype_bonus_hwave_wei_diff"),
+        (
+            pl.col("referral_bonus_hwave_wei_post")
+            - pl.col("referral_bonus_hwave_wei_pre")
+        ).alias("referral_bonus_hwave_wei_diff"),
+        (pl.col("total_hwave_wei_post") - pl.col("total_hwave_wei_pre")).alias(
+            "total_hwave_wei_diff"
+        ),
+    )
+    .select(
+        pl.col("wallet_address"),
+        pl.col("own_referral_code"),
+        pl.col("is_sybil"),
+        (pl.col("defi_hwave_wei_diff") / pl.lit(10**18)).alias("defi_hwave_diff"),
+        (pl.col("hwhype_bonus_hwave_wei_diff") / pl.lit(10**18)).alias(
+            "hwhype_bonus_hwave_diff"
+        ),
+        (pl.col("referral_bonus_hwave_wei_diff") / pl.lit(10**18)).alias(
+            "referral_bonus_hwave_diff"
+        ),
+        (pl.col("total_hwave_wei_diff") / pl.lit(10**18)).alias("total_hwave_diff"),
+    )
+    .sort("total_hwave_diff")
+    .collect()
+)
+diff_df.write_csv("analysis/known_sybil/sybil_diff.csv")
+
+chart_df = diff_df.select(
     pl.col("wallet_address"),
-    pl.col("own_referral_code"),
-    pl.col("is_sybil_post").alias("is_sybil"),
-    pl.col("defi_hwave_wei").alias("defi_hwave_wei_pre"),
-    pl.col("defi_hwave_wei_post"),
-    pl.col("hwhype_bonus_hwave_wei").alias("hwhype_bonus_hwave_wei_pre"),
-    pl.col("hwhype_bonus_hwave_wei_post"),
-    pl.col("referral_bonus_hwave_wei").alias("referral_bonus_hwave_wei_pre"),
-    pl.col("referral_bonus_hwave_wei_post"),
-    pl.col("total_hwave_wei").alias("total_hwave_wei_pre"),
-    pl.col("total_hwave_wei_post"),
+    pl.col("total_hwave_diff"),
+    pl.when(pl.col("is_sybil") == True)
+    .then(pl.lit("Sybil"))
+    .otherwise(pl.lit("Not Sybil"))
+    .alias("is_sybil"),
 ).cast(
     {
-        "defi_hwave_wei_pre": pl.Decimal(None, 0),
-        "defi_hwave_wei_post": pl.Decimal(None, 0),
-        "hwhype_bonus_hwave_wei_pre": pl.Decimal(None, 0),
-        "hwhype_bonus_hwave_wei_post": pl.Decimal(None, 0),
-        "referral_bonus_hwave_wei_pre": pl.Decimal(None, 0),
-        "referral_bonus_hwave_wei_post": pl.Decimal(None, 0),
-        "total_hwave_wei_pre": pl.Decimal(None, 0),
-        "total_hwave_wei_post": pl.Decimal(None, 0),
+        "total_hwave_diff": pl.Float64,
     }
-).with_columns(
-    (pl.col("defi_hwave_wei_pre") - pl.col("defi_hwave_wei_post")).alias(
-        "defi_hwave_wei_diff"
-    ),
-    (
-        pl.col("hwhype_bonus_hwave_wei_pre") - pl.col("hwhype_bonus_hwave_wei_post")
-    ).alias("hwhype_bonus_hwave_wei_diff"),
-    (
-        pl.col("referral_bonus_hwave_wei_pre") - pl.col("referral_bonus_hwave_wei_post")
-    ).alias("referral_bonus_hwave_wei_diff"),
-    (pl.col("total_hwave_wei_pre") - pl.col("total_hwave_wei_post")).alias(
-        "total_hwave_wei_diff"
-    ),
-).select(
-    pl.col("wallet_address"),
-    pl.col("own_referral_code"),
-    pl.col("is_sybil"),
-    (pl.col("defi_hwave_wei_diff") / pl.lit(10**18)).alias("defi_hwave_diff"),
-    (pl.col("hwhype_bonus_hwave_wei_diff") / pl.lit(10**18)).alias(
-        "hwhype_bonus_hwave_diff"
-    ),
-    (pl.col("referral_bonus_hwave_wei_diff") / pl.lit(10**18)).alias(
-        "referral_bonus_hwave_diff"
-    ),
-    (pl.col("total_hwave_wei_diff") / pl.lit(10**18)).alias("total_hwave_diff"),
-).sort(
-    "total_hwave_diff", descending=True
-).collect().write_csv(
-    "analysis/known_sybil/sybil_diff.csv"
 )
+
+
+bins = 100
+diff_dist_chart = (
+    alt.Chart(chart_df)
+    .mark_bar()
+    .encode(
+        x=alt.X(
+            "total_hwave_diff:Q",
+            title="Total HWAVE Difference (Wei)",
+            bin=alt.Bin(maxbins=bins),
+        ),
+        y=alt.Y("count()", title="Count", scale=alt.Scale(type="log")),
+        # color=alt.Color("is_sybil:N", title="Is Sybil"),
+        tooltip=[
+            "count()",
+            alt.Tooltip(
+                "total_hwave_diff:Q",
+                bin=alt.Bin(maxbins=bins),
+                title="HWAVE Difference (Wei)",
+            ),
+        ],
+    )
+).properties(
+    width=800,
+    height=400,
+    title=alt.Title(text="HWAVE Distribution Difference After Sybil Removal"),
+)
+
+top_diff_chart = (
+    alt.Chart(chart_df.filter(pl.col("total_hwave_diff").abs() >= 500))
+    .mark_bar()
+    .encode(
+        x=alt.X("wallet_address:N", title="Wallet", sort="-y"),
+        y=alt.Y("total_hwave_diff:Q", title="Total HWAVE Difference (Wei)"),
+        color=alt.Color("is_sybil:N", title="Is Sybil"),
+        tooltip=["wallet_address", "total_hwave_diff", "is_sybil"],
+    )
+).properties(
+    width=800,
+    height=400,
+    title=alt.Title(text="HWAVE Distribution Difference After Sybil Removal"),
+)
+
+chart = alt.vconcat(diff_dist_chart, top_diff_chart).resolve_axis(
+    x="independent", y="independent"
+)
+
+chart.save("analysis/known_sybil/sybil_diff.html")
