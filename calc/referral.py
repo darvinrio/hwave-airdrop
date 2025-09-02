@@ -2,7 +2,6 @@ import polars as pl
 from loguru import logger
 
 from config import DECIMAL_PRECISION
-from calc.sybil import get_sybil_df
 
 
 def calculate_referral_data(
@@ -63,7 +62,7 @@ def calculate_referral_data(
             .is_not_null()
             .cast(pl.Int8)
             .cast(pl.Decimal(None, 0))
-            * (pl.col("defi_wave"))
+            * (pl.col("bonus_eligible_defi_wave"))
             * 0.05
         )
         .cast(pl.Decimal(None, DECIMAL_PRECISION))
