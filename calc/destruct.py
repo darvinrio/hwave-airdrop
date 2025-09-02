@@ -52,6 +52,9 @@ def destruct_points(
         ]
     ).drop("points")
 
+    # add manual flat bonuses
+    des_df = append_flat_bonuses(des_df)
+
     # label sybil addresses
     des_df = label_sybil_addresses(des_df)
 
@@ -81,9 +84,6 @@ def destruct_points(
 
     # include 5% treasury cut for pendle
     des_df = process_pendle_yt_cut(des_df)
-
-    # add manual flat bonuses
-    des_df = append_flat_bonuses(des_df)
 
     # group by wallet_address and sum the points to remove protocol and sub_protocol
     des_df = des_df.group_by(group_by_columns).agg(
