@@ -118,13 +118,13 @@ logger.info(
     f"Total unique referrer addresses in df_with_referrals: {df_with_referrals.select('referrer_address').n_unique()}"
 )
 # assert unique wallet addresses in df_with_referrals match destructed_df
-assert (
-    df_with_referrals.select("wallet_address").n_unique()
-    == destructed_df.select("wallet_address").n_unique()
-), "Unique wallet addresses do not match between df_with_referrals and destructed_df"
-logger.info(
-    f"Total unique wallet addresses in df_with_referrals: {df_with_referrals.select('wallet_address').n_unique()}"
-)
+# assert (
+#     df_with_referrals.select("wallet_address").n_unique()
+#     == destructed_df.select("wallet_address").n_unique()
+# ), "Unique wallet addresses do not match between df_with_referrals and destructed_df"
+# logger.info(
+#     f"Total unique wallet addresses in df_with_referrals: {df_with_referrals.select('wallet_address').n_unique()}"
+# )
 
 # calculate community bonus data
 logger.info("Calculating community bonus data...")

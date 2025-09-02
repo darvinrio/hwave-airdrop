@@ -39,7 +39,7 @@ def plot_dist(total_hwhype_hist_df: pl.DataFrame):
         .unique()
     )
 
-    # analyze_hist_df = analyze_hist_df.filter(pl.col("mean_ratio") < 1)
+    analyze_hist_df = analyze_hist_df.filter(pl.col("mean_ratio") < 1)
     logger.info(f"analyze_hist_df: {analyze_hist_df.shape}")
 
     # .filter(pl.col("wallet_address") == TEST_WALLET)
@@ -73,10 +73,8 @@ def plot_dist(total_hwhype_hist_df: pl.DataFrame):
         alt.Chart(analyze_hist_df)
         .mark_point()
         .encode(
-            alt.X("total_latest_balance_scaled_snapshot:Q"),
-            # scale=alt.Scale(type='log')),
-            alt.Y("mean_total_latest_balance_scaled:Q"),
-            # scale=alt.Scale(type='log')),
+            alt.X("total_latest_balance_scaled_snapshot:Q", scale=alt.Scale(type='log')),
+            alt.Y("mean_total_latest_balance_scaled:Q", scale=alt.Scale(type='log')),
             tooltip=[
                 "total_latest_balance_scaled_snapshot",
                 "mean_total_latest_balance_scaled",
