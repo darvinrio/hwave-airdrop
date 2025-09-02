@@ -5,7 +5,7 @@ known_df: pl.DataFrame = pl.concat(
     [
         pl.scan_csv("sources/csv/sybil/dune_eth.csv"),
         pl.scan_csv("sources/csv/sybil/sentio_hyperevm.csv"),
-        pl.scan_csv("analysis/known_sybil/random.csv")
+        # pl.scan_csv("analysis/known_sybil/random.csv")
     ]
 )
 # cols :
@@ -35,6 +35,7 @@ reason_agg_df = sybil_df.group_by("reason").agg(
     pl.col("referral_code_bonus_wave").cast(pl.Float64).sum().alias("total_referral_code_bonus_wave"),
     # pl.col("metadata_id").unique().alias("metadata_ids"),
     pl.col("referral_code").unique().alias("referral_codes"),
+    pl.col("referral_rank").min().alias("min_referral_rank"),
     
     pl.col("defi_hwave_wei").cast(pl.Decimal(None,0)).sum().alias("total_defi_hwave_wei"),
     pl.col("hwhype_bonus_hwave_wei").cast(pl.Decimal(None,0)).sum().alias("total_hwhype_bonus_hwave_wei"),
@@ -46,6 +47,6 @@ reason_agg_df = sybil_df.group_by("reason").agg(
     (pl.col("total_hwhype_bonus_hwave_wei")/pl.lit(10**18)).alias("total_hwhype_bonus_hwave"),
     (pl.col("total_referral_bonus_hwave_wei")/pl.lit(10**18)).alias("total_referral_bonus_hwave"),
     (pl.col("total_hwave_wei")/pl.lit(10**18)).alias("total_hwave"),
-)
+).sort("total_hwave", descending=True)
 
 reason_agg_df.collect().write_csv("analysis/known_sybil/known_sybil_reason_summary.csv")
