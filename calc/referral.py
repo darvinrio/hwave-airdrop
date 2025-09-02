@@ -36,9 +36,6 @@ def calculate_referral_data(
             }
         )
     )
-    total_referred_points_df.sort("total_referred_wave", descending=True).write_csv(
-        "test2.csv"
-    )
 
     # logger.info("Calculated total points per referred address.")
     # logger.debug(total_referred_points_df.head())
