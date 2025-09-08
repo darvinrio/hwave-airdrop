@@ -1,10 +1,10 @@
 # Hyperwave `$HWAVE` TGE
 
-## Overview
+## 1. Overview
 
 This project calculates token distribution for the Hyperwave Token Generation Event (TGE) based on DeFi points, referrals, and community bonuses. The system processes data from multiple sources to determine final token allocations.
 
-## Running
+## 2. Running
 
 Install dependencies:
 
@@ -31,7 +31,7 @@ Lint code:
 uv run black .
 ```
 
-## Distribution Rules
+## 3. Distribution Rules
 
 1. `13%` Airdropped to DeFi points + Bonuses
    1. DeFi points from Exposure - sourced from Sentio
@@ -87,7 +87,7 @@ uv run black .
 > 1. Negative Excess WEI is calculation bug
 > 2. Excess WEI will always be less than the number of addresses receiving distribution
 
-## Calculation Flow
+## 4. Calculation Flow
 
 1. Load points data.
 2. Filter out blacklisted addresses.
@@ -112,7 +112,7 @@ uv run black .
    1. Follow eligibility criteria to generate eligible `top 100 referral points` (based on capped points earned from referral)
    2. Linear distribute 1% of Total supply `top 100 referral points`
 
-## Configuration
+## 5. Configuration
 
 Key configuration options in `config.py`:
 
@@ -128,13 +128,13 @@ Key configuration options in `config.py`:
 - `PENDLE_TREASURY_ADDRESS` - Pendle treasury multisig address for YT cuts
 - `ENABLE_DEBUG` - Enable debug logging (default: False)
 
-### Environment Variables
+### 6. Environment Variables
 
 Required environment variables (set in `.env` file):
 
 - `SENTIO_API_KEY` - API key for accessing Sentio endpoint data
 
-## Todo
+## 7. Todo
 
 - ***Convert to UTC timestamps***
 - ***Add Invariant Checking, Negative Checking***
@@ -149,18 +149,18 @@ Required environment variables (set in `.env` file):
 - ~~Add Contracts and Integrations detection~~
 - ~~Add Historical data~~
 
-## Project Structure
+## 8. Project Structure
 
-### Core Files
+### 8.1 Core Files
 
 - `main.py` - Main execution script that orchestrates the entire distribution calculation pipeline
 - `config.py` - Configuration settings including cache directories, refresh flags, and token supply parameters
 
-### Sources (`sources/`)
+### 8.2 Sources (`sources/`)
 
 Contains data sources for the distribution calculation:
 
-#### API Sources
+#### 8.2.1 API Sources
 
 **Primary Endpoints:**
 
@@ -187,7 +187,7 @@ Contains data sources for the distribution calculation:
 - `referral_map_endpoint.py` - Hyperwave referral API client with flattened response processing
 - `hyperscan_holders_endpoint.py` - Hyperscan token holder API client with pagination support
 
-#### CSV Sources (`sources/csv/`)
+#### 8.2.2 CSV Sources (`sources/csv/`)
 
 - `referral_boost.csv` - Community referral boost configurations
 - `multiplier_sources/` - Individual community multiplier files:
@@ -201,7 +201,7 @@ Contains data sources for the distribution calculation:
   - `savethewhales.csv` - Save The Whales community data
   - `defiwhale_extra.csv` - Manual addition to DeFiWhales community, for those missing out the Referral IDs
 
-### Calculation Logic (`calc/`)
+### 8.3 Calculation Logic (`calc/`)
 
 Core calculation modules for distribution logic:
 
@@ -218,7 +218,7 @@ Core calculation modules for distribution logic:
 - `hwhype_eligible.py` - Determines HWHYPE bonus eligibility based on holding criteria
 - `top100.py` - Calculates top 100 referrer bonuses
 
-### Caching (`cache/`)
+### 8.4 Caching (`cache/`)
 
 - `proxy.py` - Caching proxy for API calls to reduce external requests
   - Supports both latest snapshot and historical data endpoints
@@ -226,7 +226,7 @@ Core calculation modules for distribution logic:
   - Automatically handles cache management for different data types
 - `data/` - Cached API responses and processed data files (doesn't upload the data into git)
 
-### Output (`output/`)
+### 8.5 Output (`output/`)
 
 Generated files from the distribution calculation pipeline:
 (Not uploaded to git)
@@ -250,31 +250,31 @@ Generated files from the distribution calculation pipeline:
 - `8a_referral_bonus.csv` - Top 100 referral bonus details
 - `9_final_distributed.csv` - Final token distribution in wei
 
-### Analysis (`analysis/`)
+### 8.6 Analysis (`analysis/`)
 
 Data analysis and visualization scripts:
 
-#### Community Multiplier Analysis (`analysis/community_multiplier/`)
+#### 8.6.1 Community Multiplier Analysis (`analysis/community_multiplier/`)
 
 - `community_dist.py` - Generates community distribution statistics and charts
 - `community_count.csv` - Community member counts
 - `community_count_bar.html` - Interactive bar chart of community distributions
 - `total_multiplier_df.csv` - Total multiplier calculations
 
-#### Referral Analysis (`analysis/referral_top100/`)
+#### 8.6.2 Referral Analysis (`analysis/referral_top100/`)
 
 - `top100_referral.py` - Analysis of top 100 referrers
 - `top100_referral.csv` - Top 100 referrer data
 - `linear_airdrop_top100_referrals.html` - Visualization of top referrer distribution
 
-#### HWHYPE Bonus Analysis (`analysis/hwhype_bonus/`)
+#### 8.6.3 HWHYPE Bonus Analysis (`analysis/hwhype_bonus/`)
 
 - Analysis of early adopters eligible for HWHYPE bonus based on continued holding
 - Tracks wallets maintaining >= 98% of their August 11, 2025 snapshot balance
 - Generates eligibility reports and holding pattern visualizations
 - Utilizes historical data processing to track holding patterns over time
 
-### Export (`export/`)
+### 9. Export (`export/`)
 
 Final distribution data for production use:
 
@@ -283,7 +283,7 @@ Final distribution data for production use:
 
 The export directory contains the finalized token distribution ready for deployment, with comprehensive documentation of each data field.
 
-### Utilities (`utils/`)
+### 10. Utilities (`utils/`)
 
 - `checksum.py` - Address validation and checksumming utilities
 - `sanitization.py` - Data sanitization and validation functions
