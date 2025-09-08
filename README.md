@@ -176,7 +176,7 @@ Contains data sources for the distribution calculation:
    - `tokens/{address}/holders` - Token holder data for specified contracts
    - Used for: Pips NFT (`0xbc4a26ba78ce05E8bCbF069Bbb87FB3E1dAC8DF8`), HL Names NFT (`0x1d9d87eBc14e71490bB87f1C39F65BDB979f3cb7`)
 
-4. **Community APIs:**
+4. **Community APIs:** [IGNORE POST SNAPSHOT]
    - **Liquidity Land** - `https://api.liquidity.land/project/cmc8vw8gx0002rg0iagv528eh/activities.json`
    - **Odd Otties** - `https://server.oddotties.com/snapshot?contractAddress=0x43A9652E2B3cE8970e8d33d8C34252a59a6596Aa&excludeListed=false&toCSV=false`
 
