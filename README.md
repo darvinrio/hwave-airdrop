@@ -39,7 +39,7 @@ uv run black .
        1. dewhales - backdated point for certain deposits [[src sheet]](https://docs.google.com/spreadsheets/d/1OQbixHxbQ455HMLgLGv4759Mwp0r0BnLnYwUynjTYow/edit?usp=sharing)
    3. Protocol Addresses and Contracts blacklisted via [blacklist.csv](sources/csv/blacklist.csv)
    4. Jigsaw wallet address mapping resolves holding addresses to actual user wallets
-   5. `5%` Bonus on own DeFi points for activating other's referral code
+   5. `5%` Bonus on own DeFi points for activating other's referral code.
    6. `5%` Bonus on sum DeFi points from addresses using own referral code
    7. Community Boosts on own DeFi points, sourced from:
       1. [referral_boost.csv](sources/csv/referral_boost.csv) - communities using referral code
@@ -48,13 +48,15 @@ uv run black .
          1. `0x38e481367E0c50f4166AD2A1C9fde0E3c662CFBa` - 5% boost to bring it in line with **DefiWhale** community
    8. Pendle YT protocols have a 5% cut deducted from users and applied to Pendle Treasury.
 
-2. `1%` Airdropped to top 100 users with highest sum of DeFi points from referred addresses
+2. **NEW** Detected Sybil addresses, will be ineligible for bonuses. i.e Points 5,6,7 above will be zeroed down. Sybil wallets will only earn allocation on DeFi points. Their contribution to their referrer address, referred wave amount will be also zeroed down.
+
+3. `1%` Airdropped to top 100 users with highest sum of DeFi points from referred addresses
    1. Linear distribution based on referral performance.
    2. Current Referral Logic:
       1. Referral points capped at 40M (2x of top 100 average)
       2. 0 to 50% penalty on points for accounts less than 20 (top 100 average) referred users.
 
-3. `2%` Airdropped to early adopters of hwHYPE, with continued holding
+4. `2%` Airdropped to early adopters of hwHYPE, with continued holding
    1. Eligibility Criteria:
       1. Total Scaled balance after snapshot till TGE date is within `THRESHOLD` of snapshot amount
          1. Total Scaled balance is calculated as `sum(latest_balance * scaling)`
@@ -72,7 +74,7 @@ uv run black .
    2. Points
       1. Only points before `HWHYPE_SNAPSHOT_DATE` is eligible for a share of `2%` bonus
 
-4. `Points` to `$HWAVE` conversions:
+5. `Points` to `$HWAVE` conversions:
    1. Use Linear Distribution, TOKEN prorate to Points.
    2. Scale `Points` to `$HWAVE` wei, **ONLY ROUNDING DOWN**
    3. After first scaling, if there is excess wei `n`, distribute 1 wei to each of the top `n` addresses
