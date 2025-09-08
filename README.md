@@ -48,7 +48,7 @@ uv run black .
          1. `0x38e481367E0c50f4166AD2A1C9fde0E3c662CFBa` - 5% boost to bring it in line with **DefiWhale** community
    8. Pendle YT protocols have a 5% cut deducted from users and applied to Pendle Treasury.
 
-2. **NEW** Detected Sybil addresses, will be ineligible for bonuses. i.e Points 5,6,7 above will be zeroed down. Sybil wallets will only earn allocation on DeFi points. Their contribution to their referrer address, referred wave amount will be also zeroed down.
+2. **NEW** Detected Sybil addresses ([sources](sources/csv/sybil)), will be ineligible for bonuses. i.e Points 5,6,7 above will be zeroed down. Sybil wallets will only earn allocation on DeFi points. Their contribution to their referrer address, referred wave amount will be also zeroed down.
 
 3. `1%` Airdropped to top 100 users with highest sum of DeFi points from referred addresses
    1. Linear distribution based on referral performance.
