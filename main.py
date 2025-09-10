@@ -259,9 +259,7 @@ referral_bonus_distributed_df = referral_bonus_distributed_df.select(
     )
 ).filter(pl.col("total_hwave_wei") > 0)
 
-referral_bonus_distributed_df.write_csv(
-    "export/final_distributed_summary.csv"
-)
+referral_bonus_distributed_df.write_csv("export/final_distributed_summary.csv")
 
 # generate merkle tree and export leaves
 merkle_root = generate_merkle_root_and_store_leaves(
