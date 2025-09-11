@@ -4,9 +4,11 @@ TEST_WALLET = "0xeD2e61C9F78bC1c764153E7112a2a6f51EBE8CfD".lower()
 TEST_WALLET = "0x3e8734Ec146C981E3eD1f6b582D447DDE701d90c".lower()
 TEST_WALLET = "0xfee2d4498085581dde097b9924e4e3544682d767".lower()
 
+THRESHOLD = 0.001
+
 yonas_df = pl.read_csv("export/final_distributed_summary.csv", infer_schema_length=0)
-callan_df = pl.read_csv("others_allocs/callan.csv", infer_schema_length=0)
-nam_df = pl.read_csv("others_allocs/nampham.csv", infer_schema_length=0)
+callan_df = pl.read_csv("others_allocs/src/callan.csv", infer_schema_length=0)
+nam_df = pl.read_csv("others_allocs/src/nampham.csv", infer_schema_length=0)
 
 print("yonas shape:", yonas_df.shape)
 print("callan shape:", callan_df.shape)
@@ -79,7 +81,7 @@ print("Diff stats:")
 for col in diff_cols:
     col_series = merged_df.select(pl.col(col))
     print("non zero ", col, " count: ", col_series.filter(pl.col(col) != 0).shape[0])
-    print("threshold 0.01 ", col, " count: ", col_series.filter(pl.col(col).abs() > 0.01).shape[0])
+    print(f"threshold {THRESHOLD} ", col, " count: ", col_series.filter(pl.col(col).abs() > THRESHOLD).shape[0])
 
 # diff_agg_df = merged_df.group_by(pl.lit(0)).agg(
 #     pl.col("defi_wave_points_diff_yonas_callan").sum().alias("defi_wave_points_diff_yonas_callan_sum"),
