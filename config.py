@@ -23,7 +23,7 @@ COMMUNITY_SNAPSHOT_TIMESTAMP = "2025-08-29 00:00:00"
 snapshot timestamp for the community data
 """
 
-REFERRAL_COMMUNITY_NO_REFERRAL_BOOST = True
+REFERRAL_COMMUNITY_NO_REFERRAL_BOOST = False
 """ 
 if true, 0.05 referral code boost will not be applied to referral based communities
 if true, internally -> 0.05 multiplier is subtracted from referral based communities
