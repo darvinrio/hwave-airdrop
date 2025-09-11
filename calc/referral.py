@@ -60,7 +60,7 @@ def calculate_referral_data(
     # 5% of total referred wave
     # 5% boost on own points if referral code is used
     with_ref_df = with_ref_df.with_columns(
-        (pl.col("total_referred_wave") * 0.05)
+        (pl.col("total_referred_wave") * 0.05 * (~pl.col("is_sybil")).cast(pl.Int8))
         .cast(pl.Decimal(None, DECIMAL_PRECISION))
         .alias("referral_bonus_wave"),
         (
