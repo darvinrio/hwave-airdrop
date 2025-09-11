@@ -72,8 +72,9 @@ def calculate_referral_data(
             * 0.05
         )
         .cast(pl.Decimal(None, DECIMAL_PRECISION))
-        .alias("referral_code_bonus_wave"),
-        pl.col("total_referred_wave")
+        .alias("referral_code_bonus_wave")
+    ).with_columns(
+        pl.col("referral_bonus_wave")
         .rank("dense", descending=True)
         .alias("referral_rank"),
     ).sort("referral_rank")
