@@ -205,7 +205,9 @@ df_with_ref_bonus = df_with_hwhype_eligible.join(
     on="wallet_address",
     how="left",
 ).with_columns(
-    pl.col("top100_referral_bonus_wave").fill_null(0.0).alias("top100_referral_bonus_wave"),
+    pl.col("top100_referral_bonus_wave")
+    .fill_null(0.0)
+    .alias("top100_referral_bonus_wave"),
 )
 df_with_ref_bonus.write_csv("output/8_final_with_referral_bonus.csv")
 
@@ -271,7 +273,9 @@ merkle_root = generate_merkle_root_and_store_leaves(
 logger.success(f"Merkle root generated and leaves exported. Merkle Root: {merkle_root}")
 
 # Print non-zero count of each wei column
-wei_columns = [col for col in referral_bonus_distributed_df.columns if col.endswith('_wei')]
+wei_columns = [
+    col for col in referral_bonus_distributed_df.columns if col.endswith("_wei")
+]
 for col in wei_columns:
-    non_zero_count = referral_bonus_distributed_df.filter(pl.col(col) != '0').height
+    non_zero_count = referral_bonus_distributed_df.filter(pl.col(col) != "0").height
     logger.info(f"Non-zero count for {col}: {non_zero_count}")
