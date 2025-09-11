@@ -22,6 +22,7 @@ output
 
 # Logs
 logs/
+others_allocs/comparison_logs
 
 # random folder
 random/
