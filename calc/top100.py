@@ -54,7 +54,7 @@ def calculate_top100_points(df_with_referrals: pl.DataFrame) -> pl.DataFrame:
                 pl.col("total_referred_wave_clipped") * pl.col("total_referred_scaling")
             ).alias("total_referred_wave_clipped_scaled"),
         )
-        .rename({"total_referred_wave_clipped_scaled": "referral_bonus_wave"})
+        .rename({"total_referred_wave_clipped_scaled": "top100_referral_bonus_wave"})
     )
 
-    return top100_df.select(["wallet_address", "referral_bonus_wave"])
+    return top100_df.select(["wallet_address", "top100_referral_bonus_wave"])

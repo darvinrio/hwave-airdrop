@@ -205,7 +205,7 @@ df_with_ref_bonus = df_with_hwhype_eligible.join(
     on="wallet_address",
     how="left",
 ).with_columns(
-    pl.col("referral_bonus_wave").fill_null(0.0).alias("referral_bonus_wave"),
+    pl.col("top100_referral_bonus_wave").fill_null(0.0).alias("top100_referral_bonus_wave"),
 )
 df_with_ref_bonus.write_csv("output/8_final_with_referral_bonus.csv")
 
@@ -229,7 +229,7 @@ hwhype_bonus_distributed_df = linear_distribute_token(
 referral_bonus_distributed_df = (
     linear_distribute_token(
         hwhype_bonus_distributed_df,
-        "referral_bonus_wave",
+        "top100_referral_bonus_wave",
         TOP_100_REFERRAL_ALLOCATION,
         "HWAVE",
         token_decimals=18,
@@ -252,10 +252,10 @@ referral_bonus_distributed_df = referral_bonus_distributed_df.select(
     pl.all().exclude(
         "hype_invariant",
         "hwhlp_invariant",
-        "referral_bonus_wave_right",
+        # "referral_bonus_wave_right",
         "total_wave_decimal",
         "eligible_hype_invariant_decimal",
-        "referral_bonus_wave_decimal",
+        # "referral_bonus_wave_decimal",
     )
 ).filter(pl.col("total_hwave_wei") > 0)
 
