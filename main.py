@@ -269,3 +269,9 @@ merkle_root = generate_merkle_root_and_store_leaves(
     output_folder_path="export",
 )
 logger.success(f"Merkle root generated and leaves exported. Merkle Root: {merkle_root}")
+
+# Print non-zero count of each wei column
+wei_columns = [col for col in referral_bonus_distributed_df.columns if col.endswith('_wei')]
+for col in wei_columns:
+    non_zero_count = referral_bonus_distributed_df.filter(pl.col(col) != '0').height
+    logger.info(f"Non-zero count for {col}: {non_zero_count}")
