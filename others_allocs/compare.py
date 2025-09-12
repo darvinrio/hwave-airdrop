@@ -5,9 +5,10 @@ from datetime import datetime
 from pathlib import Path
 
 # Configuration
-TEST_WALLET = "0xeD2e61C9F78bC1c764153E7112a2a6f51EBE8CfD".lower()
+# TEST_WALLET = "0xeD2e61C9F78bC1c764153E7112a2a6f51EBE8CfD".lower()
 # TEST_WALLET = "0x3e8734Ec146C981E3eD1f6b582D447DDE701d90c".lower()
 # TEST_WALLET = "0xfee2d4498085581dde097b9924e4e3544682d767".lower()
+TEST_WALLET = "0x5d47e5d242a8f66a6286b0a2353868875f5d6068".lower()
 
 THRESHOLD = 0.001
 MAJOR_DIFF_THRESHOLD = 1000.0  # Consider differences > 1000 points as "major"

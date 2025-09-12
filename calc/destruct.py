@@ -93,7 +93,10 @@ def destruct_points(
             pl.col("yt_wave").sum().alias("yt_defi_wave"),
             pl.col("wave").sum().alias("defi_wave"),
             (
-                pl.when(pl.col("is_sybil"))
+                pl.when(
+                    pl.col("is_sybil") 
+                    | pl.col("protocol_id").str.starts_with("flat_bonus_")
+                )
                 .then(pl.lit(0).cast(pl.Decimal(None, DECIMAL_PRECISION)))
                 .otherwise(pl.col("wave"))
             )
