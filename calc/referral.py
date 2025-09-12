@@ -59,24 +59,28 @@ def calculate_referral_data(
     # calc referral bonus, referral code bonus, referral rank
     # 5% of total referred wave
     # 5% boost on own points if referral code is used
-    with_ref_df = with_ref_df.with_columns(
-        (pl.col("total_referred_wave") * 0.05 * (~pl.col("is_sybil")).cast(pl.Int8))
-        .cast(pl.Decimal(None, DECIMAL_PRECISION))
-        .alias("referral_bonus_wave"),
-        (
-            pl.col("referral_code")
-            .is_not_null()
-            .cast(pl.Int8)
-            .cast(pl.Decimal(None, 0))
-            * (pl.col("bonus_eligible_defi_wave"))
-            * 0.05
+    with_ref_df = (
+        with_ref_df.with_columns(
+            (pl.col("total_referred_wave") * 0.05 * (~pl.col("is_sybil")).cast(pl.Int8))
+            .cast(pl.Decimal(None, DECIMAL_PRECISION))
+            .alias("referral_bonus_wave"),
+            (
+                pl.col("referral_code")
+                .is_not_null()
+                .cast(pl.Int8)
+                .cast(pl.Decimal(None, 0))
+                * (pl.col("bonus_eligible_defi_wave"))
+                * 0.05
+            )
+            .cast(pl.Decimal(None, DECIMAL_PRECISION))
+            .alias("referral_code_bonus_wave"),
         )
-        .cast(pl.Decimal(None, DECIMAL_PRECISION))
-        .alias("referral_code_bonus_wave")
-    ).with_columns(
-        pl.col("referral_bonus_wave")
-        .rank("dense", descending=True)
-        .alias("referral_rank"),
-    ).sort("referral_rank")
+        .with_columns(
+            pl.col("referral_bonus_wave")
+            .rank("dense", descending=True)
+            .alias("referral_rank"),
+        )
+        .sort("referral_rank")
+    )
 
     return with_ref_df
