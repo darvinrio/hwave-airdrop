@@ -9,6 +9,7 @@ from pathlib import Path
 # TEST_WALLET = "0x3e8734Ec146C981E3eD1f6b582D447DDE701d90c".lower()
 # TEST_WALLET = "0xfee2d4498085581dde097b9924e4e3544682d767".lower()
 TEST_WALLET = "0x5d47e5d242a8f66a6286b0a2353868875f5d6068".lower()
+# TEST_WALLET = "0x0F4f392E7Bf4be9fe6cC1B70120af1cF353e9747".lower()
 
 THRESHOLD = 0.001
 MAJOR_DIFF_THRESHOLD = 1000.0  # Consider differences > 1000 points as "major"
@@ -50,7 +51,10 @@ def load_and_process_data():
     # Process Yonas (reference)
     yonas_processed = yonas_df.select(
         pl.col("wallet_address").str.to_lowercase().alias("wallet"),
-        pl.col("defi_wave").cast(pl.Decimal(None, 6)).alias("defi_wave_points"),
+        # pl.col("defi_wave").cast(pl.Decimal(None, 6)).alias("defi_wave_points"),
+        pl.col("bonus_eligible_defi_wave")
+        .cast(pl.Decimal(None, 6))
+        .alias("defi_wave_points"),
         pl.col("total_wave").cast(pl.Decimal(None, 6)).alias("total_wave_points"),
     ).filter(
         pl.col("total_wave_points") > 0
