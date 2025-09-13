@@ -11,9 +11,10 @@ from pathlib import Path
 TEST_WALLET = "0x5d47e5d242a8f66a6286b0a2353868875f5d6068".lower()
 # TEST_WALLET = "0x0F4f392E7Bf4be9fe6cC1B70120af1cF353e9747".lower()
 
-THRESHOLD = 0.001
-MAJOR_DIFF_THRESHOLD = 1000.0  # Consider differences > 1000 points as "major"
+THRESHOLD = 0.0001
+MAJOR_DIFF_THRESHOLD = 1.0  # Consider differences > 1000 points as "major"
 OUTPUT_DIR = "others_allocs/comparison_logs"
+TOTAL_ONLY = True  # Set to True to compare only total wave differences
 
 
 # Initialize output directory
@@ -224,30 +225,36 @@ def analyze_differences(yonas_df, callan_df, nam_df):
 def analyze_comparison_pair(diff_df, ref_name, comp_name, ref_df, comp_df):
     """Analyze differences between a pair of datasets."""
 
-    # Filter significant differences
-    threshold_diffs = diff_df.filter(
-        (pl.col("defi_diff").abs() > THRESHOLD)
-        | (pl.col("total_diff").abs() > THRESHOLD)
-    )
-
-    major_diffs = diff_df.filter(
-        (pl.col("defi_diff").abs() > MAJOR_DIFF_THRESHOLD)
-        | (pl.col("total_diff").abs() > MAJOR_DIFF_THRESHOLD)
-    )
+    # Filter significant differences based on TOTAL_ONLY setting
+    if TOTAL_ONLY:
+        threshold_diffs = diff_df.filter(pl.col("total_diff").abs() > THRESHOLD)
+        major_diffs = diff_df.filter(pl.col("total_diff").abs() > MAJOR_DIFF_THRESHOLD)
+        comparison_type = "TOTAL ONLY"
+    else:
+        threshold_diffs = diff_df.filter(
+            (pl.col("defi_diff").abs() > THRESHOLD)
+            | (pl.col("total_diff").abs() > THRESHOLD)
+        )
+        major_diffs = diff_df.filter(
+            (pl.col("defi_diff").abs() > MAJOR_DIFF_THRESHOLD)
+            | (pl.col("total_diff").abs() > MAJOR_DIFF_THRESHOLD)
+        )
+        comparison_type = "FULL"
 
     # Log threshold differences
     if threshold_diffs.height > 0:
-        content = f"THRESHOLD DIFFERENCES: {ref_name.upper()} vs {comp_name.upper()}\n"
+        content = f"THRESHOLD DIFFERENCES ({comparison_type}): {ref_name.upper()} vs {comp_name.upper()}\n"
         content += f"Threshold: {THRESHOLD}, Found: {threshold_diffs.height} wallets\n"
         content += "=" * 60 + "\n\n"
 
         for row in threshold_diffs.to_dicts():
             content += f"Wallet: {row['wallet']}\n"
-            content += f"  {ref_name.title()} DeFi: {row['defi_wave_points']}\n"
-            content += (
-                f"  {comp_name.title()} DeFi: {row[f'defi_wave_points_{comp_name}']}\n"
-            )
-            content += f"  DeFi Diff: {row['defi_diff']}\n"
+            if not TOTAL_ONLY:
+                content += f"  {ref_name.title()} DeFi: {row['defi_wave_points']}\n"
+                content += (
+                    f"  {comp_name.title()} DeFi: {row[f'defi_wave_points_{comp_name}']}\n"
+                )
+                content += f"  DeFi Diff: {row['defi_diff']}\n"
             content += f"  {ref_name.title()} Total: {row['total_wave_points']}\n"
             content += f"  {comp_name.title()} Total: {row[f'total_wave_points_{comp_name}']}\n"
             content += f"  Total Diff: {row['total_diff']}\n"
@@ -257,17 +264,18 @@ def analyze_comparison_pair(diff_df, ref_name, comp_name, ref_df, comp_df):
 
     # Log major differences
     if major_diffs.height > 0:
-        content = f"MAJOR DIFFERENCES: {ref_name.upper()} vs {comp_name.upper()}\n"
+        content = f"MAJOR DIFFERENCES ({comparison_type}): {ref_name.upper()} vs {comp_name.upper()}\n"
         content += f"Major Threshold: {MAJOR_DIFF_THRESHOLD}, Found: {major_diffs.height} wallets\n"
         content += "=" * 60 + "\n\n"
 
         for row in major_diffs.to_dicts():
             content += f"Wallet: {row['wallet']}\n"
-            content += f"  {ref_name.title()} DeFi: {row['defi_wave_points']}\n"
-            content += (
-                f"  {comp_name.title()} DeFi: {row[f'defi_wave_points_{comp_name}']}\n"
-            )
-            content += f"  DeFi Diff: {row['defi_diff']}\n"
+            if not TOTAL_ONLY:
+                content += f"  {ref_name.title()} DeFi: {row['defi_wave_points']}\n"
+                content += (
+                    f"  {comp_name.title()} DeFi: {row[f'defi_wave_points_{comp_name}']}\n"
+                )
+                content += f"  DeFi Diff: {row['defi_diff']}\n"
             content += f"  {ref_name.title()} Total: {row['total_wave_points']}\n"
             content += f"  {comp_name.title()} Total: {row[f'total_wave_points_{comp_name}']}\n"
             content += f"  Total Diff: {row['total_diff']}\n"
@@ -276,30 +284,53 @@ def analyze_comparison_pair(diff_df, ref_name, comp_name, ref_df, comp_df):
         log_to_file(f"major_diffs_{ref_name}_vs_{comp_name}.txt", content)
 
     # Statistics summary
-    stats = f"""DIFFERENCE STATISTICS: {ref_name.upper()} vs {comp_name.upper()}
+    stats = f"""DIFFERENCE STATISTICS ({comparison_type}): {ref_name.upper()} vs {comp_name.upper()}
 Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
 
 Common Wallets: {diff_df.height:,}
 
-Difference Counts:
+Difference Counts:"""
+
+    if TOTAL_ONLY:
+        stats += f"""
+- Any difference (total):    {diff_df.filter(pl.col('total_diff') != 0).height:,}
+- Threshold+ (total):        {diff_df.filter(pl.col('total_diff').abs() > THRESHOLD).height:,}
+- Major (total):             {diff_df.filter(pl.col('total_diff').abs() > MAJOR_DIFF_THRESHOLD).height:,}"""
+    else:
+        stats += f"""
 - Any difference (defi):     {diff_df.filter(pl.col('defi_diff') != 0).height:,}
 - Any difference (total):    {diff_df.filter(pl.col('total_diff') != 0).height:,}
 - Threshold+ (defi):         {diff_df.filter(pl.col('defi_diff').abs() > THRESHOLD).height:,}
 - Threshold+ (total):        {diff_df.filter(pl.col('total_diff').abs() > THRESHOLD).height:,}
 - Major (defi):              {diff_df.filter(pl.col('defi_diff').abs() > MAJOR_DIFF_THRESHOLD).height:,}
-- Major (total):             {diff_df.filter(pl.col('total_diff').abs() > MAJOR_DIFF_THRESHOLD).height:,}
+- Major (total):             {diff_df.filter(pl.col('total_diff').abs() > MAJOR_DIFF_THRESHOLD).height:,}"""
 
-Aggregate Differences:
+    stats += f"""
+
+Aggregate Differences:"""
+
+    if TOTAL_ONLY:
+        stats += f"""
+- Total Wave Diff:           {diff_df.select(pl.col('total_diff').sum()).item()}"""
+    else:
+        stats += f"""
 - Total DeFi Diff:           {diff_df.select(pl.col('defi_diff').sum()).item()}
-- Total Wave Diff:           {diff_df.select(pl.col('total_diff').sum()).item()}
+- Total Wave Diff:           {diff_df.select(pl.col('total_diff').sum()).item()}"""
 
-Max Absolute Differences:
+    stats += f"""
+
+Max Absolute Differences:"""
+
+    if TOTAL_ONLY:
+        stats += f"""
+- Max Total Diff:            {diff_df.select(pl.col('total_diff').abs().max()).item()}"""
+    else:
+        stats += f"""
 - Max DeFi Diff:             {diff_df.select(pl.col('defi_diff').abs().max()).item()}
-- Max Total Diff:            {diff_df.select(pl.col('total_diff').abs().max()).item()}
-"""
+- Max Total Diff:            {diff_df.select(pl.col('total_diff').abs().max()).item()}"""
 
     log_to_file(f"stats_{ref_name}_vs_{comp_name}.txt", stats)
-    print(f"\n{ref_name.title()} vs {comp_name.title()}:")
+    print(f"\n{ref_name.title()} vs {comp_name.title()} ({comparison_type}):")
     print(f"  Threshold differences: {threshold_diffs.height}")
     print(f"  Major differences: {major_diffs.height}")
 
