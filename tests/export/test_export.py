@@ -123,6 +123,19 @@ class ExportTests:
                     f"CSV Structure - {len(actual_columns)} columns, {total_rows:,} rows"
                 )
 
+            # Test wallet address uniqueness
+            total_addresses = df.height
+            unique_addresses = df.select("wallet_address").n_unique()
+            
+            if total_addresses != unique_addresses:
+                duplicates = total_addresses - unique_addresses
+                self.log_error(
+                    "Wallet Uniqueness", 
+                    f"Found {duplicates} duplicate wallet address(es). Total: {total_addresses}, Unique: {unique_addresses}"
+                )
+            else:
+                self.log_pass(f"Wallet Uniqueness - All {total_addresses:,} wallet addresses are unique")
+
         except Exception as e:
             self.log_error("CSV Structure", f"Failed to load CSV: {e}")
 
