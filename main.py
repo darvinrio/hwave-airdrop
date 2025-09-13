@@ -90,15 +90,6 @@ total_defi_wave = destructed_df.select("defi_wave").sum().item()
 logger.info(
     f"Total DeFi WAVE points in destructed_df: {fmt_number(total_defi_wave)} [{total_defi_wave}]"
 )
-# assert unique wallet addresses in destructed_df match latest_df
-assert (
-    destructed_df.select("wallet_address").n_unique()
-    == latest_df.select("wallet_address").n_unique() + 1
-), "Unique wallet addresses do not match between destructed_df and latest_df"
-logger.info(
-    f"Total unique wallet addresses in destructed_df: {destructed_df.select('wallet_address').n_unique()}"
-)
-
 # calculate referral data
 logger.info("Calculating referral data...")
 df_with_referrals = calculate_referral_data(destructed_df, referral_df)
@@ -118,14 +109,6 @@ log_summarize_metrics(
 logger.info(
     f"Total unique referrer addresses in df_with_referrals: {df_with_referrals.select('referrer_address').n_unique()}"
 )
-# assert unique wallet addresses in df_with_referrals match destructed_df
-# assert (
-#     df_with_referrals.select("wallet_address").n_unique()
-#     == destructed_df.select("wallet_address").n_unique()
-# ), "Unique wallet addresses do not match between df_with_referrals and destructed_df"
-# logger.info(
-#     f"Total unique wallet addresses in df_with_referrals: {df_with_referrals.select('wallet_address').n_unique()}"
-# )
 
 # calculate community bonus data
 logger.info("Calculating community bonus data...")

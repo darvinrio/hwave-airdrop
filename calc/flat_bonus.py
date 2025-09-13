@@ -5,7 +5,11 @@ from loguru import logger
 def append_flat_bonuses(des_df: pl.DataFrame):
 
     dewhales_df = pl.read_csv("sources/csv/flat_sources/dewhales.csv")
-    concat_list = [("dewhales", dewhales_df)]
+    retweet_df = pl.read_csv("sources/csv/flat_sources/retweet_campaign.csv")
+    concat_list = [
+        ("dewhales", dewhales_df),
+        ("retweet", retweet_df),
+    ]
 
     processed_concat_list = []
     for reason, df in concat_list:
