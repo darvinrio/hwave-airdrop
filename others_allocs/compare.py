@@ -10,7 +10,8 @@ from pathlib import Path
 # TEST_WALLET = "0xfee2d4498085581dde097b9924e4e3544682d767".lower()
 # TEST_WALLET = "0x5d47e5d242a8f66a6286b0a2353868875f5d6068".lower()
 # TEST_WALLET = "0x0F4f392E7Bf4be9fe6cC1B70120af1cF353e9747".lower()
-TEST_WALLET = "0x38e481367e0c50f4166ad2a1c9fde0e3c662cfba".lower()
+# TEST_WALLET = "0x38e481367e0c50f4166ad2a1c9fde0e3c662cfba".lower()
+TEST_WALLET = "0x2f04ed87b5ac8b703565469311341b0b44e315d7".lower()
 
 THRESHOLD = 0.0001
 MAJOR_DIFF_THRESHOLD = 1.0  # Consider differences > 1000 points as "major"
