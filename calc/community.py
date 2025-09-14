@@ -86,6 +86,7 @@ def load_community_data() -> pl.DataFrame:
     defiwhale_extra_df = pl.read_csv(
         "sources/csv/multiplier_sources/defiwhale_extra.csv"
     )
+    mrblock_df = pl.read_csv("sources/csv/multiplier_sources/mrblock.csv")
     # api sources
     pips_df = pl.read_csv("sources/csv/multiplier_sources/pips.csv")
     hlnames_df = pl.read_csv("sources/csv/multiplier_sources/hlnames.csv")
@@ -99,6 +100,7 @@ def load_community_data() -> pl.DataFrame:
         (catbal_df, "catbal", 0.05),
         (baldbros_df, "baldbros", 0.05),
         (defiwhale_extra_df, "defiwhale", 0.10),
+        (mrblock_df, "mrblock", 0.10), # 10% since they will be getting referral activation too
         # api sources
         (pips_df, "pip", 0.05),
         (hlnames_df, "hl_names", 0.05),
