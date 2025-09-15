@@ -4,6 +4,8 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 
+DECIMAL_PRECISION = 10
+
 # Configuration
 # TEST_WALLET = "0xeD2e61C9F78bC1c764153E7112a2a6f51EBE8CfD".lower()
 # TEST_WALLET = "0x3e8734Ec146C981E3eD1f6b582D447DDE701d90c".lower()
@@ -11,11 +13,11 @@ from pathlib import Path
 # TEST_WALLET = "0x5d47e5d242a8f66a6286b0a2353868875f5d6068".lower()
 # TEST_WALLET = "0x0F4f392E7Bf4be9fe6cC1B70120af1cF353e9747".lower()
 # TEST_WALLET = "0x38e481367e0c50f4166ad2a1c9fde0e3c662cfba".lower()
-TEST_WALLET = "0x2f04ed87b5ac8b703565469311341b0b44e315d7".lower()
+TEST_WALLET = "0x34b30004de2a462f60909642101d8638b1d89894".lower()
 
 THRESHOLD = 0.0001
-MAJOR_DIFF_THRESHOLD = 1.0  # Consider differences > 1000 points as "major"
-OUTPUT_DIR = "others_allocs/comparison_logs"
+MAJOR_DIFF_THRESHOLD = 0.0001  # Consider differences > 1000 points as "major"
+OUTPUT_DIR = "logs/point_comparison_logs"
 TOTAL_ONLY = True  # Set to True to compare only total wave differences
 
 
@@ -54,11 +56,11 @@ def load_and_process_data():
     # Process Yonas (reference)
     yonas_processed = yonas_df.select(
         pl.col("wallet_address").str.to_lowercase().alias("wallet"),
-        # pl.col("defi_wave").cast(pl.Decimal(None, 6)).alias("defi_wave_points"),
+        # pl.col("defi_wave").cast(pl.Decimal(None,DECIMAL_PRECISION)).alias("defi_wave_points"),
         pl.col("bonus_eligible_defi_wave")
-        .cast(pl.Decimal(None, 6))
+        .cast(pl.Decimal(None,DECIMAL_PRECISION))
         .alias("defi_wave_points"),
-        pl.col("total_wave").cast(pl.Decimal(None, 6)).alias("total_wave_points"),
+        pl.col("total_wave").cast(pl.Decimal(None,DECIMAL_PRECISION)).alias("total_wave_points"),
     ).filter(
         pl.col("total_wave_points") > 0
     )  # Exclude zero allocations
@@ -72,7 +74,7 @@ def load_and_process_data():
         "flatBonus",
     ]
     callan_processed = (
-        callan_df.cast({col: pl.Decimal(None, 6) for col in cal_cols})
+        callan_df.cast({col: pl.Decimal(None,DECIMAL_PRECISION) for col in cal_cols})
         .with_columns(pl.sum_horizontal(cal_cols).alias("total_wave_points"))
         .select(
             pl.col("account").str.to_lowercase().alias("wallet"),
@@ -86,14 +88,14 @@ def load_and_process_data():
     nam_processed = (
         nam_df.with_columns(
             (
-                pl.col("base_points").cast(pl.Decimal(None, 6))
-                - pl.col("pendle_yt_cut_points").cast(pl.Decimal(None, 6))
+                pl.col("base_points").cast(pl.Decimal(None,DECIMAL_PRECISION))
+                - pl.col("pendle_yt_cut_points").cast(pl.Decimal(None,DECIMAL_PRECISION))
             ).alias("defi_wave_points")
         )
         .select(
             pl.col("address").str.to_lowercase().alias("wallet"),
             pl.col("defi_wave_points"),
-            pl.col("defi_points").cast(pl.Decimal(None, 6)).alias("total_wave_points"),
+            pl.col("defi_points").cast(pl.Decimal(None,DECIMAL_PRECISION)).alias("total_wave_points"),
         )
         .filter(pl.col("total_wave_points") > 0)
     )  # Exclude zero allocations
