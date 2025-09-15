@@ -48,13 +48,14 @@ uv run black .
          1. `0x38e481367E0c50f4166AD2A1C9fde0E3c662CFBa` - 5% boost to bring it in line with **DefiWhale** community
    8. Pendle YT protocols have a 5% cut deducted from users and applied to Pendle Treasury.
 
-2. **NEW** Detected Sybil addresses ([sources](sources/csv/sybil)), will be ineligible for bonuses. i.e Points 5,6,7 above will be zeroed down. Sybil wallets will only earn allocation on DeFi points. Their contribution to their referrer address, referred wave amount will be also zeroed down.
+2. **NEW** Detected Sybil addresses ([sources](sources/csv/sybil)), will be ineligible for bonuses. i.e Points 5,6,7 above will be zeroed down. Sybil wallets will only earn allocation on DeFi points. Their contribution to their referrer address, referred wave amount will be also zeroed down. They will be ignored for Top 100 bonus and early adopter bonus.
 
 3. `1%` Airdropped to top 100 users with highest sum of DeFi points from referred addresses
    1. Linear distribution based on referral performance.
    2. Current Referral Logic:
-      1. Referral points capped at 40M (2x of top 100 average)
-      2. 0 to 50% penalty on points for accounts less than 20 (top 100 average) referred users.
+      1. Wallets with only one or two Referred accounts are filtered to prevent gaming by referring larger wallet.
+      2. 0 to 50% scaled penalty on points for accounts less than 20 (top 100 average) referred users.
+      3. Referral points capped at 40M (2x of top 100 average) post scaling
 
 4. `2%` Airdropped to early adopters of hwHYPE, with continued holding
    1. Eligibility Criteria:
