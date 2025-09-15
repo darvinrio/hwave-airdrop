@@ -15,7 +15,7 @@ TEST_WALLET = "0x2f04ed87b5ac8b703565469311341b0b44e315d7".lower()
 
 THRESHOLD = 0.0001
 MAJOR_DIFF_THRESHOLD = 1.0  # Consider differences > 1000 points as "major"
-OUTPUT_DIR = "others_allocs/comparison_logs"
+OUTPUT_DIR = "logs/point_comparison_logs"
 TOTAL_ONLY = True  # Set to True to compare only total wave differences
 
 
