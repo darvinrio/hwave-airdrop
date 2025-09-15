@@ -65,7 +65,7 @@ def get_hwhype_eligible() -> pl.DataFrame:
         .cast(
             {
                 "date": pl.Datetime,
-                "latest_balance": pl.Decimal(None, 6),
+                "latest_balance": pl.Decimal(None, 18),
             }
         )
         .join(BALANCE_SCALING_DF, on="protocol_id", how="left")
