@@ -48,8 +48,7 @@ def calculate_top100_points(df_with_referrals: pl.DataFrame) -> pl.DataFrame:
     )
 
     top100_df = (
-        top100_df
-        .with_columns(
+        top100_df.with_columns(
             # scaling for referral count
             (
                 (
@@ -71,9 +70,9 @@ def calculate_top100_points(df_with_referrals: pl.DataFrame) -> pl.DataFrame:
         )
         .with_columns(
             # scale the total_referred_wave_clipped by the referral count scaling
-            (
-                pl.col("total_referred_wave") * pl.col("total_referred_scaling")
-            ).alias("total_referred_wave_scaled"),
+            (pl.col("total_referred_wave") * pl.col("total_referred_scaling")).alias(
+                "total_referred_wave_scaled"
+            ),
         )
         .with_columns(
             # clip at 40M points (2x mean)
