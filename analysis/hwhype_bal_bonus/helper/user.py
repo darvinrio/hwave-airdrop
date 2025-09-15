@@ -140,7 +140,7 @@ def plot_user(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
     # plot snapshot end date line
     snapshot_end, snapshot_end_label = plot_date_line(end, label="End")
     # plot today date line
-    today_line, today_line_label = plot_date_line(today, label="Today")
+    # today_line, today_line_label = plot_date_line(today, label="Today")
 
     snapshot_chart = (
         total_balance_plot
@@ -149,8 +149,8 @@ def plot_user(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
         + snapshot_start_label
         + snapshot_end
         + snapshot_end_label
-        + today_line
-        + today_line_label
+        # + today_line
+        # + today_line_label
         + post_snapshot
     ).properties(
         title=alt.Title(
