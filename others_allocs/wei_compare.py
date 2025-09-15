@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 # Configuration
-TEST_WALLET = "0x2f04ed87b5ac8b703565469311341b0b44e315d7".lower()
+TEST_WALLET = "0xfee2d4498085581dde097b9924e4e3544682d767".lower()
 THRESHOLD = 0.0001  # Threshold for considering differences significant
 MAJOR_DIFF_THRESHOLD = 1.0  # Threshold for major differences
 OUTPUT_DIR = "logs/wei_comparison_logs"
@@ -294,19 +294,43 @@ Overlap:
             content += "=" * 60 + "\n\n"
 
             for row in threshold_diffs.to_dicts():
-                content += f"Wallet: {row['wallet']}\n"
-                content += f"  Mine DeFi: {row['defi_wei']} wei\n"
-                content += f"  {other_name.title()} DeFi: {row[f'defi_wei_{other_name}']} wei\n"
-                content += f"  DeFi Diff: {row['defi_wei_diff']} wei\n"
-                content += f"  Mine HWHYPE: {row['hwhype_wei']} wei\n"
-                content += f"  {other_name.title()} HWHYPE: {row[f'hwhype_wei_{other_name}']} wei\n"
-                content += f"  HWHYPE Diff: {row['hwhype_wei_diff']} wei\n"
-                content += f"  Mine Referral: {row['referral_wei']} wei\n"
-                content += f"  {other_name.title()} Referral: {row[f'referral_wei_{other_name}']} wei\n"
-                content += f"  Referral Diff: {row['referral_wei_diff']} wei\n"
-                content += f"  Mine Total: {row['total_wei']} wei\n"
-                content += f"  {other_name.title()} Total: {row[f'total_wei_{other_name}']} wei\n"
-                content += f"  Total Diff: {row['total_wei_diff']} wei\n"
+                wallet = row['wallet']
+                content += f"Wallet: {wallet}\n"
+                
+                # Create comparison table for this wallet
+                mine_data = pl.DataFrame({
+                    "wallet": [wallet],
+                    "defi_allocation": [(float(row['defi_wei']) / 10**18)],
+                    "hwhype_allocation": [(float(row['hwhype_wei']) / 10**18)],
+                    "referral_allocation": [(float(row['referral_wei']) / 10**18)],
+                    "total_allocation": [(float(row['total_wei']) / 10**18)]
+                }).with_columns(
+                    pl.col("defi_allocation").round(10).cast(pl.Decimal(None, 10)),
+                    pl.col("hwhype_allocation").round(10).cast(pl.Decimal(None, 10)),
+                    pl.col("referral_allocation").round(10).cast(pl.Decimal(None, 10)),
+                    pl.col("total_allocation").round(10).cast(pl.Decimal(None, 10))
+                )
+                
+                other_data = pl.DataFrame({
+                    "wallet": [wallet],
+                    "defi_allocation": [(float(row[f'defi_wei_{other_name}']) / 10**18)],
+                    "hwhype_allocation": [(float(row[f'hwhype_wei_{other_name}']) / 10**18)],
+                    "referral_allocation": [(float(row[f'referral_wei_{other_name}']) / 10**18)],
+                    "total_allocation": [(float(row[f'total_wei_{other_name}']) / 10**18)]
+                }).with_columns(
+                    pl.col("defi_allocation").round(10).cast(pl.Decimal(None, 10)),
+                    pl.col("hwhype_allocation").round(10).cast(pl.Decimal(None, 10)),
+                    pl.col("referral_allocation").round(10).cast(pl.Decimal(None, 10)),
+                    pl.col("total_allocation").round(10).cast(pl.Decimal(None, 10))
+                )
+                
+                content += f"Mine: {mine_data}\n"
+                content += f"{other_name.title()}: {other_data}\n"
+                content += f"Differences (wei):\n"
+                content += f"  DeFi: {row['defi_wei_diff']}\n"
+                content += f"  HWHYPE: {row['hwhype_wei_diff']}\n"
+                content += f"  Referral: {row['referral_wei_diff']}\n"
+                content += f"  Total: {row['total_wei_diff']}\n"
                 content += "-" * 40 + "\n"
 
             self.log_to_file(f"threshold_diffs_mine_vs_{other_name}.txt", content)
@@ -318,10 +342,39 @@ Overlap:
             content += "=" * 60 + "\n\n"
 
             for row in major_diffs.to_dicts():
-                content += f"Wallet: {row['wallet']}\n"
-                content += f"  Mine Total: {row['total_wei']} wei\n"
-                content += f"  {other_name.title()} Total: {row[f'total_wei_{other_name}']} wei\n"
-                content += f"  Total Diff: {row['total_wei_diff']} wei ({int(row['total_wei_diff'])/10**18:.6f} HWAVE)\n"
+                wallet = row['wallet']
+                content += f"Wallet: {wallet}\n"
+                
+                # Create comparison table for this wallet
+                mine_data = pl.DataFrame({
+                    "wallet": [wallet],
+                    "defi_allocation": [(float(row['defi_wei']) / 10**18)],
+                    "hwhype_allocation": [(float(row['hwhype_wei']) / 10**18)],
+                    "referral_allocation": [(float(row['referral_wei']) / 10**18)],
+                    "total_allocation": [(float(row['total_wei']) / 10**18)]
+                }).with_columns(
+                    pl.col("defi_allocation").round(10).cast(pl.Decimal(None, 10)),
+                    pl.col("hwhype_allocation").round(10).cast(pl.Decimal(None, 10)),
+                    pl.col("referral_allocation").round(10).cast(pl.Decimal(None, 10)),
+                    pl.col("total_allocation").round(10).cast(pl.Decimal(None, 10))
+                )
+                
+                other_data = pl.DataFrame({
+                    "wallet": [wallet],
+                    "defi_allocation": [(float(row[f'defi_wei_{other_name}']) / 10**18)],
+                    "hwhype_allocation": [(float(row[f'hwhype_wei_{other_name}']) / 10**18)],
+                    "referral_allocation": [(float(row[f'referral_wei_{other_name}']) / 10**18)],
+                    "total_allocation": [(float(row[f'total_wei_{other_name}']) / 10**18)]
+                }).with_columns(
+                    pl.col("defi_allocation").round(10).cast(pl.Decimal(None, 10)),
+                    pl.col("hwhype_allocation").round(10).cast(pl.Decimal(None, 10)),
+                    pl.col("referral_allocation").round(10).cast(pl.Decimal(None, 10)),
+                    pl.col("total_allocation").round(10).cast(pl.Decimal(None, 10))
+                )
+                
+                content += f"Mine: {mine_data}\n"
+                content += f"{other_name.title()}: {other_data}\n"
+                content += f"Total Difference: {row['total_wei_diff']} wei ({int(row['total_wei_diff'])/10**18:.6f} HWAVE)\n"
                 content += "-" * 40 + "\n"
 
             self.log_to_file(f"major_diffs_mine_vs_{other_name}.txt", content)
@@ -371,14 +424,17 @@ Max Absolute Differences (wei):
         for df, name in datasets:
             wallet_data = df.filter(pl.col("wallet") == TEST_WALLET)
             if wallet_data.height > 0:
-                row = wallet_data.to_dicts()[0]
-                print(f"\n{name}:")
-                print(f"  DeFi Wei: {row['defi_wei']}")
-                print(f"  HWHYPE Wei: {row['hwhype_wei']}")
-                print(f"  Referral Wei: {row['referral_wei']}")
-                print(f"  Total Wei: {row['total_wei']}")
+                # Convert wei to wave allocations for display (divide by 10^18)
+                display_data = wallet_data.select(
+                    pl.col("wallet"),
+                    (pl.col("defi_wei").cast(pl.Float64) / 10**18).round(10).cast(pl.Decimal(None, 10)).alias("defi_allocation"),
+                    (pl.col("hwhype_wei").cast(pl.Float64) / 10**18).round(10).cast(pl.Decimal(None, 10)).alias("hwhype_allocation"),
+                    (pl.col("referral_wei").cast(pl.Float64) / 10**18).round(10).cast(pl.Decimal(None, 10)).alias("referral_allocation"),
+                    (pl.col("total_wei").cast(pl.Float64) / 10**18).round(10).cast(pl.Decimal(None, 10)).alias("total_allocation")
+                )
+                print(f"{name}: {display_data}")
             else:
-                print(f"\n{name}: Wallet not found")
+                print(f"{name}: Wallet not found")
 
     def test_modified_comparison(self, mine_df: pl.DataFrame):
         """Test comparison with artificially modified data to validate difference detection."""
