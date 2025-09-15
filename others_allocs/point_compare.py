@@ -58,9 +58,11 @@ def load_and_process_data():
         pl.col("wallet_address").str.to_lowercase().alias("wallet"),
         # pl.col("defi_wave").cast(pl.Decimal(None,DECIMAL_PRECISION)).alias("defi_wave_points"),
         pl.col("bonus_eligible_defi_wave")
-        .cast(pl.Decimal(None,DECIMAL_PRECISION))
+        .cast(pl.Decimal(None, DECIMAL_PRECISION))
         .alias("defi_wave_points"),
-        pl.col("total_wave").cast(pl.Decimal(None,DECIMAL_PRECISION)).alias("total_wave_points"),
+        pl.col("total_wave")
+        .cast(pl.Decimal(None, DECIMAL_PRECISION))
+        .alias("total_wave_points"),
     ).filter(
         pl.col("total_wave_points") > 0
     )  # Exclude zero allocations
@@ -74,7 +76,7 @@ def load_and_process_data():
         "flatBonus",
     ]
     callan_processed = (
-        callan_df.cast({col: pl.Decimal(None,DECIMAL_PRECISION) for col in cal_cols})
+        callan_df.cast({col: pl.Decimal(None, DECIMAL_PRECISION) for col in cal_cols})
         .with_columns(pl.sum_horizontal(cal_cols).alias("total_wave_points"))
         .select(
             pl.col("account").str.to_lowercase().alias("wallet"),
@@ -88,14 +90,18 @@ def load_and_process_data():
     nam_processed = (
         nam_df.with_columns(
             (
-                pl.col("base_points").cast(pl.Decimal(None,DECIMAL_PRECISION))
-                - pl.col("pendle_yt_cut_points").cast(pl.Decimal(None,DECIMAL_PRECISION))
+                pl.col("base_points").cast(pl.Decimal(None, DECIMAL_PRECISION))
+                - pl.col("pendle_yt_cut_points").cast(
+                    pl.Decimal(None, DECIMAL_PRECISION)
+                )
             ).alias("defi_wave_points")
         )
         .select(
             pl.col("address").str.to_lowercase().alias("wallet"),
             pl.col("defi_wave_points"),
-            pl.col("defi_points").cast(pl.Decimal(None,DECIMAL_PRECISION)).alias("total_wave_points"),
+            pl.col("defi_points")
+            .cast(pl.Decimal(None, DECIMAL_PRECISION))
+            .alias("total_wave_points"),
         )
         .filter(pl.col("total_wave_points") > 0)
     )  # Exclude zero allocations
@@ -255,9 +261,7 @@ def analyze_comparison_pair(diff_df, ref_name, comp_name, ref_df, comp_df):
             content += f"Wallet: {row['wallet']}\n"
             if not TOTAL_ONLY:
                 content += f"  {ref_name.title()} DeFi: {row['defi_wave_points']}\n"
-                content += (
-                    f"  {comp_name.title()} DeFi: {row[f'defi_wave_points_{comp_name}']}\n"
-                )
+                content += f"  {comp_name.title()} DeFi: {row[f'defi_wave_points_{comp_name}']}\n"
                 content += f"  DeFi Diff: {row['defi_diff']}\n"
             content += f"  {ref_name.title()} Total: {row['total_wave_points']}\n"
             content += f"  {comp_name.title()} Total: {row[f'total_wave_points_{comp_name}']}\n"
@@ -276,9 +280,7 @@ def analyze_comparison_pair(diff_df, ref_name, comp_name, ref_df, comp_df):
             content += f"Wallet: {row['wallet']}\n"
             if not TOTAL_ONLY:
                 content += f"  {ref_name.title()} DeFi: {row['defi_wave_points']}\n"
-                content += (
-                    f"  {comp_name.title()} DeFi: {row[f'defi_wave_points_{comp_name}']}\n"
-                )
+                content += f"  {comp_name.title()} DeFi: {row[f'defi_wave_points_{comp_name}']}\n"
                 content += f"  DeFi Diff: {row['defi_diff']}\n"
             content += f"  {ref_name.title()} Total: {row['total_wave_points']}\n"
             content += f"  {comp_name.title()} Total: {row[f'total_wave_points_{comp_name}']}\n"

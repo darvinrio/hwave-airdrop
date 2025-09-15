@@ -4,7 +4,7 @@ Wei-based allocation comparison script.
 
 Compares allocation data between different implementations:
 - Yonas (reference): export/final_distributed_summary.csv
-- Callan: others_allocs/src/callan.csv  
+- Callan: others_allocs/src/callan.csv
 - Nam: others_allocs/src/nampham.csv
 
 Performs comprehensive validation including:
@@ -31,21 +31,21 @@ OUTPUT_DIR = "logs/wei_comparison_logs"
 
 # Expected allocation totals in wei (HWAVE has 18 decimals)
 EXPECTED_TOTALS = {
-    "defi_wei": 130_000_000 * 10**18,      # 130M HWAVE
-    "hwhype_wei": 20_000_000 * 10**18,     # 20M HWAVE  
-    "referral_wei": 10_000_000 * 10**18,   # 10M HWAVE
-    "total_wei": 160_000_000 * 10**18,     # 160M HWAVE
+    "defi_wei": 130_000_000 * 10**18,  # 130M HWAVE
+    "hwhype_wei": 20_000_000 * 10**18,  # 20M HWAVE
+    "referral_wei": 10_000_000 * 10**18,  # 10M HWAVE
+    "total_wei": 160_000_000 * 10**18,  # 160M HWAVE
 }
 
 
 class AllocationComparison:
     """Main comparison class for allocation validation."""
-    
+
     def __init__(self):
         self.output_dir = Path(OUTPUT_DIR)
         self.errors = []
         self.passed_tests = []
-        
+
     def setup_output_dir(self):
         """Setup and clean the output directory for logs."""
         if self.output_dir.exists():
@@ -75,21 +75,27 @@ class AllocationComparison:
     def load_yonas_data(self) -> pl.DataFrame:
         """Load and process Yonas's allocation data (reference)."""
         try:
-            df = pl.read_csv("export/final_distributed_summary.csv", infer_schema_length=0)
-            
+            df = pl.read_csv(
+                "export/final_distributed_summary.csv", infer_schema_length=0
+            )
+
             processed = df.select(
                 pl.col("wallet_address").str.to_lowercase().alias("wallet"),
                 pl.col("defi_hwave_wei").cast(pl.Decimal(38, 0)).alias("defi_wei"),
-                pl.col("hwhype_bonus_hwave_wei").cast(pl.Decimal(38, 0)).alias("hwhype_wei"),
-                pl.col("referral_bonus_hwave_wei").cast(pl.Decimal(38, 0)).alias("referral_wei"),
+                pl.col("hwhype_bonus_hwave_wei")
+                .cast(pl.Decimal(38, 0))
+                .alias("hwhype_wei"),
+                pl.col("referral_bonus_hwave_wei")
+                .cast(pl.Decimal(38, 0))
+                .alias("referral_wei"),
                 pl.col("total_hwave_wei").cast(pl.Decimal(38, 0)).alias("total_wei"),
             ).filter(
                 pl.col("total_wei") > 0  # Exclude zero allocations
             )
-            
+
             print(f"Yonas data loaded: {processed.shape[0]:,} wallets")
             return processed
-            
+
         except Exception as e:
             self.log_error("Load Yonas Data", f"Failed to load: {e}")
             return pl.DataFrame()
@@ -98,20 +104,22 @@ class AllocationComparison:
         """Load and process Callan's allocation data."""
         try:
             df = pl.read_csv("others_allocs/src/callan.csv", infer_schema_length=0)
-            
+
             processed = df.select(
                 pl.col("account").str.to_lowercase().alias("wallet"),
                 pl.col("defiAllocation").cast(pl.Decimal(38, 0)).alias("defi_wei"),
                 pl.col("hwhypeAllocation").cast(pl.Decimal(38, 0)).alias("hwhype_wei"),
-                pl.col("top100Allocation").cast(pl.Decimal(38, 0)).alias("referral_wei"),
+                pl.col("top100Allocation")
+                .cast(pl.Decimal(38, 0))
+                .alias("referral_wei"),
                 pl.col("totalHwaveWei").cast(pl.Decimal(38, 0)).alias("total_wei"),
             ).filter(
                 pl.col("total_wei") > 0  # Exclude zero allocations
             )
-            
+
             print(f"Callan data loaded: {processed.shape[0]:,} wallets")
             return processed
-            
+
         except Exception as e:
             self.log_error("Load Callan Data", f"Failed to load: {e}")
             return pl.DataFrame()
@@ -120,20 +128,24 @@ class AllocationComparison:
         """Load and process Nam's allocation data."""
         try:
             df = pl.read_csv("others_allocs/src/nampham.csv", infer_schema_length=0)
-            
+
             processed = df.select(
                 pl.col("address").str.to_lowercase().alias("wallet"),
                 pl.col("defi_allocation").cast(pl.Decimal(38, 0)).alias("defi_wei"),
-                pl.col("hwhype_bonus_allocation").cast(pl.Decimal(38, 0)).alias("hwhype_wei"),
-                pl.col("referral_bonus_top100_allocation").cast(pl.Decimal(38, 0)).alias("referral_wei"),
+                pl.col("hwhype_bonus_allocation")
+                .cast(pl.Decimal(38, 0))
+                .alias("hwhype_wei"),
+                pl.col("referral_bonus_top100_allocation")
+                .cast(pl.Decimal(38, 0))
+                .alias("referral_wei"),
                 pl.col("allocation").cast(pl.Decimal(38, 0)).alias("total_wei"),
             ).filter(
                 pl.col("total_wei") > 0  # Exclude zero allocations
             )
-            
+
             print(f"Nam data loaded: {processed.shape[0]:,} wallets")
             return processed
-            
+
         except Exception as e:
             self.log_error("Load Nam Data", f"Failed to load: {e}")
             return pl.DataFrame()
@@ -151,7 +163,7 @@ class AllocationComparison:
             if col not in df.columns:
                 self.log_error(f"{name} {test_name}", f"Column {col} not found")
                 continue
-                
+
             # Method 1: Polars with Decimal(38,0) for large integers
             polars_sum = df.select(pl.col(col).sum()).item()
             polars_sum_int = int(polars_sum)
@@ -181,7 +193,9 @@ class AllocationComparison:
                 hwave_millions = hwave_amount / 1_000_000
                 self.log_pass(f"{name} {test_name} - {hwave_millions:,.0f}M HWAVE")
 
-    def analyze_wallet_overlap(self, yonas_df: pl.DataFrame, callan_df: pl.DataFrame, nam_df: pl.DataFrame):
+    def analyze_wallet_overlap(
+        self, yonas_df: pl.DataFrame, callan_df: pl.DataFrame, nam_df: pl.DataFrame
+    ):
         """Analyze wallet overlaps and missing wallets."""
         print("\n=== WALLET OVERLAP ANALYSIS ===")
 
@@ -211,7 +225,9 @@ class AllocationComparison:
             self.log_to_file("missing_wallets_callan.txt", content)
 
         if missing_in_nam:
-            missing_nam_data = yonas_df.filter(pl.col("wallet").is_in(list(missing_in_nam)))
+            missing_nam_data = yonas_df.filter(
+                pl.col("wallet").is_in(list(missing_in_nam))
+            )
             content = f"MISSING WALLETS IN NAM ({len(missing_in_nam)} wallets)\n"
             content += "=" * 50 + "\n\n"
             for row in missing_nam_data.to_dicts():
@@ -246,20 +262,24 @@ Overlap:
         self.log_to_file("overlap_summary.txt", summary)
         print(summary)
 
-    def compare_allocations(self, yonas_df: pl.DataFrame, other_df: pl.DataFrame, other_name: str):
+    def compare_allocations(
+        self, yonas_df: pl.DataFrame, other_df: pl.DataFrame, other_name: str
+    ):
         """Compare allocations between yonas and another dataset."""
         print(f"\n=== COMPARING YONAS vs {other_name.upper()} ===")
 
         # Merge datasets for comparison
-        merged = yonas_df.join(other_df, on="wallet", suffix=f"_{other_name}", how="inner")
-        
+        merged = yonas_df.join(
+            other_df, on="wallet", suffix=f"_{other_name}", how="inner"
+        )
+
         if merged.height == 0:
             self.log_error(f"Compare {other_name}", "No common wallets found")
             return
 
         # Calculate differences for each allocation type
         columns_to_compare = ["defi_wei", "hwhype_wei", "referral_wei", "total_wei"]
-        
+
         diff_columns = []
         for col in columns_to_compare:
             diff_col = f"{col}_diff"
@@ -271,12 +291,14 @@ Overlap:
         # Find significant differences (any allocation type)
         threshold_filter = None
         major_filter = None
-        
+
         for diff_col in diff_columns:
-            abs_diff = pl.col(diff_col).abs() 
+            abs_diff = pl.col(diff_col).abs()
             threshold_condition = abs_diff > (THRESHOLD * 10**18)  # Convert to wei
-            major_condition = abs_diff > (MAJOR_DIFF_THRESHOLD * 10**18)  # Convert to wei
-            
+            major_condition = abs_diff > (
+                MAJOR_DIFF_THRESHOLD * 10**18
+            )  # Convert to wei
+
             if threshold_filter is None:
                 threshold_filter = threshold_condition
                 major_filter = major_condition
@@ -294,86 +316,98 @@ Overlap:
             content += "=" * 60 + "\n\n"
 
             for row in threshold_diffs.to_dicts():
-                wallet = row['wallet']
+                wallet = row["wallet"]
                 content += f"Wallet: {wallet}\n"
                 content += "=" * 30 + "\n"
-                
+
                 # Create consolidated table with Yonas, Other, and Difference rows
-                consolidated_data = pl.DataFrame({
-                    "source": ["Yonas", other_name.title(), f"Diff (Yonas-{other_name.title()})"],
-                    "defi_allocation": [
-                        (float(row['defi_wei']) / 10**18),
-                        (float(row[f'defi_wei_{other_name}']) / 10**18),
-                        (float(row['defi_wei_diff']) / 10**18)
-                    ],
-                    "hwhype_allocation": [
-                        (float(row['hwhype_wei']) / 10**18),
-                        (float(row[f'hwhype_wei_{other_name}']) / 10**18),
-                        (float(row['hwhype_wei_diff']) / 10**18)
-                    ],
-                    "referral_allocation": [
-                        (float(row['referral_wei']) / 10**18),
-                        (float(row[f'referral_wei_{other_name}']) / 10**18),
-                        (float(row['referral_wei_diff']) / 10**18)
-                    ],
-                    "total_allocation": [
-                        (float(row['total_wei']) / 10**18),
-                        (float(row[f'total_wei_{other_name}']) / 10**18),
-                        (float(row['total_wei_diff']) / 10**18)
-                    ]
-                }).with_columns(
+                consolidated_data = pl.DataFrame(
+                    {
+                        "source": [
+                            "Yonas",
+                            other_name.title(),
+                            f"Diff (Yonas-{other_name.title()})",
+                        ],
+                        "defi_allocation": [
+                            (float(row["defi_wei"]) / 10**18),
+                            (float(row[f"defi_wei_{other_name}"]) / 10**18),
+                            (float(row["defi_wei_diff"]) / 10**18),
+                        ],
+                        "hwhype_allocation": [
+                            (float(row["hwhype_wei"]) / 10**18),
+                            (float(row[f"hwhype_wei_{other_name}"]) / 10**18),
+                            (float(row["hwhype_wei_diff"]) / 10**18),
+                        ],
+                        "referral_allocation": [
+                            (float(row["referral_wei"]) / 10**18),
+                            (float(row[f"referral_wei_{other_name}"]) / 10**18),
+                            (float(row["referral_wei_diff"]) / 10**18),
+                        ],
+                        "total_allocation": [
+                            (float(row["total_wei"]) / 10**18),
+                            (float(row[f"total_wei_{other_name}"]) / 10**18),
+                            (float(row["total_wei_diff"]) / 10**18),
+                        ],
+                    }
+                ).with_columns(
                     pl.col("defi_allocation").round(10).cast(pl.Decimal(None, 10)),
                     pl.col("hwhype_allocation").round(10).cast(pl.Decimal(None, 10)),
                     pl.col("referral_allocation").round(10).cast(pl.Decimal(None, 10)),
-                    pl.col("total_allocation").round(10).cast(pl.Decimal(None, 10))
+                    pl.col("total_allocation").round(10).cast(pl.Decimal(None, 10)),
                 )
-                
+
                 content += f"{consolidated_data}\n"
                 content += "-" * 60 + "\n\n"
 
             self.log_to_file(f"threshold_diffs_yonas_vs_{other_name}.txt", content)
 
-                # Log major differences with consolidated table format
+            # Log major differences with consolidated table format
         if major_diffs.height > 0:
             content = f"MAJOR DIFFERENCES: YONAS vs {other_name.upper()}\n"
             content += f"Major Threshold: {MAJOR_DIFF_THRESHOLD} HWAVE, Found: {major_diffs.height} wallets\n"
             content += "=" * 60 + "\n\n"
 
             for row in major_diffs.to_dicts():
-                wallet = row['wallet']
+                wallet = row["wallet"]
                 content += f"Wallet: {wallet}\n"
                 content += "=" * 30 + "\n"
-                
+
                 # Create consolidated table with Yonas, Other, and Difference rows
-                consolidated_data = pl.DataFrame({
-                    "source": ["Yonas", other_name.title(), f"Diff (Yonas-{other_name.title()})"],
-                    "defi_allocation": [
-                        (float(row['defi_wei']) / 10**18),
-                        (float(row[f'defi_wei_{other_name}']) / 10**18),
-                        (float(row['defi_wei_diff']) / 10**18)
-                    ],
-                    "hwhype_allocation": [
-                        (float(row['hwhype_wei']) / 10**18),
-                        (float(row[f'hwhype_wei_{other_name}']) / 10**18),
-                        (float(row['hwhype_wei_diff']) / 10**18)
-                    ],
-                    "referral_allocation": [
-                        (float(row['referral_wei']) / 10**18),
-                        (float(row[f'referral_wei_{other_name}']) / 10**18),
-                        (float(row['referral_wei_diff']) / 10**18)
-                    ],
-                    "total_allocation": [
-                        (float(row['total_wei']) / 10**18),
-                        (float(row[f'total_wei_{other_name}']) / 10**18),
-                        (float(row['total_wei_diff']) / 10**18)
-                    ]
-                }).with_columns(
+                consolidated_data = pl.DataFrame(
+                    {
+                        "source": [
+                            "Yonas",
+                            other_name.title(),
+                            f"Diff (Yonas-{other_name.title()})",
+                        ],
+                        "defi_allocation": [
+                            (float(row["defi_wei"]) / 10**18),
+                            (float(row[f"defi_wei_{other_name}"]) / 10**18),
+                            (float(row["defi_wei_diff"]) / 10**18),
+                        ],
+                        "hwhype_allocation": [
+                            (float(row["hwhype_wei"]) / 10**18),
+                            (float(row[f"hwhype_wei_{other_name}"]) / 10**18),
+                            (float(row["hwhype_wei_diff"]) / 10**18),
+                        ],
+                        "referral_allocation": [
+                            (float(row["referral_wei"]) / 10**18),
+                            (float(row[f"referral_wei_{other_name}"]) / 10**18),
+                            (float(row["referral_wei_diff"]) / 10**18),
+                        ],
+                        "total_allocation": [
+                            (float(row["total_wei"]) / 10**18),
+                            (float(row[f"total_wei_{other_name}"]) / 10**18),
+                            (float(row["total_wei_diff"]) / 10**18),
+                        ],
+                    }
+                ).with_columns(
                     pl.col("defi_allocation").round(10).cast(pl.Decimal(None, 10)),
                     pl.col("hwhype_allocation").round(10).cast(pl.Decimal(None, 10)),
                     pl.col("referral_allocation").round(10).cast(pl.Decimal(None, 10)),
-                    pl.col("total_allocation").round(10).cast(pl.Decimal(None, 10))
+                    pl.col("total_allocation").round(10).cast(pl.Decimal(None, 10)),
                 )
-                
+
                 content += f"{consolidated_data}\n"
                 content += f"Total Difference: {row['total_wei_diff']} wei ({int(row['total_wei_diff'])/10**18:.6f} HWAVE)\n"
                 content += "-" * 60 + "\n\n"
@@ -412,26 +446,36 @@ Max Absolute Differences (wei):
         print(f"  Threshold differences: {threshold_diffs.height}")
         print(f"  Major differences: {major_diffs.height}")
 
-    def test_wallet_details(self, yonas_df: pl.DataFrame, callan_df: pl.DataFrame, nam_df: pl.DataFrame):
+    def test_wallet_details(
+        self, yonas_df: pl.DataFrame, callan_df: pl.DataFrame, nam_df: pl.DataFrame
+    ):
         """Test specific wallet details for debugging."""
         print(f"\n=== TEST WALLET DETAILS ({TEST_WALLET}) ===")
-        
-        datasets = [
-            (yonas_df, "Yonas"),
-            (callan_df, "Callan"), 
-            (nam_df, "Nam")
-        ]
-        
+
+        datasets = [(yonas_df, "Yonas"), (callan_df, "Callan"), (nam_df, "Nam")]
+
         for df, name in datasets:
             wallet_data = df.filter(pl.col("wallet") == TEST_WALLET)
             if wallet_data.height > 0:
                 # Convert wei to wave allocations for display (divide by 10^18)
                 display_data = wallet_data.select(
                     pl.col("wallet"),
-                    (pl.col("defi_wei").cast(pl.Float64) / 10**18).round(10).cast(pl.Decimal(None, 10)).alias("defi_allocation"),
-                    (pl.col("hwhype_wei").cast(pl.Float64) / 10**18).round(10).cast(pl.Decimal(None, 10)).alias("hwhype_allocation"),
-                    (pl.col("referral_wei").cast(pl.Float64) / 10**18).round(10).cast(pl.Decimal(None, 10)).alias("referral_allocation"),
-                    (pl.col("total_wei").cast(pl.Float64) / 10**18).round(10).cast(pl.Decimal(None, 10)).alias("total_allocation")
+                    (pl.col("defi_wei").cast(pl.Float64) / 10**18)
+                    .round(10)
+                    .cast(pl.Decimal(None, 10))
+                    .alias("defi_allocation"),
+                    (pl.col("hwhype_wei").cast(pl.Float64) / 10**18)
+                    .round(10)
+                    .cast(pl.Decimal(None, 10))
+                    .alias("hwhype_allocation"),
+                    (pl.col("referral_wei").cast(pl.Float64) / 10**18)
+                    .round(10)
+                    .cast(pl.Decimal(None, 10))
+                    .alias("referral_allocation"),
+                    (pl.col("total_wei").cast(pl.Float64) / 10**18)
+                    .round(10)
+                    .cast(pl.Decimal(None, 10))
+                    .alias("total_allocation"),
                 )
                 print(f"{name}: {display_data}")
             else:
@@ -439,32 +483,36 @@ Max Absolute Differences (wei):
 
     def test_modified_comparison(self, yonas_df: pl.DataFrame):
         """Test comparison with artificially modified data to validate difference detection."""
-        print("Testing yonas data against modified version (should detect specific differences)...")
-        
+        print(
+            "Testing yonas data against modified version (should detect specific differences)..."
+        )
+
         # Create a copy and modify one wallet's allocation
         yonas_modified = yonas_df.clone()
-        
+
         # Find the first wallet with non-zero total allocation to modify
         test_wallet_row = yonas_modified.filter(pl.col("total_wei") > 0).head(1)
-        
+
         if test_wallet_row.height == 0:
-            self.log_error("Modified-Comparison", "No wallets with allocations found for testing")
+            self.log_error(
+                "Modified-Comparison", "No wallets with allocations found for testing"
+            )
             return
-            
+
         test_wallet = test_wallet_row.select("wallet").item()
         original_total = test_wallet_row.select("total_wei").item()
-        
+
         # Modify this wallet's allocation by adding 1000 HWAVE (1000 * 10^18 wei)
         modification_amount_wei = 1000 * 10**18
         modification_str = str(modification_amount_wei)
         new_total = int(original_total) + modification_amount_wei
-        
+
         # Convert original values to strings for the calculation
         original_defi_str = str(int(test_wallet_row.select("defi_wei").item()))
         original_total_str = str(int(original_total))
         new_defi_str = str(int(original_defi_str) + modification_amount_wei)
         new_total_str = str(new_total)
-        
+
         # Update the modified dataframe using string values
         yonas_modified = yonas_modified.with_columns(
             pl.when(pl.col("wallet") == test_wallet)
@@ -472,7 +520,7 @@ Max Absolute Differences (wei):
             .otherwise(pl.col("total_wei"))
             .alias("total_wei")
         )
-        
+
         # Also modify the defi_wei to keep it consistent
         yonas_modified = yonas_modified.with_columns(
             pl.when(pl.col("wallet") == test_wallet)
@@ -480,64 +528,89 @@ Max Absolute Differences (wei):
             .otherwise(pl.col("defi_wei"))
             .alias("defi_wei")
         )
-        
-        print(f"Modified wallet {test_wallet} by adding {modification_amount_wei} wei (+1000 HWAVE)")
+
+        print(
+            f"Modified wallet {test_wallet} by adding {modification_amount_wei} wei (+1000 HWAVE)"
+        )
         print(f"Original total: {original_total} wei, New total: {new_total} wei")
-        
+
         # Merge for comparison
-        merged = yonas_df.join(yonas_modified, on="wallet", suffix="_modified", how="inner")
-        
+        merged = yonas_df.join(
+            yonas_modified, on="wallet", suffix="_modified", how="inner"
+        )
+
         # Calculate differences - ensure both sides are same decimal type
         diff_columns = []
         columns_to_compare = ["defi_wei", "hwhype_wei", "referral_wei", "total_wei"]
-        
+
         for col in columns_to_compare:
             diff_col = f"{col}_diff"
             # Cast both columns to ensure they're the same decimal type before subtraction
             merged = merged.with_columns(
-                (pl.col(col).cast(pl.Decimal(38, 0)) - pl.col(f"{col}_modified").cast(pl.Decimal(38, 0))).alias(diff_col)
+                (
+                    pl.col(col).cast(pl.Decimal(38, 0))
+                    - pl.col(f"{col}_modified").cast(pl.Decimal(38, 0))
+                ).alias(diff_col)
             )
             diff_columns.append(diff_col)
 
         # Check for differences
         total_differences = 0
         detected_test_wallet = False
-        
+
         for diff_col in diff_columns:
             diffs = merged.filter(pl.col(diff_col) != 0)
             total_differences += diffs.height
-            
+
             # Check if our test wallet difference was detected
             if diffs.filter(pl.col("wallet") == test_wallet).height > 0:
                 detected_test_wallet = True
-                
+
         # Verify we detected exactly the changes we made
         expected_diffs = 2  # defi_wei and total_wei should both show differences
         actual_diffs = total_differences
-        
+
         if detected_test_wallet and actual_diffs == expected_diffs:
-            self.log_pass(f"Modified-Comparison - Correctly detected {actual_diffs} differences for modified wallet")
+            self.log_pass(
+                f"Modified-Comparison - Correctly detected {actual_diffs} differences for modified wallet"
+            )
         elif detected_test_wallet:
-            self.log_error("Modified-Comparison", f"Detected test wallet changes but found {actual_diffs} total differences (expected {expected_diffs})")
+            self.log_error(
+                "Modified-Comparison",
+                f"Detected test wallet changes but found {actual_diffs} total differences (expected {expected_diffs})",
+            )
         else:
-            self.log_error("Modified-Comparison", f"Failed to detect changes to test wallet {test_wallet}")
-            
+            self.log_error(
+                "Modified-Comparison",
+                f"Failed to detect changes to test wallet {test_wallet}",
+            )
+
         # Verify wallet count consistency
         original_count = yonas_df.height
         merged_count = merged.height
-        
+
         if original_count == merged_count:
-            self.log_pass(f"Modified-Comparison Wallet Count - {original_count:,} wallets preserved")
+            self.log_pass(
+                f"Modified-Comparison Wallet Count - {original_count:,} wallets preserved"
+            )
         else:
-            self.log_error("Modified-Comparison Wallet Count", f"Wallet count mismatch: {original_count} vs {merged_count}")
-        
+            self.log_error(
+                "Modified-Comparison Wallet Count",
+                f"Wallet count mismatch: {original_count} vs {merged_count}",
+            )
+
         # Log the specific differences found for the test wallet
         test_wallet_diff = merged.filter(pl.col("wallet") == test_wallet)
         if test_wallet_diff.height > 0:
             row = test_wallet_diff.to_dicts()[0]
             print(f"Test wallet differences detected:")
             # Handle None values in the difference calculations
-            for col in ["defi_wei_diff", "hwhype_wei_diff", "referral_wei_diff", "total_wei_diff"]:
+            for col in [
+                "defi_wei_diff",
+                "hwhype_wei_diff",
+                "referral_wei_diff",
+                "total_wei_diff",
+            ]:
                 diff_val = row[col]
                 if diff_val is not None:
                     hwave_val = float(diff_val) / 10**18
@@ -616,4 +689,5 @@ def main():
 
 if __name__ == "__main__":
     import sys
+
     sys.exit(main())
