@@ -8,6 +8,7 @@ from config import (
     CACHE_DIR,
     HWHYPE_END_SNAPSHOT_DATE,
     HWHYPE_SNAPSHOT_DATE,
+    HWHYPE_SNAPSHOT_DATE_START,
     REFRESH,
     THRESHOLD,
 )
@@ -27,6 +28,7 @@ TODAY = datetime.datetime.strptime(
     HWHYPE_END_SNAPSHOT_DATE, "%Y-%m-%d %H:%M:%S"
 ).isoformat()
 hwhype_snapshot = datetime.datetime.strptime(HWHYPE_SNAPSHOT_DATE, "%Y-%m-%d %H:%M:%S")
+hwhype_snapshot_start = datetime.datetime.strptime(HWHYPE_SNAPSHOT_DATE_START, "%Y-%m-%d %H:%M:%S")
 
 
 def get_hwhype_eligible() -> pl.DataFrame:
@@ -46,7 +48,7 @@ def get_hwhype_eligible() -> pl.DataFrame:
         .agg(
             # sum of hype_invariant before snapshot date
             (
-                pl.when(pl.col("date") <= hwhype_snapshot)
+                pl.when((pl.col("date") <= hwhype_snapshot) & (pl.col("date") >= hwhype_snapshot_start))
                 .then(pl.col("hype_invariant"))
                 .otherwise(0.0)
             )

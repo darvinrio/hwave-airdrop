@@ -53,7 +53,11 @@ set to 0.98 for the hwhype bonus
 this means that if a wallet's hype_invariant is >= 98% of the snapshot hype_invariant, it is eligible
 otherwise, it is not eligible
 """
-
+HWHYPE_SNAPSHOT_DATE_START = "2025-08-04 00:00:00"
+"""
+start date for the hwhype bonus snapshot period
+set to August 4, 2025
+"""
 HWHYPE_SNAPSHOT_DATE = "2025-08-11 00:00:00"
 """
 snapshot date for the hwhype bonus
