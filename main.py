@@ -181,7 +181,6 @@ df_with_hwhype_eligible.write_csv("output/7_final_with_hwhype_eligible.csv")
 
 # referral bonus eligibility calculation
 referral_bonus_df = calculate_top100_points(df_with_referrals)
-referral_bonus_df.write_csv("output/8a_referral_bonus.csv")
 
 df_with_ref_bonus = df_with_hwhype_eligible.join(
     referral_bonus_df,
