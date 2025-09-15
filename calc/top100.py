@@ -25,9 +25,8 @@ def calculate_top100_points(df_with_referrals: pl.DataFrame) -> pl.DataFrame:
             ]
         )
         .filter(
-            # pl.col("total_referred_count") > 3,
-            pl.col("is_sybil")
-            == False,
+            pl.col("total_referred_count") > 2,
+            pl.col("is_sybil") == False,
         )
         .with_columns(
             pl.col("total_referred_wave")
@@ -49,11 +48,8 @@ def calculate_top100_points(df_with_referrals: pl.DataFrame) -> pl.DataFrame:
     )
 
     top100_df = (
-        top100_df.with_columns(
-            # clip at 40M points (2x mean)
-            pl.col("total_referred_wave")
-            .clip(upper_bound=POINT_CLIPPING)
-            .alias("total_referred_wave_clipped"),
+        top100_df
+        .with_columns(
             # scaling for referral count
             (
                 (
@@ -76,10 +72,16 @@ def calculate_top100_points(df_with_referrals: pl.DataFrame) -> pl.DataFrame:
         .with_columns(
             # scale the total_referred_wave_clipped by the referral count scaling
             (
-                pl.col("total_referred_wave_clipped") * pl.col("total_referred_scaling")
-            ).alias("total_referred_wave_clipped_scaled"),
+                pl.col("total_referred_wave") * pl.col("total_referred_scaling")
+            ).alias("total_referred_wave_scaled"),
         )
-        .rename({"total_referred_wave_clipped_scaled": "top100_referral_bonus_wave"})
+        .with_columns(
+            # clip at 40M points (2x mean)
+            pl.col("total_referred_wave_scaled")
+            .clip(upper_bound=POINT_CLIPPING)
+            .alias("total_referred_wave_scaled_clipped")
+        )
+        .rename({"total_referred_wave_scaled_clipped": "top100_referral_bonus_wave"})
     )
 
     # top100_df.write_csv("top100_referral_bonus.csv")
