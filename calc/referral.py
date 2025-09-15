@@ -27,6 +27,7 @@ def calculate_referral_data(
         .group_by(["referrer_address", "referral_code"])
         .agg(
             pl.col("bonus_eligible_defi_wave").sum().alias("total_referred_wave"),
+            pl.col("yt_defi_wave").sum().alias("total_referred_yt_wave"),
             (
                 pl.when(pl.col("bonus_eligible_defi_wave") > 0)
                 .then(pl.col("wallet_address"))
