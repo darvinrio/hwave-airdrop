@@ -9,25 +9,33 @@ chart_height = 250
 
 def plot_40m(dist_df: pl.DataFrame) -> None:
 
-    top200_df = dist_df.cast(
-        {
-            "referral_rank": pl.Int32,
-            "total_referred_wave": pl.Float64,
-        }
-    ).filter(pl.col("referral_rank") <= 75)
+    top200_df = (
+        dist_df.cast(
+            {
+                "referral_rank": pl.Int32,
+                "total_referred_wave": pl.Float64,
+            }
+        )
+        .with_columns(
+            pl.col("total_referred_wave")
+            .rank("dense", descending=True)
+            .alias("referral_rank_")
+        )
+        .filter(pl.col("referral_rank_") <= 75)
+    )
 
     base = (
         alt.Chart(top200_df)
         .mark_bar()
         .encode(
-            x=alt.X("referral_rank", title="Rank").sort("-y"),
+            x=alt.X("referral_rank_", title="Rank").sort("-y"),
             y=alt.Y(
                 "total_referred_wave",
                 axis=alt.Axis(format="~s"),
                 title="Total Referred Wave",
             ),
             tooltip=[
-                "referral_rank",
+                "referral_rank_",
                 "wallet_address",
                 alt.Tooltip("total_referred_wave", format="~s"),
             ],

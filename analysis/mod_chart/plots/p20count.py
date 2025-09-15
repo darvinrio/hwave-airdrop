@@ -9,12 +9,20 @@ chart_height = 250
 
 def plot_20count(dist_df: pl.DataFrame) -> None:
 
-    top200_df = dist_df.cast(
-        {
-            "referral_rank": pl.Int32,
-            "total_referred_count": pl.Float64,
-        }
-    ).filter(pl.col("referral_rank") <= 100)
+    top200_df = (
+        dist_df.cast(
+            {
+                "total_referred_count": pl.Float64,
+                "total_referred_wave": pl.Float64,
+            }
+        )
+        .with_columns(
+            pl.col("total_referred_wave")
+            .rank("dense", descending=True)
+            .alias("referral_rank")
+        )
+        .filter(pl.col("referral_rank") <= 100)
+    )
 
     base = (
         alt.Chart(top200_df)
