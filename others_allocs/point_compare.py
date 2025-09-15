@@ -13,10 +13,10 @@ DECIMAL_PRECISION = 10
 # TEST_WALLET = "0x5d47e5d242a8f66a6286b0a2353868875f5d6068".lower()
 # TEST_WALLET = "0x0F4f392E7Bf4be9fe6cC1B70120af1cF353e9747".lower()
 # TEST_WALLET = "0x38e481367e0c50f4166ad2a1c9fde0e3c662cfba".lower()
-TEST_WALLET = "0x34b30004de2a462f60909642101d8638b1d89894".lower()
+TEST_WALLET = "0xD389333a458e47B8603AB8C54e4F144e1a06B1A9".lower()
 
-THRESHOLD = 0.0001
-MAJOR_DIFF_THRESHOLD = 0.0001  # Consider differences > 1000 points as "major"
+THRESHOLD = 0.000001
+MAJOR_DIFF_THRESHOLD = 0.000001  # Consider differences > 1000 points as "major"
 OUTPUT_DIR = "logs/point_comparison_logs"
 TOTAL_ONLY = True  # Set to True to compare only total wave differences
 
