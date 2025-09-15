@@ -13,22 +13,27 @@ def calculate_top100_points(df_with_referrals: pl.DataFrame) -> pl.DataFrame:
     Calculate top 100 points based on the latest_df.
     """
     # df_with_referrals =
-    df_with_referrals = df_with_referrals.select(
-        [
-            "wallet_address",
-            "is_sybil",
-            "own_referral_code",
-            "total_referred_wave",
-            "total_referred_count",
-            "referral_rank",
-        ]
-    ).filter(
-        # pl.col("total_referred_count") > 3,
-        pl.col("is_sybil") == False,
-    ).with_columns(
-        pl.col("total_referred_wave")
-        .rank("dense", descending=True)
-        .alias("referral_rank"),
+    df_with_referrals = (
+        df_with_referrals.select(
+            [
+                "wallet_address",
+                "is_sybil",
+                "own_referral_code",
+                "total_referred_wave",
+                "total_referred_count",
+                "referral_rank",
+            ]
+        )
+        .filter(
+            # pl.col("total_referred_count") > 3,
+            pl.col("is_sybil")
+            == False,
+        )
+        .with_columns(
+            pl.col("total_referred_wave")
+            .rank("dense", descending=True)
+            .alias("referral_rank"),
+        )
     )
     logger.info(df_with_referrals.head())
 
@@ -76,7 +81,7 @@ def calculate_top100_points(df_with_referrals: pl.DataFrame) -> pl.DataFrame:
         )
         .rename({"total_referred_wave_clipped_scaled": "top100_referral_bonus_wave"})
     )
-    
+
     # top100_df.write_csv("top100_referral_bonus.csv")
     top100_df.write_csv("output/8a_referral_bonus.csv")
 

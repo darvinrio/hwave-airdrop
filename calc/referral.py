@@ -31,7 +31,9 @@ def calculate_referral_data(
                 pl.when(pl.col("bonus_eligible_defi_wave") > 0)
                 .then(pl.col("wallet_address"))
                 .otherwise(None)
-            ).count().alias("total_referred_count"),
+            )
+            .count()
+            .alias("total_referred_count"),
         )
         .rename(
             {

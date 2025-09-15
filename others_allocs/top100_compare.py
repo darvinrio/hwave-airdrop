@@ -28,7 +28,7 @@ class Top100Comparison:
     def log_to_file(self, filename: str, content: str):
         """Log content to a file."""
         filepath = self.output_dir / filename
-        with open(filepath, 'w') as f:
+        with open(filepath, "w") as f:
             f.write(content)
 
     def log_error(self, test_name: str, message: str):
@@ -48,13 +48,17 @@ class Top100Comparison:
         try:
             df = pl.read_csv("output/8a_referral_bonus.csv")
             print(f"✅ Loaded Yonas data: {df.height:,} wallets")
-            
+
             # Standardize column names and ensure proper types
-            df = df.select([
-                pl.col("wallet_address").alias("wallet"),
-                pl.col("top100_referral_bonus_wave").cast(pl.Float64).alias("yonas_allocation")
-            ])
-            
+            df = df.select(
+                [
+                    pl.col("wallet_address").alias("wallet"),
+                    pl.col("top100_referral_bonus_wave")
+                    .cast(pl.Float64)
+                    .alias("yonas_allocation"),
+                ]
+            )
+
             return df
         except Exception as e:
             self.log_error("Load Yonas Data", f"Failed to load: {e}")
@@ -69,23 +73,27 @@ class Top100Comparison:
                 schema_overrides={
                     "poolAllocation": pl.Utf8,  # Read as string to avoid overflow
                     "cappedPoints": pl.Float64,
-                    "address": pl.Utf8
-                }
+                    "address": pl.Utf8,
+                },
             )
             print(f"✅ Loaded Callan data: {df.height:,} wallets")
-            
+
             # Standardize column names and ensure proper types
-            df = df.select([
-                pl.col("address").alias("wallet"),
-                pl.col("cappedPoints").cast(pl.Float64).alias("callan_allocation")
-            ])
-            
+            df = df.select(
+                [
+                    pl.col("address").alias("wallet"),
+                    pl.col("cappedPoints").cast(pl.Float64).alias("callan_allocation"),
+                ]
+            )
+
             return df
         except Exception as e:
             self.log_error("Load Callan Data", f"Failed to load: {e}")
             return pl.DataFrame()
 
-    def analyze_missing_addresses(self, yonas_df: pl.DataFrame, callan_df: pl.DataFrame):
+    def analyze_missing_addresses(
+        self, yonas_df: pl.DataFrame, callan_df: pl.DataFrame
+    ):
         """Analyze missing addresses between datasets."""
         print("\n=== MISSING ADDRESSES ANALYSIS ===")
 
@@ -102,17 +110,23 @@ class Top100Comparison:
             missing_callan_data = yonas_df.filter(
                 pl.col("wallet").is_in(list(missing_in_callan))
             ).sort("yonas_allocation", descending=True)
-            
-            content = f"ADDRESSES MISSING IN CALLAN ({len(missing_in_callan)} addresses)\n"
+
+            content = (
+                f"ADDRESSES MISSING IN CALLAN ({len(missing_in_callan)} addresses)\n"
+            )
             content += "=" * 60 + "\n\n"
-            
-            total_missing_allocation = missing_callan_data.select("yonas_allocation").sum().item()
+
+            total_missing_allocation = (
+                missing_callan_data.select("yonas_allocation").sum().item()
+            )
             content += f"Total allocation for missing addresses: {total_missing_allocation:,.2f} HWAVE\n\n"
-            
+
             for row in missing_callan_data.to_dicts():
                 content += f"Address: {row['wallet']}\n"
-                content += f"  Yonas Allocation: {row['yonas_allocation']:,.2f} HWAVE\n\n"
-            
+                content += (
+                    f"  Yonas Allocation: {row['yonas_allocation']:,.2f} HWAVE\n\n"
+                )
+
             self.log_to_file("missing_in_callan.txt", content)
 
         # Log missing in Yonas with their allocations
@@ -120,17 +134,23 @@ class Top100Comparison:
             missing_yonas_data = callan_df.filter(
                 pl.col("wallet").is_in(list(missing_in_yonas))
             ).sort("callan_allocation", descending=True)
-            
-            content = f"ADDRESSES MISSING IN YONAS ({len(missing_in_yonas)} addresses)\n"
+
+            content = (
+                f"ADDRESSES MISSING IN YONAS ({len(missing_in_yonas)} addresses)\n"
+            )
             content += "=" * 60 + "\n\n"
-            
-            total_missing_allocation = missing_yonas_data.select("callan_allocation").sum().item()
+
+            total_missing_allocation = (
+                missing_yonas_data.select("callan_allocation").sum().item()
+            )
             content += f"Total allocation for missing addresses: {total_missing_allocation:,.2f} HWAVE\n\n"
-            
+
             for row in missing_yonas_data.to_dicts():
                 content += f"Address: {row['wallet']}\n"
-                content += f"  Callan Allocation: {row['callan_allocation']:,.2f} HWAVE\n\n"
-            
+                content += (
+                    f"  Callan Allocation: {row['callan_allocation']:,.2f} HWAVE\n\n"
+                )
+
             self.log_to_file("missing_in_yonas.txt", content)
 
         # Summary
@@ -158,23 +178,29 @@ Common Addresses:     {len(common_wallets):,} addresses
 
         # Merge datasets for comparison
         merged = yonas_df.join(callan_df, on="wallet", how="inner")
-        
+
         if merged.height == 0:
             self.log_error("Compare Allocations", "No common addresses found")
             return
 
         # Calculate differences
-        merged = merged.with_columns([
-            (pl.col("yonas_allocation") - pl.col("callan_allocation")).alias("allocation_diff"),
-            (pl.col("yonas_allocation") - pl.col("callan_allocation")).abs().alias("abs_diff")
-        ])
+        merged = merged.with_columns(
+            [
+                (pl.col("yonas_allocation") - pl.col("callan_allocation")).alias(
+                    "allocation_diff"
+                ),
+                (pl.col("yonas_allocation") - pl.col("callan_allocation"))
+                .abs()
+                .alias("abs_diff"),
+            ]
+        )
 
         # Sort by absolute difference descending
         merged = merged.sort("abs_diff", descending=True)
 
         # Find significant differences (> 1000 HWAVE)
         significant_diffs = merged.filter(pl.col("abs_diff") > 1000)
-        
+
         # Create consolidated comparison table
         if significant_diffs.height > 0:
             content = f"SIGNIFICANT ALLOCATION DIFFERENCES (> 1000 HWAVE)\n"
@@ -182,22 +208,22 @@ Common Addresses:     {len(common_wallets):,} addresses
             content += "=" * 80 + "\n\n"
 
             for row in significant_diffs.to_dicts():
-                wallet = row['wallet']
+                wallet = row["wallet"]
                 content += f"Address: {wallet}\n"
                 content += "=" * 40 + "\n"
-                
+
                 # Create consolidated table with Yonas, Callan, and Difference rows
-                consolidated_data = pl.DataFrame({
-                    "source": ["Yonas", "Callan", "Diff (Yonas-Callan)"],
-                    "allocation": [
-                        row['yonas_allocation'],
-                        row['callan_allocation'],
-                        row['allocation_diff']
-                    ]
-                }).with_columns(
-                    pl.col("allocation").round(6)
-                )
-                
+                consolidated_data = pl.DataFrame(
+                    {
+                        "source": ["Yonas", "Callan", "Diff (Yonas-Callan)"],
+                        "allocation": [
+                            row["yonas_allocation"],
+                            row["callan_allocation"],
+                            row["allocation_diff"],
+                        ],
+                    }
+                ).with_columns(pl.col("allocation").round(6))
+
                 content += f"{consolidated_data}\n"
                 content += f"Absolute Difference: {row['abs_diff']:,.6f} HWAVE\n"
                 content += "-" * 80 + "\n\n"
@@ -249,10 +275,14 @@ Difference Range:
             return False
 
         # Analyze missing addresses
-        missing_callan, missing_yonas, common = self.analyze_missing_addresses(yonas_df, callan_df)
+        missing_callan, missing_yonas, common = self.analyze_missing_addresses(
+            yonas_df, callan_df
+        )
 
         # Compare allocations
-        common_compared, significant_diffs = self.compare_allocations(yonas_df, callan_df)
+        common_compared, significant_diffs = self.compare_allocations(
+            yonas_df, callan_df
+        )
 
         # Report results
         print("\n" + "=" * 60)
@@ -261,14 +291,14 @@ Difference Range:
         print(f"  Missing in Yonas: {missing_yonas}")
         print(f"  Common addresses: {common}")
         print(f"  Significant differences: {significant_diffs}")
-        
+
         if self.errors:
             print(f"\n❌ {len(self.errors)} error(s) occurred:")
             for error in self.errors:
                 print(f"   {error}")
         else:
             print(f"\n✅ Comparison completed successfully!")
-        
+
         print(f"\n📁 Check {self.output_dir} for detailed logs.")
         return len(self.errors) == 0
 
@@ -282,4 +312,5 @@ def main():
 
 if __name__ == "__main__":
     import sys
+
     sys.exit(main())
