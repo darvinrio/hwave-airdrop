@@ -53,12 +53,16 @@ class Top100Comparison:
     def load_yonas_data(self):
         """Load Yonas top 100 referral bonus data."""
         try:
-            df = pl.read_csv("export/final_distributed_summary.csv", infer_schema_length=0)
+            df = pl.read_csv(
+                "export/final_distributed_summary.csv", infer_schema_length=0
+            )
             print(f"✅ Loaded Yonas data: {df.height:,} wallets")
 
             # Filter to only top 100 referral bonus addresses (non-zero top100_referral_bonus_wave)
             df = df.filter(pl.col("top100_referral_bonus_wave").cast(pl.Float64) > 0)
-            print(f"✅ Filtered to top 100 referral bonus addresses: {df.height:,} wallets")
+            print(
+                f"✅ Filtered to top 100 referral bonus addresses: {df.height:,} wallets"
+            )
 
             # Standardize column names and ensure proper types
             df = df.select(
@@ -97,7 +101,9 @@ class Top100Comparison:
                 [
                     pl.col("address").str.to_lowercase().alias("wallet"),
                     pl.col("cappedPoints").cast(pl.Float64).alias("callan_points"),
-                    pl.col("poolAllocation").cast(pl.Decimal(None, 0)).alias("callan_allocation"),
+                    pl.col("poolAllocation")
+                    .cast(pl.Decimal(None, 0))
+                    .alias("callan_allocation"),
                 ]
             )
 
@@ -115,19 +121,27 @@ class Top100Comparison:
                 schema_overrides={
                     "referral_bonus_top100_allocation": pl.Utf8,  # Read as string to avoid overflow
                     "referral_bonus_top100_points": pl.Float64,
-                    "address": pl.Utf8
-                }
+                    "address": pl.Utf8,
+                },
             )
             print(f"✅ Loaded Nam data: {df.height:,} wallets")
-            
+
             # Standardize column names and ensure proper types
             # Convert allocation from wei to HWAVE (divide by 10^18)
-            df = df.select([
-                pl.col("address").str.to_lowercase().alias("wallet"),
-                pl.col("referral_bonus_top100_points").cast(pl.Float64).alias("nam_points"),
-                (pl.col("referral_bonus_top100_allocation").cast(pl.Decimal(None, 0))).alias("nam_allocation")
-            ])
-            
+            df = df.select(
+                [
+                    pl.col("address").str.to_lowercase().alias("wallet"),
+                    pl.col("referral_bonus_top100_points")
+                    .cast(pl.Float64)
+                    .alias("nam_points"),
+                    (
+                        pl.col("referral_bonus_top100_allocation").cast(
+                            pl.Decimal(None, 0)
+                        )
+                    ).alias("nam_allocation"),
+                ]
+            )
+
             return df
         except Exception as e:
             self.log_error("Load Nam Data", f"Failed to load: {e}")
@@ -168,9 +182,7 @@ class Top100Comparison:
 
             for row in missing_callan_data.to_dicts():
                 content += f"Address: {row['wallet']}\n"
-                content += (
-                    f"  Yonas Allocation: {float(row['yonas_allocation']) / 1e18:,.2f} HWAVE\n\n"
-                )
+                content += f"  Yonas Allocation: {float(row['yonas_allocation']) / 1e18:,.2f} HWAVE\n\n"
 
             self.log_to_file("missing_in_callan.txt", content)
 
@@ -192,9 +204,7 @@ class Top100Comparison:
 
             for row in missing_yonas_data.to_dicts():
                 content += f"Address: {row['wallet']}\n"
-                content += (
-                    f"  Callan Allocation: {float(row['callan_allocation']) / 1e18:,.2f} HWAVE\n\n"
-                )
+                content += f"  Callan Allocation: {float(row['callan_allocation']) / 1e18:,.2f} HWAVE\n\n"
 
             self.log_to_file("missing_in_yonas.txt", content)
 
@@ -203,20 +213,24 @@ class Top100Comparison:
             missing_nam_data = yonas_df.filter(
                 pl.col("wallet").is_in(list(missing_in_nam))
             ).sort("yonas_allocation", descending=True)
-            
+
             content = f"ADDRESSES MISSING IN NAM ({len(missing_in_nam)} addresses)\n"
             content += "=" * 60 + "\n\n"
-            
-            total_missing_allocation = missing_nam_data.select("yonas_allocation").sum().item()
+
+            total_missing_allocation = (
+                missing_nam_data.select("yonas_allocation").sum().item()
+            )
             total_missing_points = missing_nam_data.select("yonas_points").sum().item()
             content += f"Total allocation for missing addresses: {float(total_missing_allocation) / 1e18:,.2f} HWAVE\n"
-            content += f"Total points for missing addresses: {total_missing_points:,.2f}\n\n"
-            
+            content += (
+                f"Total points for missing addresses: {total_missing_points:,.2f}\n\n"
+            )
+
             for row in missing_nam_data.to_dicts():
                 content += f"Address: {row['wallet']}\n"
                 content += f"  Yonas Points: {row['yonas_points']:,.2f}\n"
                 content += f"  Yonas Allocation: {float(row['yonas_allocation']) / 1e18:,.2f} HWAVE\n\n"
-            
+
             self.log_to_file("missing_in_nam.txt", content)
 
         # Log missing in Yonas from Nam with their allocations
@@ -224,20 +238,26 @@ class Top100Comparison:
             missing_yonas_nam_data = nam_df.filter(
                 pl.col("wallet").is_in(list(missing_in_yonas_from_nam))
             ).sort("nam_allocation", descending=True)
-            
+
             content = f"ADDRESSES MISSING IN YONAS (from Nam) ({len(missing_in_yonas_from_nam)} addresses)\n"
             content += "=" * 60 + "\n\n"
-            
-            total_missing_allocation = missing_yonas_nam_data.select("nam_allocation").sum().item()
-            total_missing_points = missing_yonas_nam_data.select("nam_points").sum().item()
+
+            total_missing_allocation = (
+                missing_yonas_nam_data.select("nam_allocation").sum().item()
+            )
+            total_missing_points = (
+                missing_yonas_nam_data.select("nam_points").sum().item()
+            )
             content += f"Total allocation for missing addresses: {float(total_missing_allocation) / 1e18:,.2f} HWAVE\n"
-            content += f"Total points for missing addresses: {total_missing_points:,.2f}\n\n"
-            
+            content += (
+                f"Total points for missing addresses: {total_missing_points:,.2f}\n\n"
+            )
+
             for row in missing_yonas_nam_data.to_dicts():
                 content += f"Address: {row['wallet']}\n"
                 content += f"  Nam Points: {row['nam_points']:,.2f}\n"
                 content += f"  Nam Allocation: {float(row['nam_allocation']) / 1e18:,.2f} HWAVE\n\n"
-            
+
             self.log_to_file("missing_in_yonas_from_nam.txt", content)
 
         # Summary
@@ -260,7 +280,12 @@ Common Addresses (all 3): {len(common_wallets):,} addresses
         self.log_to_file("missing_addresses_summary.txt", summary)
         print(summary)
 
-        return len(missing_in_callan), len(missing_in_yonas), len(missing_in_nam), len(common_wallets)
+        return (
+            len(missing_in_callan),
+            len(missing_in_yonas),
+            len(missing_in_nam),
+            len(common_wallets),
+        )
 
     def compare_yonas_vs_callan(self, yonas_df: pl.DataFrame, callan_df: pl.DataFrame):
         """Compare allocations between Yonas and Callan datasets."""
@@ -301,14 +326,19 @@ Common Addresses (all 3): {len(common_wallets):,} addresses
         # Sort by the appropriate difference column
         if self.comparison_mode == "points":
             merged = merged.sort("abs_points_diff", descending=True)
-            significant_diffs = merged.filter(pl.col("abs_points_diff") > POINTS_THRESHOLD)
+            significant_diffs = merged.filter(
+                pl.col("abs_points_diff") > POINTS_THRESHOLD
+            )
         elif self.comparison_mode == "allocations":
             merged = merged.sort("abs_allocation_diff", descending=True)
-            significant_diffs = merged.filter(pl.col("abs_allocation_diff") > ALLOCATION_THRESHOLD)
+            significant_diffs = merged.filter(
+                pl.col("abs_allocation_diff") > ALLOCATION_THRESHOLD
+            )
         else:  # both
             merged = merged.sort("abs_allocation_diff", descending=True)
             significant_diffs = merged.filter(
-                (pl.col("abs_allocation_diff") > ALLOCATION_THRESHOLD) | (pl.col("abs_points_diff") > POINTS_THRESHOLD)
+                (pl.col("abs_allocation_diff") > ALLOCATION_THRESHOLD)
+                | (pl.col("abs_points_diff") > POINTS_THRESHOLD)
             )
 
         # Create consolidated comparison table
@@ -320,7 +350,7 @@ Common Addresses (all 3): {len(common_wallets):,} addresses
                 threshold_text = f"> {ALLOCATION_THRESHOLD / 1e18:.0f} HWAVE"
             else:
                 threshold_text = f"> {ALLOCATION_THRESHOLD / 1e18:.0f} HWAVE OR > {POINTS_THRESHOLD} points"
-                
+
             content = f"SIGNIFICANT DIFFERENCES: YONAS vs CALLAN ({threshold_text})\n"
             content += f"Found: {significant_diffs.height} addresses\n"
             content += "=" * 80 + "\n\n"
@@ -342,10 +372,12 @@ Common Addresses (all 3): {len(common_wallets):,} addresses
                             ],
                         }
                     ).with_columns(pl.col("points").round(6))
-                    
+
                     content += f"{consolidated_data}\n"
-                    content += f"Absolute Difference: {row['abs_points_diff']:,.6f} points\n"
-                    
+                    content += (
+                        f"Absolute Difference: {row['abs_points_diff']:,.6f} points\n"
+                    )
+
                 elif self.comparison_mode == "allocations":
                     consolidated_data = pl.DataFrame(
                         {
@@ -361,13 +393,11 @@ Common Addresses (all 3): {len(common_wallets):,} addresses
                                 float(row["allocation_diff"]) / 1e18,
                             ],
                         }
-                    ).with_columns(
-                        pl.col("allocation_hwave").round(6)
-                    )
+                    ).with_columns(pl.col("allocation_hwave").round(6))
 
                     content += f"{consolidated_data}\n"
                     content += f"Absolute Difference: {float(row['abs_allocation_diff']) / 1e18:,.6f} HWAVE\n"
-                    
+
                 else:  # both
                     consolidated_data = pl.DataFrame(
                         {
@@ -389,17 +419,20 @@ Common Addresses (all 3): {len(common_wallets):,} addresses
                             ],
                         }
                     ).with_columns(
-                        pl.col("points").round(6),
-                        pl.col("allocation_hwave").round(6)
+                        pl.col("points").round(6), pl.col("allocation_hwave").round(6)
                     )
 
                     content += f"{consolidated_data}\n"
-                    content += f"Absolute Points Difference: {row['abs_points_diff']:,.6f}\n"
+                    content += (
+                        f"Absolute Points Difference: {row['abs_points_diff']:,.6f}\n"
+                    )
                     content += f"Absolute Allocation Difference: {float(row['abs_allocation_diff']) / 1e18:,.6f} HWAVE\n"
 
                 content += "-" * 80 + "\n\n"
 
-            self.log_to_file("significant_allocation_diffs_yonas_vs_callan.txt", content)
+            self.log_to_file(
+                "significant_allocation_diffs_yonas_vs_callan.txt", content
+            )
 
         # Statistics
         stats_content = f"""YONAS vs CALLAN COMPARISON STATISTICS ({self.comparison_mode.upper()})
@@ -416,7 +449,7 @@ Common Addresses: {merged.height:,}
             max_negative_points = merged.select("points_diff").min().item() or 0
             max_absolute_points = merged.select("abs_points_diff").max().item() or 0
             mean_points_diff = merged.select("points_diff").mean().item() or 0
-            
+
             stats_content += f"""
 Total Points:
 - Yonas Total:        {total_yonas_points:,.2f}
@@ -432,7 +465,7 @@ Total Points:
             max_negative = merged.select("allocation_diff").min().item()
             max_absolute = merged.select("abs_allocation_diff").max().item()
             mean_diff = merged.select("allocation_diff").mean().item()
-            
+
             # Handle None values by converting to 0
             total_yonas = float(total_yonas or 0)
             total_callan = float(total_callan or 0)
@@ -441,7 +474,7 @@ Total Points:
             max_negative = float(max_negative or 0)
             max_absolute = float(max_absolute or 0)
             mean_diff = float(mean_diff or 0)
-            
+
             stats_content += f"""
 Total Allocations:
 - Yonas Total:        {total_yonas / 1e18:,.2f} HWAVE
@@ -456,7 +489,7 @@ Total Allocations:
             diff_col = "allocation_diff"
         else:  # both - use allocation_diff for main stats
             diff_col = "allocation_diff"
-            
+
         stats_content += f"""
 Difference Statistics:
 - Addresses with differences:     {merged.filter(pl.col(diff_col) != 0).height:,}
@@ -482,7 +515,9 @@ Allocation Difference Range:
 - Mean Allocation Difference: {mean_diff / 1e18:,.2f} HWAVE
 """
 
-        self.log_to_file("allocation_comparison_stats_yonas_vs_callan.txt", stats_content)
+        self.log_to_file(
+            "allocation_comparison_stats_yonas_vs_callan.txt", stats_content
+        )
         print(stats_content)
 
         return merged.height, significant_diffs.height
@@ -493,23 +528,35 @@ Allocation Difference Range:
 
         # Merge datasets for comparison
         merged = yonas_df.join(nam_df, on="wallet", how="inner")
-        
+
         if merged.height == 0:
             self.log_error("Compare Yonas vs Nam", "No common addresses found")
             return 0, 0
 
         # Calculate differences based on comparison mode
         if self.comparison_mode in ["points", "both"]:
-            merged = merged.with_columns([
-                (pl.col("yonas_points") - pl.col("nam_points")).alias("points_diff"),
-                (pl.col("yonas_points") - pl.col("nam_points")).abs().alias("abs_points_diff")
-            ])
-            
+            merged = merged.with_columns(
+                [
+                    (pl.col("yonas_points") - pl.col("nam_points")).alias(
+                        "points_diff"
+                    ),
+                    (pl.col("yonas_points") - pl.col("nam_points"))
+                    .abs()
+                    .alias("abs_points_diff"),
+                ]
+            )
+
         if self.comparison_mode in ["allocations", "both"]:
-            merged = merged.with_columns([
-                (pl.col("yonas_allocation") - pl.col("nam_allocation")).alias("allocation_diff"),
-                (pl.col("yonas_allocation") - pl.col("nam_allocation")).abs().alias("abs_allocation_diff")
-            ])
+            merged = merged.with_columns(
+                [
+                    (pl.col("yonas_allocation") - pl.col("nam_allocation")).alias(
+                        "allocation_diff"
+                    ),
+                    (pl.col("yonas_allocation") - pl.col("nam_allocation"))
+                    .abs()
+                    .alias("abs_allocation_diff"),
+                ]
+            )
 
         # Sort by the appropriate difference column
         if self.comparison_mode == "points":
@@ -521,9 +568,10 @@ Allocation Difference Range:
         else:  # both
             merged = merged.sort("abs_allocation_diff", descending=True)
             significant_diffs = merged.filter(
-                (pl.col("abs_allocation_diff") > 1e18) | (pl.col("abs_points_diff") > 1000)
+                (pl.col("abs_allocation_diff") > 1e18)
+                | (pl.col("abs_points_diff") > 1000)
             )
-        
+
         # Create consolidated comparison table
         if significant_diffs.height > 0:
             threshold_text = ""
@@ -533,75 +581,84 @@ Allocation Difference Range:
                 threshold_text = f"> {ALLOCATION_THRESHOLD / 1e18:.0f} HWAVE"
             else:
                 threshold_text = f"> {ALLOCATION_THRESHOLD / 1e18:.0f} HWAVE OR > {POINTS_THRESHOLD} points"
-                
+
             content = f"SIGNIFICANT DIFFERENCES: YONAS vs NAM ({threshold_text})\n"
             content += f"Found: {significant_diffs.height} addresses\n"
             content += "=" * 80 + "\n\n"
 
             for row in significant_diffs.to_dicts():
-                wallet = row['wallet']
+                wallet = row["wallet"]
                 content += f"Address: {wallet}\n"
                 content += "=" * 40 + "\n"
-                
+
                 # Create consolidated table based on comparison mode
                 if self.comparison_mode == "points":
-                    consolidated_data = pl.DataFrame({
-                        "source": ["Yonas", "Nam", "Diff (Yonas-Nam)"],
-                        "points": [
-                            row['yonas_points'],
-                            row['nam_points'],
-                            row['points_diff']
-                        ]
-                    }).with_columns(pl.col("points").round(6))
-                    
+                    consolidated_data = pl.DataFrame(
+                        {
+                            "source": ["Yonas", "Nam", "Diff (Yonas-Nam)"],
+                            "points": [
+                                row["yonas_points"],
+                                row["nam_points"],
+                                row["points_diff"],
+                            ],
+                        }
+                    ).with_columns(pl.col("points").round(6))
+
                     content += f"{consolidated_data}\n"
-                    content += f"Absolute Difference: {row['abs_points_diff']:,.6f} points\n"
-                    
+                    content += (
+                        f"Absolute Difference: {row['abs_points_diff']:,.6f} points\n"
+                    )
+
                 elif self.comparison_mode == "allocations":
-                    consolidated_data = pl.DataFrame({
-                        "source": ["Yonas", "Nam", "Diff (Yonas-Nam)"],
-                        "allocation_wei": [
-                            row['yonas_allocation'],
-                            row['nam_allocation'],
-                            row['allocation_diff']
-                        ],
-                        "allocation_hwave": [
-                            float(row['yonas_allocation']) / 1e18,
-                            float(row['nam_allocation']) / 1e18,
-                            float(row['allocation_diff']) / 1e18,
-                        ]
-                    }).with_columns(pl.col("allocation_hwave").round(6))
-                    
+                    consolidated_data = pl.DataFrame(
+                        {
+                            "source": ["Yonas", "Nam", "Diff (Yonas-Nam)"],
+                            "allocation_wei": [
+                                row["yonas_allocation"],
+                                row["nam_allocation"],
+                                row["allocation_diff"],
+                            ],
+                            "allocation_hwave": [
+                                float(row["yonas_allocation"]) / 1e18,
+                                float(row["nam_allocation"]) / 1e18,
+                                float(row["allocation_diff"]) / 1e18,
+                            ],
+                        }
+                    ).with_columns(pl.col("allocation_hwave").round(6))
+
                     content += f"{consolidated_data}\n"
                     content += f"Absolute Difference: {float(row['abs_allocation_diff']) / 1e18:,.6f} HWAVE\n"
-                    
+
                 else:  # both
-                    consolidated_data = pl.DataFrame({
-                        "source": ["Yonas", "Nam", "Diff (Yonas-Nam)"],
-                        "points": [
-                            row['yonas_points'],
-                            row['nam_points'],
-                            row['points_diff']
-                        ],
-                        "allocation_wei": [
-                            row['yonas_allocation'],
-                            row['nam_allocation'],
-                            row['allocation_diff']
-                        ],
-                        "allocation_hwave": [
-                            float(row['yonas_allocation']) / 1e18,
-                            float(row['nam_allocation']) / 1e18,
-                            float(row['allocation_diff']) / 1e18,
-                        ]
-                    }).with_columns(
-                        pl.col("points").round(6),
-                        pl.col("allocation_hwave").round(6)
+                    consolidated_data = pl.DataFrame(
+                        {
+                            "source": ["Yonas", "Nam", "Diff (Yonas-Nam)"],
+                            "points": [
+                                row["yonas_points"],
+                                row["nam_points"],
+                                row["points_diff"],
+                            ],
+                            "allocation_wei": [
+                                row["yonas_allocation"],
+                                row["nam_allocation"],
+                                row["allocation_diff"],
+                            ],
+                            "allocation_hwave": [
+                                float(row["yonas_allocation"]) / 1e18,
+                                float(row["nam_allocation"]) / 1e18,
+                                float(row["allocation_diff"]) / 1e18,
+                            ],
+                        }
+                    ).with_columns(
+                        pl.col("points").round(6), pl.col("allocation_hwave").round(6)
                     )
-                    
+
                     content += f"{consolidated_data}\n"
-                    content += f"Absolute Points Difference: {row['abs_points_diff']:,.6f}\n"
+                    content += (
+                        f"Absolute Points Difference: {row['abs_points_diff']:,.6f}\n"
+                    )
                     content += f"Absolute Allocation Difference: {float(row['abs_allocation_diff']) / 1e18:,.6f} HWAVE\n"
-                
+
                 content += "-" * 80 + "\n\n"
 
             self.log_to_file("significant_allocation_diffs_yonas_vs_nam.txt", content)
@@ -621,7 +678,7 @@ Common Addresses: {merged.height:,}
             max_positive_points = merged.select("points_diff").max().item() or 0
             max_negative_points = merged.select("points_diff").min().item() or 0
             mean_points_diff = merged.select("points_diff").mean().item() or 0
-            
+
             stats_content += f"""
 Total Points:
 - Yonas Total:        {total_yonas_points:,.2f}
@@ -638,7 +695,7 @@ Total Points:
             max_negative_alloc = merged.select("allocation_diff").min().item()
             max_absolute_alloc = merged.select("abs_allocation_diff").max().item()
             mean_alloc_diff = merged.select("allocation_diff").mean().item()
-            
+
             # Handle None values for allocations
             total_yonas_alloc = float(total_yonas_alloc or 0)
             total_nam_alloc = float(total_nam_alloc or 0)
@@ -647,7 +704,7 @@ Total Points:
             max_negative_alloc = float(max_negative_alloc or 0)
             max_absolute_alloc = float(max_absolute_alloc or 0)
             mean_alloc_diff = float(mean_alloc_diff or 0)
-            
+
             stats_content += f"""
 Total Allocations:
 - Yonas Total:        {total_yonas_alloc / 1e18:,.2f} HWAVE
@@ -662,7 +719,7 @@ Total Allocations:
             diff_col = "allocation_diff"
         else:  # both - use allocation_diff for main stats
             diff_col = "allocation_diff"
-            
+
         stats_content += f"""
 Difference Statistics:
 - Addresses with differences:     {merged.filter(pl.col(diff_col) != 0).height:,}
@@ -700,23 +757,35 @@ Allocation Difference Range:
 
         # Merge datasets for comparison
         merged = callan_df.join(nam_df, on="wallet", how="inner")
-        
+
         if merged.height == 0:
             self.log_error("Compare Callan vs Nam", "No common addresses found")
             return 0, 0
 
         # Calculate differences based on comparison mode
         if self.comparison_mode in ["points", "both"]:
-            merged = merged.with_columns([
-                (pl.col("callan_points") - pl.col("nam_points")).alias("points_diff"),
-                (pl.col("callan_points") - pl.col("nam_points")).abs().alias("abs_points_diff")
-            ])
-            
+            merged = merged.with_columns(
+                [
+                    (pl.col("callan_points") - pl.col("nam_points")).alias(
+                        "points_diff"
+                    ),
+                    (pl.col("callan_points") - pl.col("nam_points"))
+                    .abs()
+                    .alias("abs_points_diff"),
+                ]
+            )
+
         if self.comparison_mode in ["allocations", "both"]:
-            merged = merged.with_columns([
-                (pl.col("callan_allocation") - pl.col("nam_allocation")).alias("allocation_diff"),
-                (pl.col("callan_allocation") - pl.col("nam_allocation")).abs().alias("abs_allocation_diff")
-            ])
+            merged = merged.with_columns(
+                [
+                    (pl.col("callan_allocation") - pl.col("nam_allocation")).alias(
+                        "allocation_diff"
+                    ),
+                    (pl.col("callan_allocation") - pl.col("nam_allocation"))
+                    .abs()
+                    .alias("abs_allocation_diff"),
+                ]
+            )
 
         # Sort by the appropriate difference column
         if self.comparison_mode == "points":
@@ -728,9 +797,10 @@ Allocation Difference Range:
         else:  # both
             merged = merged.sort("abs_allocation_diff", descending=True)
             significant_diffs = merged.filter(
-                (pl.col("abs_allocation_diff") > 1e18) | (pl.col("abs_points_diff") > 1000)
+                (pl.col("abs_allocation_diff") > 1e18)
+                | (pl.col("abs_points_diff") > 1000)
             )
-        
+
         # Create consolidated comparison table
         if significant_diffs.height > 0:
             threshold_text = ""
@@ -740,75 +810,84 @@ Allocation Difference Range:
                 threshold_text = f"> {ALLOCATION_THRESHOLD / 1e18:.0f} HWAVE"
             else:
                 threshold_text = f"> {ALLOCATION_THRESHOLD / 1e18:.0f} HWAVE OR > {POINTS_THRESHOLD} points"
-                
+
             content = f"SIGNIFICANT DIFFERENCES: CALLAN vs NAM ({threshold_text})\n"
             content += f"Found: {significant_diffs.height} addresses\n"
             content += "=" * 80 + "\n\n"
 
             for row in significant_diffs.to_dicts():
-                wallet = row['wallet']
+                wallet = row["wallet"]
                 content += f"Address: {wallet}\n"
                 content += "=" * 40 + "\n"
-                
+
                 # Create consolidated table based on comparison mode
                 if self.comparison_mode == "points":
-                    consolidated_data = pl.DataFrame({
-                        "source": ["Callan", "Nam", "Diff (Callan-Nam)"],
-                        "points": [
-                            row['callan_points'],
-                            row['nam_points'],
-                            row['points_diff']
-                        ]
-                    }).with_columns(pl.col("points").round(6))
-                    
+                    consolidated_data = pl.DataFrame(
+                        {
+                            "source": ["Callan", "Nam", "Diff (Callan-Nam)"],
+                            "points": [
+                                row["callan_points"],
+                                row["nam_points"],
+                                row["points_diff"],
+                            ],
+                        }
+                    ).with_columns(pl.col("points").round(6))
+
                     content += f"{consolidated_data}\n"
-                    content += f"Absolute Difference: {row['abs_points_diff']:,.6f} points\n"
-                    
+                    content += (
+                        f"Absolute Difference: {row['abs_points_diff']:,.6f} points\n"
+                    )
+
                 elif self.comparison_mode == "allocations":
-                    consolidated_data = pl.DataFrame({
-                        "source": ["Callan", "Nam", "Diff (Callan-Nam)"],
-                        "allocation_wei": [
-                            row['callan_allocation'],
-                            row['nam_allocation'],
-                            row['allocation_diff']
-                        ],
-                        "allocation_hwave": [
-                            float(row['callan_allocation']) / 1e18,
-                            float(row['nam_allocation']) / 1e18,
-                            float(row['allocation_diff']) / 1e18,
-                        ]
-                    }).with_columns(pl.col("allocation_hwave").round(6))
-                    
+                    consolidated_data = pl.DataFrame(
+                        {
+                            "source": ["Callan", "Nam", "Diff (Callan-Nam)"],
+                            "allocation_wei": [
+                                row["callan_allocation"],
+                                row["nam_allocation"],
+                                row["allocation_diff"],
+                            ],
+                            "allocation_hwave": [
+                                float(row["callan_allocation"]) / 1e18,
+                                float(row["nam_allocation"]) / 1e18,
+                                float(row["allocation_diff"]) / 1e18,
+                            ],
+                        }
+                    ).with_columns(pl.col("allocation_hwave").round(6))
+
                     content += f"{consolidated_data}\n"
                     content += f"Absolute Difference: {float(row['abs_allocation_diff']) / 1e18:,.6f} HWAVE\n"
-                    
+
                 else:  # both
-                    consolidated_data = pl.DataFrame({
-                        "source": ["Callan", "Nam", "Diff (Callan-Nam)"],
-                        "points": [
-                            row['callan_points'],
-                            row['nam_points'],
-                            row['points_diff']
-                        ],
-                        "allocation_wei": [
-                            row['callan_allocation'],
-                            row['nam_allocation'],
-                            row['allocation_diff']
-                        ],
-                        "allocation_hwave": [
-                            float(row['callan_allocation']) / 1e18,
-                            float(row['nam_allocation']) / 1e18,
-                            float(row['allocation_diff']) / 1e18,
-                        ]
-                    }).with_columns(
-                        pl.col("points").round(6),
-                        pl.col("allocation_hwave").round(6)
+                    consolidated_data = pl.DataFrame(
+                        {
+                            "source": ["Callan", "Nam", "Diff (Callan-Nam)"],
+                            "points": [
+                                row["callan_points"],
+                                row["nam_points"],
+                                row["points_diff"],
+                            ],
+                            "allocation_wei": [
+                                row["callan_allocation"],
+                                row["nam_allocation"],
+                                row["allocation_diff"],
+                            ],
+                            "allocation_hwave": [
+                                float(row["callan_allocation"]) / 1e18,
+                                float(row["nam_allocation"]) / 1e18,
+                                float(row["allocation_diff"]) / 1e18,
+                            ],
+                        }
+                    ).with_columns(
+                        pl.col("points").round(6), pl.col("allocation_hwave").round(6)
                     )
-                    
+
                     content += f"{consolidated_data}\n"
-                    content += f"Absolute Points Difference: {row['abs_points_diff']:,.6f}\n"
+                    content += (
+                        f"Absolute Points Difference: {row['abs_points_diff']:,.6f}\n"
+                    )
                     content += f"Absolute Allocation Difference: {float(row['abs_allocation_diff']) / 1e18:,.6f} HWAVE\n"
-                
+
                 content += "-" * 80 + "\n\n"
 
             self.log_to_file("significant_allocation_diffs_callan_vs_nam.txt", content)
@@ -828,7 +907,7 @@ Common Addresses: {merged.height:,}
             max_positive_points = merged.select("points_diff").max().item() or 0
             max_negative_points = merged.select("points_diff").min().item() or 0
             mean_points_diff = merged.select("points_diff").mean().item() or 0
-            
+
             stats_content += f"""
 Total Points:
 - Callan Total:       {total_callan_points:,.2f}
@@ -845,7 +924,7 @@ Total Points:
             max_negative_alloc = merged.select("allocation_diff").min().item()
             max_absolute_alloc = merged.select("abs_allocation_diff").max().item()
             mean_alloc_diff = merged.select("allocation_diff").mean().item()
-            
+
             # Handle None values for allocations
             total_callan_alloc = float(total_callan_alloc or 0)
             total_nam_alloc = float(total_nam_alloc or 0)
@@ -854,7 +933,7 @@ Total Points:
             max_negative_alloc = float(max_negative_alloc or 0)
             max_absolute_alloc = float(max_absolute_alloc or 0)
             mean_alloc_diff = float(mean_alloc_diff or 0)
-            
+
             stats_content += f"""
 Total Allocations:
 - Callan Total:       {total_callan_alloc / 1e18:,.2f} HWAVE
@@ -869,7 +948,7 @@ Total Allocations:
             diff_col = "allocation_diff"
         else:  # both - use allocation_diff for main stats
             diff_col = "allocation_diff"
-            
+
         stats_content += f"""
 Difference Statistics:
 - Addresses with differences:     {merged.filter(pl.col(diff_col) != 0).height:,}
@@ -903,7 +982,9 @@ Allocation Difference Range:
 
     def run_comparison(self):
         """Run the complete top 100 comparison."""
-        print(f"TOP 100 REFERRAL BONUS COMPARISON (3-WAY) - MODE: {self.comparison_mode.upper()}")
+        print(
+            f"TOP 100 REFERRAL BONUS COMPARISON (3-WAY) - MODE: {self.comparison_mode.upper()}"
+        )
         print("=" * 70)
 
         # Setup
@@ -920,20 +1001,24 @@ Allocation Difference Range:
             return False
 
         # Analyze missing addresses
-        missing_callan, missing_yonas, missing_nam, common = self.analyze_missing_addresses(
-            yonas_df, callan_df, nam_df
+        missing_callan, missing_yonas, missing_nam, common = (
+            self.analyze_missing_addresses(yonas_df, callan_df, nam_df)
         )
 
         # Compare allocations between all pairs
         yonas_callan_common, yonas_callan_diffs = self.compare_yonas_vs_callan(
             yonas_df, callan_df
         )
-        
+
         if nam_df.height > 0:
-            yonas_nam_common, yonas_nam_diffs = self.compare_yonas_vs_nam(yonas_df, nam_df)
-            
+            yonas_nam_common, yonas_nam_diffs = self.compare_yonas_vs_nam(
+                yonas_df, nam_df
+            )
+
             if callan_df.height > 0:
-                callan_nam_common, callan_nam_diffs = self.compare_callan_vs_nam(callan_df, nam_df)
+                callan_nam_common, callan_nam_diffs = self.compare_callan_vs_nam(
+                    callan_df, nam_df
+                )
             else:
                 callan_nam_common, callan_nam_diffs = 0, 0
         else:
@@ -948,9 +1033,15 @@ Allocation Difference Range:
         print(f"  Missing in Nam: {missing_nam}")
         print(f"  Common addresses (all 3): {common}")
         print(f"\nPairwise Comparisons:")
-        print(f"  Yonas vs Callan - Common: {yonas_callan_common}, Significant diffs: {yonas_callan_diffs}")
-        print(f"  Yonas vs Nam - Common: {yonas_nam_common}, Significant diffs: {yonas_nam_diffs}")
-        print(f"  Callan vs Nam - Common: {callan_nam_common}, Significant diffs: {callan_nam_diffs}")
+        print(
+            f"  Yonas vs Callan - Common: {yonas_callan_common}, Significant diffs: {yonas_callan_diffs}"
+        )
+        print(
+            f"  Yonas vs Nam - Common: {yonas_nam_common}, Significant diffs: {yonas_nam_diffs}"
+        )
+        print(
+            f"  Callan vs Nam - Common: {callan_nam_common}, Significant diffs: {callan_nam_diffs}"
+        )
 
         if self.errors:
             print(f"\n❌ {len(self.errors)} error(s) occurred:")
@@ -972,11 +1063,11 @@ def main():
         "--mode",
         choices=["points", "allocations", "both"],
         default="both",
-        help="Comparison mode: 'points' for points only, 'allocations' for allocations only, 'both' for both (default: both)"
+        help="Comparison mode: 'points' for points only, 'allocations' for allocations only, 'both' for both (default: both)",
     )
-    
+
     args = parser.parse_args()
-    
+
     print(f"Running comparison in '{args.mode}' mode...")
     comparison = Top100Comparison(comparison_mode=args.mode)
     success = comparison.run_comparison()

@@ -6,22 +6,30 @@ from utils.millify import fmt_number
 chart_width = 500
 chart_height = 250
 
+
 def plot_20count(dist_df: pl.DataFrame) -> None:
-    
-    top200_df = dist_df.cast({
-        "referral_rank": pl.Int32,
-        "total_referred_count": pl.Float64,
-    }).filter(pl.col("referral_rank") <= 100)
+
+    top200_df = dist_df.cast(
+        {
+            "referral_rank": pl.Int32,
+            "total_referred_count": pl.Float64,
+        }
+    ).filter(pl.col("referral_rank") <= 100)
 
     base = (
         alt.Chart(top200_df)
         .mark_bar()
         .encode(
             x=alt.X("referral_rank", title="Rank").sort("-y"),
-            y=alt.Y("total_referred_count", axis=alt.Axis(format='~s'), title="Total Referred Wallets"),
+            y=alt.Y(
+                "total_referred_count",
+                axis=alt.Axis(format="~s"),
+                title="Total Referred Wallets",
+            ),
             tooltip=[
-                "referral_rank", "wallet_address", 
-                alt.Tooltip("total_referred_count", format="~s")
+                "referral_rank",
+                "wallet_address",
+                alt.Tooltip("total_referred_count", format="~s"),
             ],
         )
     )
@@ -30,13 +38,16 @@ def plot_20count(dist_df: pl.DataFrame) -> None:
         alt.Chart(top200_df)
         .mark_rule(color="red")
         .encode(
-            y=alt.Y("mean(total_referred_count):Q"), 
+            y=alt.Y("mean(total_referred_count):Q"),
             tooltip=[
-                alt.Tooltip("mean(total_referred_count):Q", format="~s", title="Mean Referred Wallets")
-            ]
+                alt.Tooltip(
+                    "mean(total_referred_count):Q",
+                    format="~s",
+                    title="Mean Referred Wallets",
+                )
+            ],
         )
     )
-
 
     label = mean.mark_text(
         y="height",
@@ -49,7 +60,9 @@ def plot_20count(dist_df: pl.DataFrame) -> None:
     )
 
     points_chart = (base + mean + label).properties(
-        title="Mean Referred Wallets in Top 100 wallets", width=chart_width, height=chart_height
+        title="Mean Referred Wallets in Top 100 wallets",
+        width=chart_width,
+        height=chart_height,
     )
 
     points_chart.save("analysis/mod_chart/viz.html")
