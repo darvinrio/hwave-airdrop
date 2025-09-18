@@ -67,4 +67,22 @@ ignore_contract_list = hyperscan_contract_list + [
     "0x950F44e0E7C81306E36a203b7640034e2D0D2a82",  # hyperwave atomic withdrawal
     "0xa1e44F4a1fC928c006e1CA9E4FB033cde6e052A1",  # liquidity book
     "0x948c975ce359307337A229F1E76577BC0A20088E",  # liquidity book
+    
+    "0x2222222222222222222222222222222222222222",  # core bridge
+    "0x888888888889758F76e7103c6CbF23ABbF58F946",  # pendle router
+    "0x8C826F795466E39acbfF1BB4eEeB759609377ba1",  # gasdotzip
+    "0xf8deEFa84b87b9702474b2D198bb8d21FA03Cd2D",  # lhype
+    "0x744489Ee3d540777A66f2cf297479745e0852f7A",  # liquidswap router
+    "0x91604F590d66Ace8975eeD6bd16cf55647d1C499",  # likely cex
+    "0xfE55BFEaEAaE09caB67Cc736791B002f45Dae100",  # hl names minter
+    "0xFc318cA3c6f4A6d36798971b006D2D54d0A98436",  # new hl names minter
+    "0xD4AD13fd4F42D3f2e0945fAa7A18dd043b3f9Fb0",  # router
+    "0x34B2B0DE7d288e79bbcfCEe6C2a222dAe25fF88D",  # sentiment usdt0
+    "0xf3994B10d0E3153D99647a6Fe296102d2d6EadAF",  # kitten vamm
+    "0xA2918c869e352ADdd5b1f9f12cDe5672B23f139d",  # valantis helper 
+    "0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1",  # open ocean
+    "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6",  # open ocean
+    "0x91BE6157EF03dA7FCb52CaeB8862EF259822cD6E",  # router
+    
+    "0x9015cfE99fee5a2F5a01C2C6b89393Bb166D6DBB",  # massive sybil
 ]

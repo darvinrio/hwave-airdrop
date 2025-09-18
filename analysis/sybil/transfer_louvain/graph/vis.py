@@ -13,6 +13,7 @@ def visualize_with_pyvis(
     height="800px",
     width="100%",
     distribution_only_connections=True,
+    exclude_filter_list_connections=False,
 ):
     """
     Create interactive network visualization with Louvain community coloring using PyVis.
@@ -26,6 +27,7 @@ def visualize_with_pyvis(
     - output_file: filename for HTML output
     - height/width: dimensions of the visualization
     - distribution_only_connections: if True, only show edges/nodes where at least one node is a distribution address
+    - exclude_filter_list_connections: if True, exclude edges where either node is in the distribution_addresses (filter list)
 
     Returns:
     - PyVis Network object (also saves HTML file)
@@ -83,6 +85,30 @@ def visualize_with_pyvis(
             f"{G_filtered.number_of_nodes()} nodes, {G_filtered.number_of_edges()} edges"
         )
 
+    # Filter to exclude connections involving filter list addresses if specified
+    if exclude_filter_list_connections and distribution_addresses:
+        # Remove edges where either node is in the filter list (distribution_addresses)
+        edges_to_remove = []
+        for source, target in G_filtered.edges():
+            if (
+                source in distribution_addresses
+                or target in distribution_addresses
+            ):
+                edges_to_remove.append((source, target))
+
+        G_filtered.remove_edges_from(edges_to_remove)
+
+        # Remove isolated nodes (nodes with no remaining edges)
+        isolated_nodes = [
+            node for node in G_filtered.nodes() if G_filtered.degree(node) == 0
+        ]
+        G_filtered.remove_nodes_from(isolated_nodes)
+
+        print(
+            f"Filtered to exclude filter-list-connected edges: "
+            f"{G_filtered.number_of_nodes()} nodes, {G_filtered.number_of_edges()} edges"
+        )
+
     # Create pyvis network with simplified interactive features
     net = Network(
         height="800px",
@@ -133,21 +159,39 @@ def visualize_with_pyvis(
 
         # Add distribution status
         if is_distribution_address:
-            title_parts.extend(
-                [
-                    "🎯 DISTRIBUTION ADDRESS",
-                    "This address is in your airdrop distribution list",
-                    "",
-                ]
-            )
+            if exclude_filter_list_connections:
+                title_parts.extend(
+                    [
+                        "❌ EXCLUDED ADDRESS (Filter List)",
+                        "This address was in the filter list and its connections are excluded",
+                        "",
+                    ]
+                )
+            else:
+                title_parts.extend(
+                    [
+                        "🎯 DISTRIBUTION ADDRESS",
+                        "This address is in your airdrop distribution list",
+                        "",
+                    ]
+                )
         else:
-            title_parts.extend(
-                [
-                    "Non-distribution address",
-                    "Connected to distribution addresses in same community",
-                    "",
-                ]
-            )
+            if exclude_filter_list_connections:
+                title_parts.extend(
+                    [
+                        "✅ Non-filter address",
+                        "This address is not in the filter list",
+                        "",
+                    ]
+                )
+            else:
+                title_parts.extend(
+                    [
+                        "Non-distribution address",
+                        "Connected to distribution addresses in same community",
+                        "",
+                    ]
+                )
 
         title_parts.extend(
             [
@@ -174,12 +218,20 @@ def visualize_with_pyvis(
 
         # Visual properties for distribution vs non-distribution addresses
         if is_distribution_address:
-            # Distribution addresses: Diamond shape, thick border, larger size
-            node_shape = "diamond"
-            border_width = 4
-            border_color = "#FF4444"  # Red border for distribution addresses
-            node_size = node_size + 5  # Make them slightly larger
-            label_text = f"🎯C{community}"  # Add target emoji
+            if exclude_filter_list_connections:
+                # Filter list addresses when excluding: Red X shape, red border
+                node_shape = "triangle"
+                border_width = 3
+                border_color = "#FF0000"  # Red border for excluded addresses
+                node_size = node_size + 3
+                label_text = f"❌C{community}"  # Add X emoji
+            else:
+                # Distribution addresses: Diamond shape, thick border, larger size
+                node_shape = "diamond"
+                border_width = 4
+                border_color = "#FF4444"  # Red border for distribution addresses
+                node_size = node_size + 5  # Make them slightly larger
+                label_text = f"🎯C{community}"  # Add target emoji
         else:
             # Non-distribution addresses: Circle shape, thin border
             node_shape = "dot"
