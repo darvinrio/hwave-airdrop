@@ -104,6 +104,55 @@ def filter_graph_by_addresses(
     return G_filtered
 
 
+def filter_nodes_by_label_and_degree(
+    G: DiGraph, label_attribute: str, min_degree: int = 2
+) -> DiGraph:
+    """
+    Filter out nodes that are not marked with a specific label and do not have more than one edge.
+    This removes low-connectivity nodes that lack important markers.
+
+    Parameters:
+    - G: NetworkX graph
+    - label_attribute: name of the node attribute to check for labels
+    - min_degree: minimum degree threshold (default 2, meaning more than one edge)
+
+    Returns:
+    - G_filtered: NetworkX graph with filtered nodes removed
+    """
+    
+    print(f"Filtering nodes by label '{label_attribute}' and minimum degree {min_degree}...")
+    print(f"Original graph: {G.number_of_nodes()} nodes, {G.number_of_edges()} edges")
+    
+    # Identify nodes to remove: those without the label AND with low degree
+    nodes_to_remove = []
+    labeled_nodes = 0
+    high_degree_nodes = 0
+    
+    for node in G.nodes():
+        has_label = G.nodes[node].get(label_attribute) is not None
+        has_sufficient_degree = G.degree(node) >= min_degree
+        
+        if has_label:
+            labeled_nodes += 1
+        if has_sufficient_degree:
+            high_degree_nodes += 1
+            
+        # Remove node if it lacks BOTH label AND sufficient degree
+        if not has_label and not has_sufficient_degree:
+            nodes_to_remove.append(node)
+    
+    # Create filtered graph
+    G_filtered = G.copy()
+    G_filtered.remove_nodes_from(nodes_to_remove)
+    
+    print(f"Nodes with label '{label_attribute}': {labeled_nodes}")
+    print(f"Nodes with degree >= {min_degree}: {high_degree_nodes}")
+    print(f"Nodes removed (no label AND low degree): {len(nodes_to_remove)}")
+    print(f"Filtered graph: {G_filtered.number_of_nodes()} nodes, {G_filtered.number_of_edges()} edges")
+    
+    return G_filtered
+
+
 def filter_graph_by_community_size(
     G: DiGraph, communities: Dict[str, int], min_size: int = 4
 ) -> Tuple[DiGraph, Dict[str, int]]:
