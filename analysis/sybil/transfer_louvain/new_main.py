@@ -26,7 +26,12 @@ dist_df = pl.read_csv(
 
 logger.info(f"filter list shape: {len(ignore_contract_list)}")
 
-df = pl.read_csv("cache/transfers/agg_transfers.csv")
+# df = pl.concat([
+#     pl.read_csv("cache/transfers/agg_transfers.csv"),
+#     pl.read_csv("cache/transfers/hype_agg_transfers.csv"),
+# ])
+df = pl.read_csv("cache/transfers/agg_transfers.csv"),
+df = pl.read_csv("cache/transfers/hype_agg_transfers.csv")
 # logger.info(f"loaded: {df.head(5)}")
 # logger.info(f"shape: {df.shape}")
 allowed_symbols = ["YT-hwHYPE", "YT-hwHLP", "hwHYPE", "hwHLP"]
@@ -34,7 +39,7 @@ df = df.filter(
     ~(pl.col("sender").is_in(ignore_contract_list)),
     ~(pl.col("receiver").is_in(ignore_contract_list)),
     # ~(pl.col("")),
-    pl.col("symbol").is_in(allowed_symbols),
+    # pl.col("symbol").is_in(allowed_symbols),
 )
 
 # weighted edges df
