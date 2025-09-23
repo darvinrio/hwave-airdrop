@@ -92,6 +92,7 @@ class ExportTests:
                 "referral_code",
                 "own_referral_code",
                 "total_referred_wave",
+                "total_referred_yt_wave",
                 "total_referred_count",
                 "referral_bonus_wave",
                 "referral_code_bonus_wave",
