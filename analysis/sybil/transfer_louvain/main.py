@@ -46,7 +46,7 @@ print("Weighted edges shape:", weighted_edges.shape)
 circular, high_out, high_in = identify_suspicious_patterns(df, weighted_edges)
 
 # Step 3: Create graph (optionally filter by minimum transaction volume)
-G = create_graph_from_polars(weighted_edges, min_weight_threshold=1000)
+G = create_graph_from_polars(weighted_edges)
 
 # Step 4: Run community detection
 communities, modularity_score = run_louvain_detection(G, resolution=1.0)

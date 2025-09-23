@@ -6,6 +6,7 @@ from analysis.sybil.transfer_louvain.graph.central import export_central_nodes_c
 from analysis.sybil.transfer_louvain.graph.filter import (
     filter_graph_by_addresses,
     filter_graph_by_community_size,
+    filter_nodes_by_label_and_degree,
 )
 from analysis.sybil.transfer_louvain.graph.create import (
     create_graph_from_polars,
@@ -66,8 +67,11 @@ G_sybil, sybil_communities = filter_graph_by_community_size(
     G_filtered, communities, min_size=SYBIL_THRESHOLD
 )
 
+G_trimmed = filter_nodes_by_label_and_degree(G_sybil, label_attribute="airdrop_recipient", min_degree=2)
+# G_trimmed = G_sybil
+
 central_nodes_df = export_central_nodes_csv(
-    G_sybil,
+    G_trimmed,
     filter_list,
     output_file="analysis/sybil/transfer_louvain/csv/central_nodes_analysis.csv",
     top_n=100,
@@ -76,7 +80,7 @@ central_nodes_df = export_central_nodes_csv(
 # G_subset =get_sample_subgraph(G, n_nodes=500)
 # print(G_subset)
 visualize(
-    G_sybil,
+    G_trimmed,
     communities=sybil_communities,
     output_file="analysis/sybil/transfer_louvain/html/graph.html",
 )
