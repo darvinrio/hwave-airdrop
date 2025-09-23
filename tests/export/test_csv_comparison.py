@@ -67,6 +67,7 @@ class CSVComparisonTests:
         self.test_row_count_differences()
         self.test_wallet_address_differences()
         self.test_allocation_differences()
+        self.test_wave_column_differences()
         self.test_sybil_differences()
         self.test_hwhype_eligibility_differences()
         self.test_summary_statistics()
@@ -272,6 +273,94 @@ class CSVComparisonTests:
 
         except Exception as e:
             self.log_error("Allocation Differences", f"Failed to compare allocations: {e}")
+
+    def test_wave_column_differences(self):
+        """Test wave-based column differences (defi_wave, referral_bonus_wave, etc.) using both implementations."""
+        try:
+            current_df = pl.read_csv(self.current_csv, infer_schema_length=0)
+            backup_df = pl.read_csv(self.backup_csv, infer_schema_length=0)
+
+            # Focus on addresses present in both files
+            merged = current_df.join(
+                backup_df.select(["wallet_address", "defi_wave", "referral_bonus_wave", 
+                                 "referral_code_bonus_wave", "community_bonus_wave", "total_wave"]),
+                on="wallet_address",
+                suffix="_backup"
+            )
+
+            wave_columns = [
+                ("defi_wave", "DeFi Wave"),
+                ("referral_bonus_wave", "Referral Bonus Wave"),
+                ("referral_code_bonus_wave", "Referral Code Bonus Wave"),
+                ("community_bonus_wave", "Community Bonus Wave"),
+                ("total_wave", "Total Wave"),
+            ]
+
+            for col, test_name in wave_columns:
+                current_col = col
+                backup_col = f"{col}_backup"
+
+                # Calculate differences using both methods
+                # Method 1: Polars with Decimal(None, 6) for floating point precision
+                diff_df = merged.with_columns([
+                    (pl.col(current_col).cast(pl.Decimal(None, 6)) - 
+                     pl.col(backup_col).cast(pl.Decimal(None, 6))).alias("diff")
+                ])
+
+                polars_total_diff = diff_df.select("diff").sum().item()
+                polars_total_diff_float = float(polars_total_diff)
+
+                # Method 2: Python operations with float
+                current_values = merged.select(current_col).to_series().to_list()
+                backup_values = merged.select(backup_col).to_series().to_list()
+                python_total_diff = sum(float(c or 0) - float(b or 0) for c, b in zip(current_values, backup_values))
+
+                # Both methods should be close (within floating point precision)
+                if abs(polars_total_diff_float - python_total_diff) > 1e-6:
+                    self.log_error(
+                        f"{test_name} Consistency",
+                        f"Polars diff ({polars_total_diff_float}) != Python diff ({python_total_diff}) (diff: {abs(polars_total_diff_float - python_total_diff)})"
+                    )
+
+                # Count non-zero differences (with tolerance for floating point precision)
+                non_zero_diffs = sum(1 for c, b in zip(current_values, backup_values) 
+                                   if abs(float(c or 0) - float(b or 0)) > 1e-10)
+
+                if abs(python_total_diff) < 1e-6:
+                    self.log_pass(f"{test_name} - No significant differences")
+                else:
+                    self.log_warning(
+                        test_name, 
+                        f"Net change: {python_total_diff:+,.6f} WAVE ({non_zero_diffs:,} addresses changed)"
+                    )
+
+                # Find addresses with largest changes
+                if non_zero_diffs > 0:
+                    diff_data = [
+                        {
+                            "address": addr,
+                            "current": float(c or 0),
+                            "backup": float(b or 0),
+                            "diff": float(c or 0) - float(b or 0)
+                        }
+                        for addr, c, b in zip(
+                            merged.select("wallet_address").to_series().to_list(),
+                            current_values,
+                            backup_values
+                        )
+                        if abs(float(c or 0) - float(b or 0)) > 1e-10
+                    ]
+
+                    # Sort by absolute difference
+                    diff_data.sort(key=lambda x: abs(x["diff"]), reverse=True)
+                    
+                    if len(diff_data) > 0:
+                        print(f"    Top 3 changes for {test_name}:")
+                        for i, item in enumerate(diff_data[:3]):
+                            print(f"      {i+1}. {item['address'][:10]}... {item['diff']:+,.6f} WAVE")
+
+        except Exception as e:
+            self.log_error("Wave Column Differences", f"Failed to compare wave columns: {e}")
 
     def test_sybil_differences(self):
         """Test sybil flag differences between files."""
