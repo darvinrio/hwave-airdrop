@@ -2,7 +2,7 @@
 """
 CSV Comparison Test Suite
 
-Compares current CSV (export/final_distributed_summary.csv) with 
+Compares current CSV (export/final_distributed_summary.csv) with
 backup CSV (export/backup/final_distributed_summary.csv) to identify
 differences in allocations and data integrity.
 
@@ -133,9 +133,15 @@ class CSVComparisonTests:
             if diff == 0:
                 self.log_pass(f"Row Count - {current_count:,} rows (no change)")
             elif diff > 0:
-                self.log_warning("Row Count", f"Current has {diff:,} more rows ({current_count:,} vs {backup_count:,})")
+                self.log_warning(
+                    "Row Count",
+                    f"Current has {diff:,} more rows ({current_count:,} vs {backup_count:,})",
+                )
             else:
-                self.log_warning("Row Count", f"Current has {abs(diff):,} fewer rows ({current_count:,} vs {backup_count:,})")
+                self.log_warning(
+                    "Row Count",
+                    f"Current has {abs(diff):,} fewer rows ({current_count:,} vs {backup_count:,})",
+                )
 
         except Exception as e:
             self.log_error("Row Count", f"Failed to compare row counts: {e}")
@@ -146,29 +152,42 @@ class CSVComparisonTests:
             current_df = pl.read_csv(self.current_csv, infer_schema_length=0)
             backup_df = pl.read_csv(self.backup_csv, infer_schema_length=0)
 
-            current_addresses = set(current_df.select("wallet_address").to_series().to_list())
-            backup_addresses = set(backup_df.select("wallet_address").to_series().to_list())
+            current_addresses = set(
+                current_df.select("wallet_address").to_series().to_list()
+            )
+            backup_addresses = set(
+                backup_df.select("wallet_address").to_series().to_list()
+            )
 
             only_in_current = current_addresses - backup_addresses
             only_in_backup = backup_addresses - current_addresses
             common_addresses = current_addresses & backup_addresses
 
             if only_in_current:
-                self.log_warning("New Addresses", f"{len(only_in_current)} addresses only in current")
+                self.log_warning(
+                    "New Addresses", f"{len(only_in_current)} addresses only in current"
+                )
                 if len(only_in_current) <= 5:
                     sample = list(only_in_current)[:5]
                     print(f"    Sample: {sample}")
 
             if only_in_backup:
-                self.log_warning("Removed Addresses", f"{len(only_in_backup)} addresses only in backup")
+                self.log_warning(
+                    "Removed Addresses",
+                    f"{len(only_in_backup)} addresses only in backup",
+                )
                 if len(only_in_backup) <= 5:
                     sample = list(only_in_backup)[:5]
                     print(f"    Sample: {sample}")
 
             if not only_in_current and not only_in_backup:
-                self.log_pass(f"Address Set - {len(common_addresses):,} addresses (no changes)")
+                self.log_pass(
+                    f"Address Set - {len(common_addresses):,} addresses (no changes)"
+                )
             else:
-                self.log_pass(f"Common Addresses - {len(common_addresses):,} addresses in both files")
+                self.log_pass(
+                    f"Common Addresses - {len(common_addresses):,} addresses in both files"
+                )
 
         except Exception as e:
             self.log_error("Address Differences", f"Failed to compare addresses: {e}")
@@ -188,10 +207,17 @@ class CSVComparisonTests:
 
             # Join on wallet address for comparison
             merged = current_df.join(
-                backup_df.select(["wallet_address", "defi_hwave_wei", "hwhype_bonus_hwave_wei", 
-                                 "referral_bonus_hwave_wei", "total_hwave_wei"]),
+                backup_df.select(
+                    [
+                        "wallet_address",
+                        "defi_hwave_wei",
+                        "hwhype_bonus_hwave_wei",
+                        "referral_bonus_hwave_wei",
+                        "total_hwave_wei",
+                    ]
+                ),
                 on="wallet_address",
-                suffix="_backup"
+                suffix="_backup",
             )
 
             wei_columns = [
@@ -207,10 +233,14 @@ class CSVComparisonTests:
 
                 # Calculate differences using both methods
                 # Method 1: Polars with Decimal
-                diff_df = merged.with_columns([
-                    (pl.col(current_col).cast(pl.Decimal(38, 0)) - 
-                     pl.col(backup_col).cast(pl.Decimal(38, 0))).alias("diff")
-                ])
+                diff_df = merged.with_columns(
+                    [
+                        (
+                            pl.col(current_col).cast(pl.Decimal(38, 0))
+                            - pl.col(backup_col).cast(pl.Decimal(38, 0))
+                        ).alias("diff")
+                    ]
+                )
 
                 polars_total_diff = diff_df.select("diff").sum().item()
                 polars_total_diff_int = int(polars_total_diff)
@@ -218,17 +248,21 @@ class CSVComparisonTests:
                 # Method 2: Python operations
                 current_values = merged.select(current_col).to_series().to_list()
                 backup_values = merged.select(backup_col).to_series().to_list()
-                python_total_diff = sum(int(c) - int(b) for c, b in zip(current_values, backup_values))
+                python_total_diff = sum(
+                    int(c) - int(b) for c, b in zip(current_values, backup_values)
+                )
 
                 # Both methods should agree
                 if polars_total_diff_int != python_total_diff:
                     self.log_error(
                         f"{test_name} Consistency",
-                        f"Polars diff ({polars_total_diff_int}) != Python diff ({python_total_diff})"
+                        f"Polars diff ({polars_total_diff_int}) != Python diff ({python_total_diff})",
                     )
 
                 # Count non-zero differences
-                non_zero_diffs = sum(1 for c, b in zip(current_values, backup_values) if int(c) != int(b))
+                non_zero_diffs = sum(
+                    1 for c, b in zip(current_values, backup_values) if int(c) != int(b)
+                )
 
                 if python_total_diff == 0:
                     self.log_pass(f"{test_name} - No differences")
@@ -237,13 +271,13 @@ class CSVComparisonTests:
                     hwave_diff = python_total_diff / 10**18
                     if abs(hwave_diff) >= 1:
                         self.log_warning(
-                            test_name, 
-                            f"Net change: {hwave_diff:+,.6f} HWAVE ({non_zero_diffs:,} addresses changed)"
+                            test_name,
+                            f"Net change: {hwave_diff:+,.6f} HWAVE ({non_zero_diffs:,} addresses changed)",
                         )
                     else:
                         self.log_warning(
-                            test_name, 
-                            f"Net change: {python_total_diff:+,} wei ({non_zero_diffs:,} addresses changed)"
+                            test_name,
+                            f"Net change: {python_total_diff:+,} wei ({non_zero_diffs:,} addresses changed)",
                         )
 
                 # Find addresses with largest changes
@@ -253,26 +287,30 @@ class CSVComparisonTests:
                             "address": addr,
                             "current": int(c),
                             "backup": int(b),
-                            "diff": int(c) - int(b)
+                            "diff": int(c) - int(b),
                         }
                         for addr, c, b in zip(
                             merged.select("wallet_address").to_series().to_list(),
                             current_values,
-                            backup_values
+                            backup_values,
                         )
                         if int(c) != int(b)
                     ]
 
                     # Sort by absolute difference
                     diff_data.sort(key=lambda x: abs(x["diff"]), reverse=True)
-                    
+
                     print(f"    Top 3 changes for {test_name}:")
                     for i, item in enumerate(diff_data[:3]):
                         diff_hwave = item["diff"] / 10**18
-                        print(f"      {i+1}. {item['address'][:10]}... {diff_hwave:+,.6f} HWAVE")
+                        print(
+                            f"      {i+1}. {item['address'][:10]}... {diff_hwave:+,.6f} HWAVE"
+                        )
 
         except Exception as e:
-            self.log_error("Allocation Differences", f"Failed to compare allocations: {e}")
+            self.log_error(
+                "Allocation Differences", f"Failed to compare allocations: {e}"
+            )
 
     def test_wave_column_differences(self):
         """Test wave-based column differences (defi_wave, referral_bonus_wave, etc.) using both implementations."""
@@ -282,10 +320,18 @@ class CSVComparisonTests:
 
             # Focus on addresses present in both files
             merged = current_df.join(
-                backup_df.select(["wallet_address", "defi_wave", "referral_bonus_wave", 
-                                 "referral_code_bonus_wave", "community_bonus_wave", "total_wave"]),
+                backup_df.select(
+                    [
+                        "wallet_address",
+                        "defi_wave",
+                        "referral_bonus_wave",
+                        "referral_code_bonus_wave",
+                        "community_bonus_wave",
+                        "total_wave",
+                    ]
+                ),
                 on="wallet_address",
-                suffix="_backup"
+                suffix="_backup",
             )
 
             wave_columns = [
@@ -302,10 +348,14 @@ class CSVComparisonTests:
 
                 # Calculate differences using both methods
                 # Method 1: Polars with Decimal(None, 6) for floating point precision
-                diff_df = merged.with_columns([
-                    (pl.col(current_col).cast(pl.Decimal(None, 6)) - 
-                     pl.col(backup_col).cast(pl.Decimal(None, 6))).alias("diff")
-                ])
+                diff_df = merged.with_columns(
+                    [
+                        (
+                            pl.col(current_col).cast(pl.Decimal(None, 6))
+                            - pl.col(backup_col).cast(pl.Decimal(None, 6))
+                        ).alias("diff")
+                    ]
+                )
 
                 polars_total_diff = diff_df.select("diff").sum().item()
                 polars_total_diff_float = float(polars_total_diff)
@@ -313,25 +363,31 @@ class CSVComparisonTests:
                 # Method 2: Python operations with float
                 current_values = merged.select(current_col).to_series().to_list()
                 backup_values = merged.select(backup_col).to_series().to_list()
-                python_total_diff = sum(float(c or 0) - float(b or 0) for c, b in zip(current_values, backup_values))
+                python_total_diff = sum(
+                    float(c or 0) - float(b or 0)
+                    for c, b in zip(current_values, backup_values)
+                )
 
                 # Both methods should be close (within floating point precision)
                 if abs(polars_total_diff_float - python_total_diff) > 1e-6:
                     self.log_error(
                         f"{test_name} Consistency",
-                        f"Polars diff ({polars_total_diff_float}) != Python diff ({python_total_diff}) (diff: {abs(polars_total_diff_float - python_total_diff)})"
+                        f"Polars diff ({polars_total_diff_float}) != Python diff ({python_total_diff}) (diff: {abs(polars_total_diff_float - python_total_diff)})",
                     )
 
                 # Count non-zero differences (with tolerance for floating point precision)
-                non_zero_diffs = sum(1 for c, b in zip(current_values, backup_values) 
-                                   if abs(float(c or 0) - float(b or 0)) > 1e-10)
+                non_zero_diffs = sum(
+                    1
+                    for c, b in zip(current_values, backup_values)
+                    if abs(float(c or 0) - float(b or 0)) > 1e-10
+                )
 
                 if abs(python_total_diff) < 1e-6:
                     self.log_pass(f"{test_name} - No significant differences")
                 else:
                     self.log_warning(
-                        test_name, 
-                        f"Net change: {python_total_diff:+,.6f} WAVE ({non_zero_diffs:,} addresses changed)"
+                        test_name,
+                        f"Net change: {python_total_diff:+,.6f} WAVE ({non_zero_diffs:,} addresses changed)",
                     )
 
                 # Find addresses with largest changes
@@ -341,26 +397,30 @@ class CSVComparisonTests:
                             "address": addr,
                             "current": float(c or 0),
                             "backup": float(b or 0),
-                            "diff": float(c or 0) - float(b or 0)
+                            "diff": float(c or 0) - float(b or 0),
                         }
                         for addr, c, b in zip(
                             merged.select("wallet_address").to_series().to_list(),
                             current_values,
-                            backup_values
+                            backup_values,
                         )
                         if abs(float(c or 0) - float(b or 0)) > 1e-10
                     ]
 
                     # Sort by absolute difference
                     diff_data.sort(key=lambda x: abs(x["diff"]), reverse=True)
-                    
+
                     if len(diff_data) > 0:
                         print(f"    Top 3 changes for {test_name}:")
                         for i, item in enumerate(diff_data[:3]):
-                            print(f"      {i+1}. {item['address'][:10]}... {item['diff']:+,.6f} WAVE")
+                            print(
+                                f"      {i+1}. {item['address'][:10]}... {item['diff']:+,.6f} WAVE"
+                            )
 
         except Exception as e:
-            self.log_error("Wave Column Differences", f"Failed to compare wave columns: {e}")
+            self.log_error(
+                "Wave Column Differences", f"Failed to compare wave columns: {e}"
+            )
 
     def test_sybil_differences(self):
         """Test sybil flag differences between files."""
@@ -372,7 +432,7 @@ class CSVComparisonTests:
             merged = current_df.join(
                 backup_df.select(["wallet_address", "is_sybil"]),
                 on="wallet_address",
-                suffix="_backup"
+                suffix="_backup",
             )
 
             # Find differences in sybil status
@@ -384,16 +444,18 @@ class CSVComparisonTests:
                 self.log_pass("Sybil Status - No changes")
             else:
                 newly_sybil = sybil_changes.filter(
-                    (pl.col("is_sybil") == "true") & (pl.col("is_sybil_backup") == "false")
+                    (pl.col("is_sybil") == "true")
+                    & (pl.col("is_sybil_backup") == "false")
                 ).height
 
                 no_longer_sybil = sybil_changes.filter(
-                    (pl.col("is_sybil") == "false") & (pl.col("is_sybil_backup") == "true")
+                    (pl.col("is_sybil") == "false")
+                    & (pl.col("is_sybil_backup") == "true")
                 ).height
 
                 self.log_warning(
                     "Sybil Status",
-                    f"{sybil_changes.height} changes: {newly_sybil} newly marked, {no_longer_sybil} unmarked"
+                    f"{sybil_changes.height} changes: {newly_sybil} newly marked, {no_longer_sybil} unmarked",
                 )
 
         except Exception as e:
@@ -409,34 +471,37 @@ class CSVComparisonTests:
             merged = current_df.join(
                 backup_df.select(["wallet_address", "hwhype_bonus_eligibility"]),
                 on="wallet_address",
-                suffix="_backup"
+                suffix="_backup",
             )
 
             # Find differences in HWHYPE eligibility
             eligibility_changes = merged.filter(
-                pl.col("hwhype_bonus_eligibility") != pl.col("hwhype_bonus_eligibility_backup")
+                pl.col("hwhype_bonus_eligibility")
+                != pl.col("hwhype_bonus_eligibility_backup")
             )
 
             if eligibility_changes.height == 0:
                 self.log_pass("HWHYPE Eligibility - No changes")
             else:
                 newly_eligible = eligibility_changes.filter(
-                    (pl.col("hwhype_bonus_eligibility") == "true") & 
-                    (pl.col("hwhype_bonus_eligibility_backup") == "false")
+                    (pl.col("hwhype_bonus_eligibility") == "true")
+                    & (pl.col("hwhype_bonus_eligibility_backup") == "false")
                 ).height
 
                 no_longer_eligible = eligibility_changes.filter(
-                    (pl.col("hwhype_bonus_eligibility") == "false") & 
-                    (pl.col("hwhype_bonus_eligibility_backup") == "true")
+                    (pl.col("hwhype_bonus_eligibility") == "false")
+                    & (pl.col("hwhype_bonus_eligibility_backup") == "true")
                 ).height
 
                 self.log_warning(
                     "HWHYPE Eligibility",
-                    f"{eligibility_changes.height} changes: {newly_eligible} newly eligible, {no_longer_eligible} no longer eligible"
+                    f"{eligibility_changes.height} changes: {newly_eligible} newly eligible, {no_longer_eligible} no longer eligible",
                 )
 
         except Exception as e:
-            self.log_error("HWHYPE Eligibility", f"Failed to compare HWHYPE eligibility: {e}")
+            self.log_error(
+                "HWHYPE Eligibility", f"Failed to compare HWHYPE eligibility: {e}"
+            )
 
     def test_summary_statistics(self):
         """Test summary statistics comparison using both implementations."""
@@ -457,24 +522,32 @@ class CSVComparisonTests:
 
             for col, description in wei_columns:
                 # Method 1: Polars with Decimal
-                current_total_polars = current_df.select(pl.col(col).cast(pl.Decimal(38, 0)).sum()).item()
-                backup_total_polars = backup_df.select(pl.col(col).cast(pl.Decimal(38, 0)).sum()).item()
+                current_total_polars = current_df.select(
+                    pl.col(col).cast(pl.Decimal(38, 0)).sum()
+                ).item()
+                backup_total_polars = backup_df.select(
+                    pl.col(col).cast(pl.Decimal(38, 0)).sum()
+                ).item()
 
                 # Method 2: Python operations
-                current_total_python = sum(int(x) for x in current_df.select(col).to_series().to_list())
-                backup_total_python = sum(int(x) for x in backup_df.select(col).to_series().to_list())
+                current_total_python = sum(
+                    int(x) for x in current_df.select(col).to_series().to_list()
+                )
+                backup_total_python = sum(
+                    int(x) for x in backup_df.select(col).to_series().to_list()
+                )
 
                 # Verify consistency
                 if int(current_total_polars) != current_total_python:
                     self.log_error(
                         f"{description} Current Consistency",
-                        f"Polars ({int(current_total_polars)}) != Python ({current_total_python})"
+                        f"Polars ({int(current_total_polars)}) != Python ({current_total_python})",
                     )
 
                 if int(backup_total_polars) != backup_total_python:
                     self.log_error(
                         f"{description} Backup Consistency",
-                        f"Polars ({int(backup_total_polars)}) != Python ({backup_total_python})"
+                        f"Polars ({int(backup_total_polars)}) != Python ({backup_total_python})",
                     )
 
                 # Calculate difference
