@@ -13,9 +13,9 @@ DECIMAL_PRECISION = 6
 # TEST_WALLET = "0x5d47e5d242a8f66a6286b0a2353868875f5d6068".lower()
 # TEST_WALLET = "0x0F4f392E7Bf4be9fe6cC1B70120af1cF353e9747".lower()
 # TEST_WALLET = "0x38e481367e0c50f4166ad2a1c9fde0e3c662cfba".lower()
-TEST_WALLET = "0xaF7FD67AE6B3E25F83291D5600fBe3B776EEa4d3".lower()
+TEST_WALLET = "0x2b5d00556e85323c363fd48325f38f718ce1642b".lower()
 
-THRESHOLD = 0.000001
+THRESHOLD = 0.000000
 MAJOR_DIFF_THRESHOLD = 0.0001  # Consider differences > 1000 points as "major"
 OUTPUT_DIR = "logs/point_comparison_logs"
 TOTAL_ONLY = True  # Set to True to compare only total wave differences
@@ -69,10 +69,10 @@ def load_and_process_data():
 
     # Process Callan
     cal_cols = [
-        "baseWave",
+        "adjustedBasePoints",
         "communityBonus",
-        "referrerBonus",
-        "referralCodeBonus",
+        "referrerPointsBonus",
+        "codeUsagePointsBonus",
         "flatBonus",
     ]
     callan_processed = (
@@ -80,7 +80,7 @@ def load_and_process_data():
         .with_columns(pl.sum_horizontal(cal_cols).alias("total_wave_points"))
         .select(
             pl.col("account").str.to_lowercase().alias("wallet"),
-            pl.col("baseWave").alias("defi_wave_points"),
+            pl.col("adjustedBasePoints").alias("defi_wave_points"),
             pl.col("total_wave_points"),
         )
         .filter(pl.col("total_wave_points") > 0)  # Exclude zero allocations
