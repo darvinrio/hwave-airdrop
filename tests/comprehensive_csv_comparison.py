@@ -14,6 +14,7 @@ import os
 import shutil
 from pathlib import Path
 from datetime import datetime
+from decimal import Decimal
 import polars as pl
 
 # Add the project root to the path
@@ -22,6 +23,7 @@ sys.path.insert(0, str(project_root))
 
 # Configuration
 OUTPUT_DIR = "logs/comprehensive_comparison"
+DECIMAL_PRECISION = 6  # Following config.py
 
 
 def setup_output_dir():
@@ -47,7 +49,7 @@ def analyze_comprehensive_differences():
     
     export_dir = project_root / "export"
     current_csv = export_dir / "final_distributed_summary.csv"
-    backup_csv = export_dir / "backup" / "final_distributed_summary.csv"
+    backup_csv = export_dir / "backup" / "final_distributed_summary_1.csv"
 
     analysis_header = f"""COMPREHENSIVE CSV COMPARISON ANALYSIS
 {'=' * 60}
@@ -122,7 +124,7 @@ Total unique addresses:          {len(current_addresses | backup_addresses):,}
         new_summary = "🆕 NEW ADDRESSES:\n"
         for addr in only_in_current:
             addr_data = current_df.filter(pl.col("wallet_address") == addr).to_dicts()[0]
-            total_hwave = int(addr_data["total_hwave_wei"]) / 10**18
+            total_hwave = Decimal(addr_data["total_hwave_wei"]) / Decimal(10**18)
             line = f"  • {addr}: {total_hwave:.6f} HWAVE total\n"
             new_summary += line
             new_addresses_content += f"Wallet: {addr}\n  Total HWAVE: {total_hwave:.6f}\n  Total Wei: {addr_data['total_hwave_wei']}\n\n"
@@ -136,7 +138,7 @@ Total unique addresses:          {len(current_addresses | backup_addresses):,}
         removed_summary = "🗑️  REMOVED ADDRESSES:\n"
         for addr in only_in_backup:
             addr_data = backup_df.filter(pl.col("wallet_address") == addr).to_dicts()[0]
-            total_hwave = int(addr_data["total_hwave_wei"]) / 10**18
+            total_hwave = Decimal(addr_data["total_hwave_wei"]) / Decimal(10**18)
             line = f"  • {addr}: {total_hwave:.6f} HWAVE total\n"
             removed_summary += line
             removed_addresses_content += f"Wallet: {addr}\n  Total HWAVE: {total_hwave:.6f}\n  Total Wei: {addr_data['total_hwave_wei']}\n\n"
@@ -204,10 +206,10 @@ Change rate:                     {(changed_addresses.height / merged.height) * 1
         
         for i, row in enumerate(top_changes.to_dicts(), 1):
             addr = row["wallet_address"]
-            defi_diff = int(row["defi_diff"]) / 10**18
-            hwhype_diff = int(row["hwhype_diff"]) / 10**18
-            referral_diff = int(row["referral_diff"]) / 10**18
-            total_diff = int(row["total_diff"]) / 10**18
+            defi_diff = Decimal(str(row["defi_diff"])) / Decimal(10**18)
+            hwhype_diff = Decimal(str(row["hwhype_diff"])) / Decimal(10**18)
+            referral_diff = Decimal(str(row["referral_diff"])) / Decimal(10**18)
+            total_diff = Decimal(str(row["total_diff"])) / Decimal(10**18)
 
             change_detail = f"  {i:2d}. {addr}\n      HWAVE Total:     {total_diff:+15.6f} HWAVE\n"
             top_changes_content += f"#{i} - {addr}\n  HWAVE Total Change: {total_diff:+15.6f} HWAVE\n"
@@ -238,20 +240,20 @@ Change rate:                     {(changed_addresses.height / merged.height) * 1
         net_changes_content = f"NET CHANGES SUMMARY\n{'=' * 30}\n\n"
         net_changes_summary = "💰 NET CHANGES SUMMARY:\n"
         net_changes_summary += f"  HWAVE (wei-based):\n"
-        net_changes_summary += f"    • DeFi Allocation:    {int(total_defi_change) / 10**18:+.6f} HWAVE\n"
-        net_changes_summary += f"    • HWHYPE Bonus:       {int(total_hwhype_change) / 10**18:+.6f} HWAVE\n"
-        net_changes_summary += f"    • Referral Bonus:     {int(total_referral_change) / 10**18:+.6f} HWAVE\n"
-        net_changes_summary += f"    • Total Change:       {int(total_overall_change) / 10**18:+.6f} HWAVE\n"
+        net_changes_summary += f"    • DeFi Allocation:    {Decimal(str(total_defi_change)) / Decimal(10**18):+.6f} HWAVE\n"
+        net_changes_summary += f"    • HWHYPE Bonus:       {Decimal(str(total_hwhype_change)) / Decimal(10**18):+.6f} HWAVE\n"
+        net_changes_summary += f"    • Referral Bonus:     {Decimal(str(total_referral_change)) / Decimal(10**18):+.6f} HWAVE\n"
+        net_changes_summary += f"    • Total Change:       {Decimal(str(total_overall_change)) / Decimal(10**18):+.6f} HWAVE\n"
 
-        net_changes_content += f"DeFi Allocation Change:    {int(total_defi_change) / 10**18:+.6f} HWAVE\n"
-        net_changes_content += f"HWHYPE Bonus Change:       {int(total_hwhype_change) / 10**18:+.6f} HWAVE\n"
-        net_changes_content += f"Referral Bonus Change:     {int(total_referral_change) / 10**18:+.6f} HWAVE\n"
-        net_changes_content += f"Total Net Change:          {int(total_overall_change) / 10**18:+.6f} HWAVE\n\n"
+        net_changes_content += f"DeFi Allocation Change:    {Decimal(str(total_defi_change)) / Decimal(10**18):+.6f} HWAVE\n"
+        net_changes_content += f"HWHYPE Bonus Change:       {Decimal(str(total_hwhype_change)) / Decimal(10**18):+.6f} HWAVE\n"
+        net_changes_content += f"Referral Bonus Change:     {Decimal(str(total_referral_change)) / Decimal(10**18):+.6f} HWAVE\n"
+        net_changes_content += f"Total Net Change:          {Decimal(str(total_overall_change)) / Decimal(10**18):+.6f} HWAVE\n\n"
         net_changes_content += f"Raw Wei Values:\n"
-        net_changes_content += f"DeFi Change Wei:    {int(total_defi_change)}\n"
-        net_changes_content += f"HWHYPE Change Wei:  {int(total_hwhype_change)}\n"
-        net_changes_content += f"Referral Change Wei: {int(total_referral_change)}\n"
-        net_changes_content += f"Total Change Wei:   {int(total_overall_change)}\n"
+        net_changes_content += f"DeFi Change Wei:    {str(total_defi_change)}\n"
+        net_changes_content += f"HWHYPE Change Wei:  {str(total_hwhype_change)}\n"
+        net_changes_content += f"Referral Change Wei: {str(total_referral_change)}\n"
+        net_changes_content += f"Total Change Wei:   {str(total_overall_change)}\n"
 
         print(net_changes_summary)
         log_to_file("net_changes.txt", net_changes_content)
@@ -349,7 +351,9 @@ def analyze_wave_precision(current_df, backup_df):
                 addr = addr_data["wallet_address"]
                 current_val = addr_data[current_col]
                 backup_val = addr_data[backup_col]
-                diff = float(current_val or 0) - float(backup_val or 0)
+                current_decimal = Decimal(str(current_val or 0))
+                backup_decimal = Decimal(str(backup_val or 0))
+                diff = current_decimal - backup_decimal
                 diff_detail += f"       {addr[:10]}... Current: {current_val}, Backup: {backup_val} (diff: {diff:+.10f})\n"
             
             # Log all differences to file
@@ -357,7 +361,9 @@ def analyze_wave_precision(current_df, backup_df):
                 addr = addr_data["wallet_address"]
                 current_val = addr_data[current_col]
                 backup_val = addr_data[backup_col]
-                diff = float(current_val or 0) - float(backup_val or 0)
+                current_decimal = Decimal(str(current_val or 0))
+                backup_decimal = Decimal(str(backup_val or 0))
+                diff = current_decimal - backup_decimal
                 diff_file_content += f"Wallet: {addr}\n  Current: {current_val}\n  Backup:  {backup_val}\n  Diff:    {diff:+.10f}\n\n"
             
             console_output += diff_detail
@@ -432,7 +438,9 @@ def analyze_wave_precision(current_df, backup_df):
                 current_val = row[col]
                 backup_val = row[f"{col}_backup"]
                 if str(current_val) != str(backup_val):
-                    diff = float(current_val or 0) - float(backup_val or 0)
+                    current_decimal = Decimal(str(current_val or 0))
+                    backup_decimal = Decimal(str(backup_val or 0))
+                    diff = current_decimal - backup_decimal
                     non_perfect_details += f"  {desc}: {current_val} vs {backup_val} (diff: {diff:+.10f})\n"
             non_perfect_details += "\n"
         
