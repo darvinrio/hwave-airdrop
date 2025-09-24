@@ -49,7 +49,7 @@ def analyze_comprehensive_differences():
     
     export_dir = project_root / "export"
     current_csv = export_dir / "final_distributed_summary.csv"
-    backup_csv = export_dir / "backup" / "final_distributed_summary_1.csv"
+    backup_csv = export_dir / "backup" / "final_distributed_summary.csv"
 
     analysis_header = f"""COMPREHENSIVE CSV COMPARISON ANALYSIS
 {'=' * 60}
