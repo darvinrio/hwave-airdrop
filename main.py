@@ -190,7 +190,10 @@ df_with_ref_bonus = df_with_hwhype_eligible.join(
     pl.col("top100_referral_bonus_wave")
     .fill_null(0.0)
     .alias("top100_referral_bonus_wave"),
-)
+).rename({
+    "referral_rank": "pre_sybil_referral_rank",
+    "referral_rank_right": "referral_rank",
+})
 df_with_ref_bonus.write_csv("output/8_final_with_referral_bonus.csv")
 
 # linear distribution on wave points
