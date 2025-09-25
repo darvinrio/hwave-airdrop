@@ -75,7 +75,7 @@ def export_pendle_csv(df: pl.DataFrame) -> None:
     filtered_df = df.filter(pl.col("protocol_id").is_in(protocols)).select(
         "wallet_address", "protocol_id", "sub_protocol_id", "wave"
     )
-    filtered_df.sort("wallet_address", "protocol_id").write_csv(
+    filtered_df.sort("wallet_address", "protocol_id", "sub_protocol_id").write_csv(
         "export/pendle_points.csv"
     )
 
