@@ -87,4 +87,6 @@ def calculate_top100_points(df_with_referrals: pl.DataFrame) -> pl.DataFrame:
     # top100_df.write_csv("top100_referral_bonus.csv")
     top100_df.write_csv("output/8b_referral_bonus.csv")
 
-    return top100_df.select(["wallet_address", "referral_rank", "top100_referral_bonus_wave"])
+    return top100_df.select(
+        ["wallet_address", "referral_rank", "top100_referral_bonus_wave"]
+    )
