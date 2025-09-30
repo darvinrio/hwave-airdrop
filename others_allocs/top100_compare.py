@@ -16,7 +16,7 @@ from datetime import datetime
 import argparse
 
 # Comparison thresholds
-POINTS_THRESHOLD = 0.000001  # Points difference threshold for significant differences
+POINTS_THRESHOLD = 0.0000000  # Points difference threshold for significant differences
 ALLOCATION_THRESHOLD = 1e18  # Wei threshold for significant differences (1 HWAVE)
 
 
@@ -59,7 +59,7 @@ class Top100Comparison:
             print(f"✅ Loaded Yonas data: {df.height:,} wallets")
 
             # Filter to only top 100 referral bonus addresses (non-zero top100_referral_bonus_wave)
-            df = df.filter(pl.col("top100_referral_bonus_wave").cast(pl.Float64) > 0)
+            df = df.filter(pl.col("top100_referral_bonus_wave").cast(pl.Decimal(None, 6)) > 0)
             print(
                 f"✅ Filtered to top 100 referral bonus addresses: {df.height:,} wallets"
             )
@@ -69,7 +69,7 @@ class Top100Comparison:
                 [
                     pl.col("wallet_address").str.to_lowercase().alias("wallet"),
                     pl.col("top100_referral_bonus_wave")
-                    .cast(pl.Float64)
+                    .cast(pl.Decimal(None, 6))
                     .alias("yonas_points"),
                     pl.col("referral_bonus_hwave_wei")
                     .cast(pl.Decimal(None, 0))  # Use Decimal to handle large integers
@@ -90,7 +90,7 @@ class Top100Comparison:
                 "others_allocs/src/callan_top100.csv",
                 schema_overrides={
                     "poolAllocation": pl.Decimal(None, 0),
-                    "cappedPoints": pl.Float64,
+                    "cappedPoints": pl.Decimal(None, 6),
                     "address": pl.Utf8,
                 },
             )
@@ -100,7 +100,7 @@ class Top100Comparison:
             df = df.select(
                 [
                     pl.col("address").str.to_lowercase().alias("wallet"),
-                    pl.col("cappedPoints").cast(pl.Float64).alias("callan_points"),
+                    pl.col("cappedPoints").cast(pl.Decimal(None, 6)).alias("callan_points"),
                     pl.col("poolAllocation")
                     .cast(pl.Decimal(None, 0))
                     .alias("callan_allocation"),
@@ -120,7 +120,7 @@ class Top100Comparison:
                 "others_allocs/src/nam_top_100.csv",
                 schema_overrides={
                     "referral_bonus_top100_allocation": pl.Utf8,  # Read as string to avoid overflow
-                    "referral_bonus_top100_points": pl.Float64,
+                    "referral_bonus_top100_points": pl.Decimal(None, 6),
                     "address": pl.Utf8,
                 },
             )
@@ -132,7 +132,7 @@ class Top100Comparison:
                 [
                     pl.col("address").str.to_lowercase().alias("wallet"),
                     pl.col("referral_bonus_top100_points")
-                    .cast(pl.Float64)
+                    .cast(pl.Decimal(None, 6))
                     .alias("nam_points"),
                     (
                         pl.col("referral_bonus_top100_allocation").cast(
@@ -332,7 +332,7 @@ Common Addresses (all 3): {len(common_wallets):,} addresses
         elif self.comparison_mode == "allocations":
             merged = merged.sort("abs_allocation_diff", descending=True)
             significant_diffs = merged.filter(
-                pl.col("abs_allocation_diff") > ALLOCATION_THRESHOLD
+                pl.col("abs_allocation_diff") > pl.lit(ALLOCATION_THRESHOLD).cast(pl.Decimal(None, 0))
             )
         else:  # both
             merged = merged.sort("abs_allocation_diff", descending=True)
