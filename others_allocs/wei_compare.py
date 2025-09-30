@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 # Configuration
-TEST_WALLET = "0x71ff17eac3cc12b2bdfdbbad8d8575acaab67af2".lower()
+TEST_WALLET = "0xaf7fd67ae6b3e25f83291d5600fbe3b776eea4d3".lower()
 THRESHOLD = 0.0001  # Threshold for considering differences significant
 MAJOR_DIFF_THRESHOLD = 0.01  # Threshold for major differences
 OUTPUT_DIR = "logs/wei_comparison_logs"

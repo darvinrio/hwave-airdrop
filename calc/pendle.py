@@ -38,9 +38,9 @@ def process_pendle_yt_cut(df: pl.DataFrame) -> pl.DataFrame:
         df.filter(pl.col("protocol_id").is_in(protocols))
         .select("wave")
         .with_columns(
-            (
-                (pl.col("wave") * 0.05).cast(pl.Decimal(None, DECIMAL_PRECISION))
-            ).alias("wave")
+            ((pl.col("wave") * 0.05).cast(pl.Decimal(None, DECIMAL_PRECISION))).alias(
+                "wave"
+            )
         )
         .sum()
         .item()
