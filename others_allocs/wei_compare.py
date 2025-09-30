@@ -26,8 +26,8 @@ from decimal import Decimal
 
 # Configuration
 TEST_WALLET = "0xaf7fd67ae6b3e25f83291d5600fbe3b776eea4d3".lower()
-THRESHOLD_WEI = int(Decimal("0.0001") * Decimal("1000000000000000000"))  # 0.0001 HWAVE in wei
-MAJOR_DIFF_THRESHOLD_WEI = int(Decimal("0.01") * Decimal("1000000000000000000"))  # 0.01 HWAVE in wei
+THRESHOLD_WEI = int(Decimal("0.0000") * Decimal("1000000000000000000"))  # 0.0001 HWAVE in wei
+MAJOR_DIFF_THRESHOLD_WEI = int(Decimal("0.0") * Decimal("1000000000000000000"))  # 0.01 HWAVE in wei
 OUTPUT_DIR = "logs/wei_comparison_logs"
 
 # Expected allocation totals in wei (HWAVE has 18 decimals)
