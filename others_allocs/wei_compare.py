@@ -22,19 +22,20 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Tuple
+from decimal import Decimal
 
 # Configuration
 TEST_WALLET = "0xaf7fd67ae6b3e25f83291d5600fbe3b776eea4d3".lower()
-THRESHOLD = 0.0001  # Threshold for considering differences significant
-MAJOR_DIFF_THRESHOLD = 0.01  # Threshold for major differences
+THRESHOLD_WEI = int(Decimal("0.0001") * Decimal("1000000000000000000"))  # 0.0001 HWAVE in wei
+MAJOR_DIFF_THRESHOLD_WEI = int(Decimal("0.01") * Decimal("1000000000000000000"))  # 0.01 HWAVE in wei
 OUTPUT_DIR = "logs/wei_comparison_logs"
 
 # Expected allocation totals in wei (HWAVE has 18 decimals)
 EXPECTED_TOTALS = {
-    "defi_wei": 130_000_000 * 10**18,  # 130M HWAVE
-    "hwhype_wei": 20_000_000 * 10**18,  # 20M HWAVE
-    "referral_wei": 10_000_000 * 10**18,  # 10M HWAVE
-    "total_wei": 160_000_000 * 10**18,  # 160M HWAVE
+    "defi_wei": int(Decimal("130000000") * Decimal("1000000000000000000")),  # 130M HWAVE
+    "hwhype_wei": int(Decimal("20000000") * Decimal("1000000000000000000")),  # 20M HWAVE
+    "referral_wei": int(Decimal("10000000") * Decimal("1000000000000000000")),  # 10M HWAVE
+    "total_wei": int(Decimal("160000000") * Decimal("1000000000000000000")),  # 160M HWAVE
 }
 
 
@@ -182,15 +183,15 @@ class AllocationComparison:
             # Check against expected value
             difference = python_sum - expected
             if difference != 0:
-                hwave_diff = difference / 10**18
+                hwave_diff = Decimal(str(difference)) / Decimal("1000000000000000000")
                 self.log_error(
                     f"{name} {test_name}",
                     f"Expected {expected} wei, got {python_sum} wei (diff: {difference} wei = {hwave_diff:,.6f} HWAVE)",
                 )
             else:
                 # Format as compact numbers (in HWAVE tokens)
-                hwave_amount = python_sum / 10**18
-                hwave_millions = hwave_amount / 1_000_000
+                hwave_amount = Decimal(str(python_sum)) / Decimal("1000000000000000000")
+                hwave_millions = hwave_amount / Decimal("1000000")
                 self.log_pass(f"{name} {test_name} - {hwave_millions:,.0f}M HWAVE")
 
     def analyze_wallet_overlap(
@@ -294,10 +295,8 @@ Overlap:
 
         for diff_col in diff_columns:
             abs_diff = pl.col(diff_col).abs()
-            threshold_condition = abs_diff > (THRESHOLD * 10**18)  # Convert to wei
-            major_condition = abs_diff > (
-                MAJOR_DIFF_THRESHOLD * 10**18
-            )  # Convert to wei
+            threshold_condition = abs_diff > THRESHOLD_WEI  # Direct wei comparison
+            major_condition = abs_diff > MAJOR_DIFF_THRESHOLD_WEI  # Direct wei comparison
 
             if threshold_filter is None:
                 threshold_filter = threshold_condition
@@ -312,7 +311,7 @@ Overlap:
         # Log threshold differences with consolidated table format
         if threshold_diffs.height > 0:
             content = f"THRESHOLD DIFFERENCES: YONAS vs {other_name.upper()}\n"
-            content += f"Threshold: {THRESHOLD} HWAVE, Found: {threshold_diffs.height} wallets\n"
+            content += f"Threshold: {THRESHOLD_WEI} wei ({Decimal(str(THRESHOLD_WEI)) / Decimal('1000000000000000000'):.6f} HWAVE), Found: {threshold_diffs.height} wallets\n"
             content += "=" * 60 + "\n\n"
 
             for row in threshold_diffs.to_dicts():
@@ -329,24 +328,24 @@ Overlap:
                             f"Diff (Yonas-{other_name.title()})",
                         ],
                         "defi_allocation": [
-                            (float(row["defi_wei"]) / 10**18),
-                            (float(row[f"defi_wei_{other_name}"]) / 10**18),
-                            (float(row["defi_wei_diff"]) / 10**18),
+                            (Decimal(str(row["defi_wei"])) / Decimal("1000000000000000000")),
+                            (Decimal(str(row[f"defi_wei_{other_name}"])) / Decimal("1000000000000000000")),
+                            (Decimal(str(row["defi_wei_diff"])) / Decimal("1000000000000000000")),
                         ],
                         "hwhype_allocation": [
-                            (float(row["hwhype_wei"]) / 10**18),
-                            (float(row[f"hwhype_wei_{other_name}"]) / 10**18),
-                            (float(row["hwhype_wei_diff"]) / 10**18),
+                            (Decimal(str(row["hwhype_wei"])) / Decimal("1000000000000000000")),
+                            (Decimal(str(row[f"hwhype_wei_{other_name}"])) / Decimal("1000000000000000000")),
+                            (Decimal(str(row["hwhype_wei_diff"])) / Decimal("1000000000000000000")),
                         ],
                         "referral_allocation": [
-                            (float(row["referral_wei"]) / 10**18),
-                            (float(row[f"referral_wei_{other_name}"]) / 10**18),
-                            (float(row["referral_wei_diff"]) / 10**18),
+                            (Decimal(str(row["referral_wei"])) / Decimal("1000000000000000000")),
+                            (Decimal(str(row[f"referral_wei_{other_name}"])) / Decimal("1000000000000000000")),
+                            (Decimal(str(row["referral_wei_diff"])) / Decimal("1000000000000000000")),
                         ],
                         "total_allocation": [
-                            (float(row["total_wei"]) / 10**18),
-                            (float(row[f"total_wei_{other_name}"]) / 10**18),
-                            (float(row["total_wei_diff"]) / 10**18),
+                            (Decimal(str(row["total_wei"])) / Decimal("1000000000000000000")),
+                            (Decimal(str(row[f"total_wei_{other_name}"])) / Decimal("1000000000000000000")),
+                            (Decimal(str(row["total_wei_diff"])) / Decimal("1000000000000000000")),
                         ],
                     }
                 ).with_columns(
@@ -364,7 +363,7 @@ Overlap:
             # Log major differences with consolidated table format
         if major_diffs.height > 0:
             content = f"MAJOR DIFFERENCES: YONAS vs {other_name.upper()}\n"
-            content += f"Major Threshold: {MAJOR_DIFF_THRESHOLD} HWAVE, Found: {major_diffs.height} wallets\n"
+            content += f"Major Threshold: {MAJOR_DIFF_THRESHOLD_WEI} wei ({Decimal(str(MAJOR_DIFF_THRESHOLD_WEI)) / Decimal('1000000000000000000'):.6f} HWAVE), Found: {major_diffs.height} wallets\n"
             content += "=" * 60 + "\n\n"
 
             for row in major_diffs.to_dicts():
@@ -381,24 +380,24 @@ Overlap:
                             f"Diff (Yonas-{other_name.title()})",
                         ],
                         "defi_allocation": [
-                            (float(row["defi_wei"]) / 10**18),
-                            (float(row[f"defi_wei_{other_name}"]) / 10**18),
-                            (float(row["defi_wei_diff"]) / 10**18),
+                            (Decimal(str(row["defi_wei"])) / Decimal("1000000000000000000")),
+                            (Decimal(str(row[f"defi_wei_{other_name}"])) / Decimal("1000000000000000000")),
+                            (Decimal(str(row["defi_wei_diff"])) / Decimal("1000000000000000000")),
                         ],
                         "hwhype_allocation": [
-                            (float(row["hwhype_wei"]) / 10**18),
-                            (float(row[f"hwhype_wei_{other_name}"]) / 10**18),
-                            (float(row["hwhype_wei_diff"]) / 10**18),
+                            (Decimal(str(row["hwhype_wei"])) / Decimal("1000000000000000000")),
+                            (Decimal(str(row[f"hwhype_wei_{other_name}"])) / Decimal("1000000000000000000")),
+                            (Decimal(str(row["hwhype_wei_diff"])) / Decimal("1000000000000000000")),
                         ],
                         "referral_allocation": [
-                            (float(row["referral_wei"]) / 10**18),
-                            (float(row[f"referral_wei_{other_name}"]) / 10**18),
-                            (float(row["referral_wei_diff"]) / 10**18),
+                            (Decimal(str(row["referral_wei"])) / Decimal("1000000000000000000")),
+                            (Decimal(str(row[f"referral_wei_{other_name}"])) / Decimal("1000000000000000000")),
+                            (Decimal(str(row["referral_wei_diff"])) / Decimal("1000000000000000000")),
                         ],
                         "total_allocation": [
-                            (float(row["total_wei"]) / 10**18),
-                            (float(row[f"total_wei_{other_name}"]) / 10**18),
-                            (float(row["total_wei_diff"]) / 10**18),
+                            (Decimal(str(row["total_wei"])) / Decimal("1000000000000000000")),
+                            (Decimal(str(row[f"total_wei_{other_name}"])) / Decimal("1000000000000000000")),
+                            (Decimal(str(row["total_wei_diff"])) / Decimal("1000000000000000000")),
                         ],
                     }
                 ).with_columns(
@@ -409,7 +408,7 @@ Overlap:
                 )
 
                 content += f"{consolidated_data}\n"
-                content += f"Total Difference: {row['total_wei_diff']} wei ({int(row['total_wei_diff'])/10**18:.6f} HWAVE)\n"
+                content += f"Total Difference: {row['total_wei_diff']} wei ({Decimal(str(row['total_wei_diff'])) / Decimal('1000000000000000000'):.6f} HWAVE)\n"
                 content += "-" * 60 + "\n\n"
 
             self.log_to_file(f"major_diffs_yonas_vs_{other_name}.txt", content)
@@ -460,19 +459,19 @@ Max Absolute Differences (wei):
                 # Convert wei to wave allocations for display (divide by 10^18)
                 display_data = wallet_data.select(
                     pl.col("wallet"),
-                    (pl.col("defi_wei").cast(pl.Float64) / 10**18)
+                    (pl.col("defi_wei").cast(pl.Decimal(38, 0)) / pl.lit(Decimal("1000000000000000000")))
                     .round(10)
                     .cast(pl.Decimal(None, 10))
                     .alias("defi_allocation"),
-                    (pl.col("hwhype_wei").cast(pl.Float64) / 10**18)
+                    (pl.col("hwhype_wei").cast(pl.Decimal(38, 0)) / pl.lit(Decimal("1000000000000000000")))
                     .round(10)
                     .cast(pl.Decimal(None, 10))
                     .alias("hwhype_allocation"),
-                    (pl.col("referral_wei").cast(pl.Float64) / 10**18)
+                    (pl.col("referral_wei").cast(pl.Decimal(38, 0)) / pl.lit(Decimal("1000000000000000000")))
                     .round(10)
                     .cast(pl.Decimal(None, 10))
                     .alias("referral_allocation"),
-                    (pl.col("total_wei").cast(pl.Float64) / 10**18)
+                    (pl.col("total_wei").cast(pl.Decimal(38, 0)) / pl.lit(Decimal("1000000000000000000")))
                     .round(10)
                     .cast(pl.Decimal(None, 10))
                     .alias("total_allocation"),
@@ -503,7 +502,7 @@ Max Absolute Differences (wei):
         original_total = test_wallet_row.select("total_wei").item()
 
         # Modify this wallet's allocation by adding 1000 HWAVE (1000 * 10^18 wei)
-        modification_amount_wei = 1000 * 10**18
+        modification_amount_wei = int(Decimal("1000") * Decimal("1000000000000000000"))
         modification_str = str(modification_amount_wei)
         new_total = int(original_total) + modification_amount_wei
 
@@ -613,7 +612,7 @@ Max Absolute Differences (wei):
             ]:
                 diff_val = row[col]
                 if diff_val is not None:
-                    hwave_val = float(diff_val) / 10**18
+                    hwave_val = Decimal(str(diff_val)) / Decimal("1000000000000000000")
                     print(f"  {col}: {diff_val} wei ({hwave_val:.6f} HWAVE)")
                 else:
                     print(f"  {col}: None wei (calculation error)")

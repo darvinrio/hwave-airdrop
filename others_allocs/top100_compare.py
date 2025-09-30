@@ -90,7 +90,7 @@ class Top100Comparison:
                 "others_allocs/src/callan_top100.csv",
                 schema_overrides={
                     "poolAllocation": pl.Decimal(None, 0),
-                    "cappedPoints": pl.Decimal(None, 6),
+                    "top100AllocationPoints": pl.Decimal(None, 6),
                     "address": pl.Utf8,
                 },
             )
@@ -100,8 +100,9 @@ class Top100Comparison:
             df = df.select(
                 [
                     pl.col("address").str.to_lowercase().alias("wallet"),
-                    pl.col("cappedPoints").cast(pl.Decimal(None, 6)).alias("callan_points"),
-                    pl.col("poolAllocation")
+                    pl.col("top100AllocationPoints").cast(pl.Decimal(None, 6)).alias("callan_points"),
+                    pl.lit(0)
+                    # pl.col("poolAllocation")
                     .cast(pl.Decimal(None, 0))
                     .alias("callan_allocation"),
                 ]
