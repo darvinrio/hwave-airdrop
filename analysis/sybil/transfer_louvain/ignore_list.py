@@ -67,7 +67,6 @@ ignore_contract_list = hyperscan_contract_list + [
     "0x950F44e0E7C81306E36a203b7640034e2D0D2a82",  # hyperwave atomic withdrawal
     "0xa1e44F4a1fC928c006e1CA9E4FB033cde6e052A1",  # liquidity book
     "0x948c975ce359307337A229F1E76577BC0A20088E",  # liquidity book
-    
     "0x2222222222222222222222222222222222222222",  # core bridge
     "0x888888888889758F76e7103c6CbF23ABbF58F946",  # pendle router
     "0x8C826F795466E39acbfF1BB4eEeB759609377ba1",  # gasdotzip
@@ -80,7 +79,7 @@ ignore_contract_list = hyperscan_contract_list + [
     "0x34B2B0DE7d288e79bbcfCEe6C2a222dAe25fF88D",  # sentiment usdt0
     "0x2831775cb5e64B1D892853893858A261E898FbEb",  # sentiment hype
     "0xf3994B10d0E3153D99647a6Fe296102d2d6EadAF",  # kitten vamm
-    "0xA2918c869e352ADdd5b1f9f12cDe5672B23f139d",  # valantis helper 
+    "0xA2918c869e352ADdd5b1f9f12cDe5672B23f139d",  # valantis helper
     "0x6DF691Ad078221892e0E1223A51f75AE304d1227",  # valantis helper
     "0x9F92b2706c643ae6FDF2e9ca472f0E48497385f1",  # open ocean
     "0x2B5F704aB7061FB4DBfc5876B024F4BDB2f5E8b6",  # open ocean
@@ -98,10 +97,9 @@ ignore_contract_list = hyperscan_contract_list + [
     "0x68CcF9B5b2Ec2d4e26D4c8BF6642Ff97DE2DE1d5",  # RAFFLE
     "0x9Be117D27f8037F6f549903C899e96E5755e96db",  # hypers
     "0x8D25Fb438C6efCD08679ffA82766869B50E24608",  # MEXC
-    
-    "0x27567C705a6d2b41f62990C8177A31Be99b21e1A", # rem
-    "0x4be517A0E07c881e89467F5f2945da6CA95e913F", # NFT HWO
-    "0x0693cA7a4ef80032d194DF0DCe8007bc597fA736", # pool
+    "0x27567C705a6d2b41f62990C8177A31Be99b21e1A",  # rem
+    "0x4be517A0E07c881e89467F5f2945da6CA95e913F",  # NFT HWO
+    "0x0693cA7a4ef80032d194DF0DCe8007bc597fA736",  # pool
     # from rumpel
     # https://github.com/sense-finance/rumpel-wallet/blob/65c8ccb7a0b0492532838ebe5bd2dfc92a00e396/script/RumpelConfig.sol#L114
     "0x96C6cBB6251Ee1c257b2162ca0f39AA5Fa44B1FB",
@@ -156,6 +154,5 @@ ignore_contract_list = hyperscan_contract_list + [
     "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
     "0xb50A96253aBDF803D85efcDce07Ad8becBc52BD5",
     "0xfD739d4e423301CE9385c1fb8850539D657C296D",
-    
     "0x9015cfE99fee5a2F5a01C2C6b89393Bb166D6DBB",  # massive sybil
 ]

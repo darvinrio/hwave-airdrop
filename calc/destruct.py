@@ -31,21 +31,18 @@ def destruct_points(
             # Extract hype_invariant points
             pl.col("points")
             .str.extract(r'"point_id":"hype_invariant","points":"([^"]*)"')
-            .cast(pl.Float64)
             .cast(pl.Decimal(None, DECIMAL_PRECISION))
             .fill_null(0.0)
             .alias("hype_invariant"),
             # Extract hwhlp invariant points
             pl.col("points")
             .str.extract(r'"point_id":"invariant","points":"([^"]*)"')
-            .cast(pl.Float64)
             .cast(pl.Decimal(None, DECIMAL_PRECISION))
             .fill_null(0.0)
             .alias("hwhlp_invariant"),
             # Extract wave points
             pl.col("points")
             .str.extract(r'"point_id":"wave","points":"([^"]*)"')
-            .cast(pl.Float64)
             .cast(pl.Decimal(None, DECIMAL_PRECISION))
             .fill_null(0.0)
             .alias("wave"),

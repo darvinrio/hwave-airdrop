@@ -90,10 +90,7 @@ def visualize_with_pyvis(
         # Remove edges where either node is in the filter list (distribution_addresses)
         edges_to_remove = []
         for source, target in G_filtered.edges():
-            if (
-                source in distribution_addresses
-                or target in distribution_addresses
-            ):
+            if source in distribution_addresses or target in distribution_addresses:
                 edges_to_remove.append((source, target))
 
         G_filtered.remove_edges_from(edges_to_remove)

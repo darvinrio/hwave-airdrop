@@ -38,52 +38,31 @@ These tests validate the final export data format and allocations:
 
 These tests compare current output against backup data to detect changes:
 
-#### `test_csv_comparison.py` - Main Comparison Engine
+#### `comprehensive_csv_comparison.py` - Complete Comparison Analysis
 
-Comprehensive comparison between current and backup CSV files:
+**🎯 RECOMMENDED: Use this comprehensive script for complete analysis**
 
-- **Address Set Comparison**: New/removed addresses
-- **Allocation Differences**: DeFi, HWHYPE, referral bonus changes
-- **Wave Column Analysis**: Exact matching with difference reporting
+Single comprehensive script that combines all comparison functionality:
+
+- **Address Set Comparison**: New/removed addresses between files
+- **HWAVE Allocation Changes**: Wei-based token allocation differences with top changes
+- **Wave Column Precision**: Exact string-based matching with zero tolerance
+- **Comprehensive Logging**: All results saved to `logs/comprehensive_comparison/`
 - **Dual Implementation**: Polars Decimal vs Python native validation
 
+**Key Features:**
+- Three-dimensional analysis: addresses, allocations, and wave precision
+- Complete logging similar to `point_compare.py` structure
+- Individual log files for each analysis type
+- Top 10 changes ranking by magnitude
+- Perfect vs partial match breakdown
+- Net change summaries across all allocation types
+
 **Key Findings:**
-- 99.83% exact matches in wave columns (7,437/7,450 addresses)
-- 13 addresses with wave differences identified
-- 1 major change (+603.31 WAVE) correlated with earn protocol
-- 12 minor precision adjustments (±0.000001 WAVE)
-
-#### `exact_wave_matches.py` - Zero-Tolerance Matching
-
-String-based exact comparison for wave columns:
-
-- Tests for perfect string matches (no floating-point tolerance)
-- Identifies addresses with any wave allocation differences
-- Provides breakdown of exact vs non-exact matches
-
-#### `detailed_diff_analysis.py` - Address-Level Changes
-
-Deep analysis of allocation changes:
-
-- Address-by-address comparison of all columns
-- Identifies which specific allocations changed
-- Correlates changes with protocol participation data
-
-#### `wave_diff_earn_overlap.py` - Earn Protocol Investigation
-
-Analyzes correlation between wave differences and earn protocol participation:
-
-- Loads HWHLP protocol data from cache
-- Identifies overlap between addresses with wave changes and earn protocol users
-- Discovered perfect 1:1 correlation for earn protocol points
-
-#### `all_wave_diffs_analysis.py` - Comprehensive Wave Analysis
-
-Complete analysis of all 13 addresses with wave differences:
-
-- **Major Change**: 1 address (0x661691EF...) with +603.31 WAVE matching earn protocol points
-- **Minor Changes**: 12 addresses with ±0.000001 WAVE precision adjustments
-- **Protocol Integration**: Links wave changes to HWHLP earn protocol participation
+- 99.85% exact matches in wave columns (7,441/7,452 addresses)
+- 13 addresses with wave differences (all precision-related)
+- 99.10% of addresses have allocation changes (precision adjustments)
+- Zero net change in total allocations (precision balances out)
 
 ## Running Tests
 
@@ -98,22 +77,15 @@ uv run tests/export/main.py
 ### CSV Comparison Tests
 
 ```bash
-# Main comparison test
+# 🎯 RECOMMENDED: Comprehensive analysis (covers all comparison aspects)
+uv run tests/comprehensive_csv_comparison.py
+
+# Legacy individual scripts (now mostly redundant)
 uv run tests/test_csv_comparison.py
-
-# Simple comparison runner
 uv run tests/compare_csv.py
-
-# Zero-tolerance exact matching
 uv run tests/exact_wave_matches.py
-
-# Address-level difference analysis
 uv run tests/detailed_diff_analysis.py
-
-# Earn protocol correlation analysis
 uv run tests/wave_diff_earn_overlap.py
-
-# Comprehensive wave difference analysis
 uv run tests/all_wave_diffs_analysis.py
 ```
 

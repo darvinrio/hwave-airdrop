@@ -66,8 +66,17 @@ def calculate_referral_data(
     # calc referral bonus, referral code bonus, referral rank
     # 5% of total referred wave
     # 5% boost on own points if referral code is used
+    # 5% boost on mr_block community (since they technically used a referral code)
+    mrblock_df = pl.read_csv("sources/csv/multiplier_sources/mrblock.csv")
+    mrblock_list = mrblock_df.select("wallet_address").to_series().to_list()
     with_ref_df = (
         with_ref_df.with_columns(
+            pl.when(pl.col("wallet_address").is_in(mrblock_list))
+            .then(pl.lit("MRBLOCK"))
+            .otherwise(pl.col("referral_code"))
+            .alias("referral_code")
+        )
+        .with_columns(
             (pl.col("total_referred_wave") * 0.05 * (~pl.col("is_sybil")).cast(pl.Int8))
             .cast(pl.Decimal(None, DECIMAL_PRECISION))
             .alias("referral_bonus_wave"),

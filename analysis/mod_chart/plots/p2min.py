@@ -30,17 +30,16 @@ def plot_2min(dist_df: pl.DataFrame) -> None:
         )
         .filter(pl.col("referral_rank") <= 100)
         .with_columns(
-            (pl.col("bonus_eligible_defi_wave") / pl.col("total_referred_wave")).round(2).alias(
-                "self_wave_per_ref_wave"
-            ),
+            (pl.col("bonus_eligible_defi_wave") / pl.col("total_referred_wave"))
+            .round(2)
+            .alias("self_wave_per_ref_wave"),
             (pl.lit(100) - pl.col("referral_rank")).alias("rank_inv"),
             # (pl.col("yt_defi_wave") / pl.col("defi_wave")).alias(
             #     "yt_wave_per_defi_wave"
             # ),
-            (pl.col("total_referred_yt_wave") / pl.col("total_referred_wave")).round(2).alias(
-                "yt_wave_per_defi_wave"
-            ),
-            
+            (pl.col("total_referred_yt_wave") / pl.col("total_referred_wave"))
+            .round(2)
+            .alias("yt_wave_per_defi_wave"),
         )
     )
 
@@ -54,7 +53,12 @@ def plot_2min(dist_df: pl.DataFrame) -> None:
         # "bonus_eligible_defi_wave",
         # "yt_defi_wave",
         # "defi_wave",
-    ).sort(["total_referred_count", "self_wave_per_ref_wave", "yt_wave_per_defi_wave"], descending=[False, False, True]).write_csv("analysis/mod_chart/top200.csv")
+    ).sort(
+        ["total_referred_count", "self_wave_per_ref_wave", "yt_wave_per_defi_wave"],
+        descending=[False, False, True],
+    ).write_csv(
+        "analysis/mod_chart/top200.csv"
+    )
 
     scheme = "purpleblue"
     base = (

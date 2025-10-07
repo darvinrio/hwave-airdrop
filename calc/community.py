@@ -102,8 +102,8 @@ def load_community_data() -> pl.DataFrame:
         (catbal_df, "catbal", 0.05),
         (baldbros_df, "baldbros", 0.05),
         (defiwhale_extra_df, "defiwhale", 0.10),
-        (mrblock_df, "mrblock", 0.10),
-        # 10% since they will be getting referral activation too
+        (mrblock_df, "mrblock", 0.05),
+        # 5% since, their referral activation will be handled separately
         (no_addy_df, "no_addy", 0.05),
         # 5% since they will only get referral activation
         # api sources
@@ -185,7 +185,8 @@ def calculate_community_bonus(
         .with_columns(
             pl.col("community_multiplier")
             .fill_null(0.0)
-            .cast(pl.Decimal(None, DECIMAL_PRECISION)),
+            .cast(pl.Decimal(None, DECIMAL_PRECISION))
+            .alias("community_multiplier"),
         )
         .with_columns(
             (pl.col("community_multiplier") * pl.col("bonus_eligible_defi_wave"))

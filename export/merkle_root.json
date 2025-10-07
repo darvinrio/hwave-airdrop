@@ -1,5 +1,9 @@
 {
+<<<<<<< HEAD
   "merkle_root": "d96722e3fb58a76d2a2fbf58e147a072c9df6ccc1c46f0b889ceedf0e857278f",
+=======
+  "merkle_root": "436c0e6a256ca58f0d51d1caffa860500193164c748fc6a3d1ff3014e35624b9",
+>>>>>>> main
   "total_leaves": 7452,
   "tree_height": 12
 }

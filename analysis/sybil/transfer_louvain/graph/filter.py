@@ -36,7 +36,9 @@ def filter_graph_exclude_addresses(
     G_filtered.add_edges_from(edges_to_keep)
 
     # Remove isolated nodes (nodes with no remaining edges)
-    isolated_nodes = [node for node in G_filtered.nodes() if G_filtered.degree(node) == 0]
+    isolated_nodes = [
+        node for node in G_filtered.nodes() if G_filtered.degree(node) == 0
+    ]
     G_filtered.remove_nodes_from(isolated_nodes)
 
     # Add node attributes to mark excluded addresses that might still be in the graph
@@ -119,37 +121,41 @@ def filter_nodes_by_label_and_degree(
     Returns:
     - G_filtered: NetworkX graph with filtered nodes removed
     """
-    
-    print(f"Filtering nodes by label '{label_attribute}' and minimum degree {min_degree}...")
+
+    print(
+        f"Filtering nodes by label '{label_attribute}' and minimum degree {min_degree}..."
+    )
     print(f"Original graph: {G.number_of_nodes()} nodes, {G.number_of_edges()} edges")
-    
+
     # Identify nodes to remove: those without the label AND with low degree
     nodes_to_remove = []
     labeled_nodes = 0
     high_degree_nodes = 0
-    
+
     for node in G.nodes():
         has_label = G.nodes[node].get(label_attribute) is not None
         has_sufficient_degree = G.degree(node) >= min_degree
-        
+
         if has_label:
             labeled_nodes += 1
         if has_sufficient_degree:
             high_degree_nodes += 1
-            
+
         # Remove node if it lacks BOTH label AND sufficient degree
         if not has_label and not has_sufficient_degree:
             nodes_to_remove.append(node)
-    
+
     # Create filtered graph
     G_filtered = G.copy()
     G_filtered.remove_nodes_from(nodes_to_remove)
-    
+
     print(f"Nodes with label '{label_attribute}': {labeled_nodes}")
     print(f"Nodes with degree >= {min_degree}: {high_degree_nodes}")
     print(f"Nodes removed (no label AND low degree): {len(nodes_to_remove)}")
-    print(f"Filtered graph: {G_filtered.number_of_nodes()} nodes, {G_filtered.number_of_edges()} edges")
-    
+    print(
+        f"Filtered graph: {G_filtered.number_of_nodes()} nodes, {G_filtered.number_of_edges()} edges"
+    )
+
     return G_filtered
 
 
