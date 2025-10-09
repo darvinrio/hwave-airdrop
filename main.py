@@ -21,7 +21,7 @@ from config import (
     TOP_100_REFERRAL_ALLOCATION,
 )
 from utils.df_stats import log_rows, log_summarize_metrics
-from utils.merkle import generate_merkle_root_and_store_leaves
+from utils.merkle_tree import generate_merkle_root_and_store_leaves
 from utils.millify import fmt_number
 
 logger.remove()
