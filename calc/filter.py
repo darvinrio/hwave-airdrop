@@ -8,8 +8,12 @@ def get_blacklist_data() -> pl.DataFrame:
     """
     try:
         blacklist_df = pl.read_csv("sources/csv/blacklist.csv")
+        team_wallets_df = pl.read_csv("sources/csv/team_wallets.csv").select(
+            "wallet_address", "reason"
+        )
+        filter_list = pl.concat([blacklist_df, team_wallets_df]).unique()
         logger.info("Blacklist data fetched successfully.")
-        return blacklist_df
+        return filter_list
     except Exception as e:
         logger.error(f"Failed to fetch blacklist data: {e}")
         return pl.DataFrame()
