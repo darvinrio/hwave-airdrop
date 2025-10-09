@@ -59,7 +59,9 @@ class Top100Comparison:
             print(f"✅ Loaded Yonas data: {df.height:,} wallets")
 
             # Filter to only top 100 referral bonus addresses (non-zero top100_referral_bonus_wave)
-            df = df.filter(pl.col("top100_referral_bonus_wave").cast(pl.Decimal(None, 6)) > 0)
+            df = df.filter(
+                pl.col("top100_referral_bonus_wave").cast(pl.Decimal(None, 6)) > 0
+            )
             print(
                 f"✅ Filtered to top 100 referral bonus addresses: {df.height:,} wallets"
             )
@@ -100,11 +102,12 @@ class Top100Comparison:
             df = df.select(
                 [
                     pl.col("address").str.to_lowercase().alias("wallet"),
-                    pl.col("top100AllocationPoints").cast(pl.Decimal(None, 6)).alias("callan_points"),
+                    pl.col("top100AllocationPoints")
+                    .cast(pl.Decimal(None, 6))
+                    .alias("callan_points"),
                     pl.lit(0)
                     # pl.col("poolAllocation")
-                    .cast(pl.Decimal(None, 0))
-                    .alias("callan_allocation"),
+                    .cast(pl.Decimal(None, 0)).alias("callan_allocation"),
                 ]
             )
 
@@ -333,7 +336,8 @@ Common Addresses (all 3): {len(common_wallets):,} addresses
         elif self.comparison_mode == "allocations":
             merged = merged.sort("abs_allocation_diff", descending=True)
             significant_diffs = merged.filter(
-                pl.col("abs_allocation_diff") > pl.lit(ALLOCATION_THRESHOLD).cast(pl.Decimal(None, 0))
+                pl.col("abs_allocation_diff")
+                > pl.lit(ALLOCATION_THRESHOLD).cast(pl.Decimal(None, 0))
             )
         else:  # both
             merged = merged.sort("abs_allocation_diff", descending=True)

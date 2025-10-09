@@ -26,16 +26,28 @@ from decimal import Decimal
 
 # Configuration
 TEST_WALLET = "0xaf7fd67ae6b3e25f83291d5600fbe3b776eea4d3".lower()
-THRESHOLD_WEI = int(Decimal("0.0000") * Decimal("1000000000000000000"))  # 0.0001 HWAVE in wei
-MAJOR_DIFF_THRESHOLD_WEI = int(Decimal("0.0") * Decimal("1000000000000000000"))  # 0.01 HWAVE in wei
+THRESHOLD_WEI = int(
+    Decimal("0.0000") * Decimal("1000000000000000000")
+)  # 0.0001 HWAVE in wei
+MAJOR_DIFF_THRESHOLD_WEI = int(
+    Decimal("0.0") * Decimal("1000000000000000000")
+)  # 0.01 HWAVE in wei
 OUTPUT_DIR = "logs/wei_comparison_logs"
 
 # Expected allocation totals in wei (HWAVE has 18 decimals)
 EXPECTED_TOTALS = {
-    "defi_wei": int(Decimal("130000000") * Decimal("1000000000000000000")),  # 130M HWAVE
-    "hwhype_wei": int(Decimal("20000000") * Decimal("1000000000000000000")),  # 20M HWAVE
-    "referral_wei": int(Decimal("10000000") * Decimal("1000000000000000000")),  # 10M HWAVE
-    "total_wei": int(Decimal("160000000") * Decimal("1000000000000000000")),  # 160M HWAVE
+    "defi_wei": int(
+        Decimal("130000000") * Decimal("1000000000000000000")
+    ),  # 130M HWAVE
+    "hwhype_wei": int(
+        Decimal("20000000") * Decimal("1000000000000000000")
+    ),  # 20M HWAVE
+    "referral_wei": int(
+        Decimal("10000000") * Decimal("1000000000000000000")
+    ),  # 10M HWAVE
+    "total_wei": int(
+        Decimal("160000000") * Decimal("1000000000000000000")
+    ),  # 160M HWAVE
 }
 
 
@@ -296,7 +308,9 @@ Overlap:
         for diff_col in diff_columns:
             abs_diff = pl.col(diff_col).abs()
             threshold_condition = abs_diff > THRESHOLD_WEI  # Direct wei comparison
-            major_condition = abs_diff > MAJOR_DIFF_THRESHOLD_WEI  # Direct wei comparison
+            major_condition = (
+                abs_diff > MAJOR_DIFF_THRESHOLD_WEI
+            )  # Direct wei comparison
 
             if threshold_filter is None:
                 threshold_filter = threshold_condition
@@ -328,24 +342,60 @@ Overlap:
                             f"Diff (Yonas-{other_name.title()})",
                         ],
                         "defi_allocation": [
-                            (Decimal(str(row["defi_wei"])) / Decimal("1000000000000000000")),
-                            (Decimal(str(row[f"defi_wei_{other_name}"])) / Decimal("1000000000000000000")),
-                            (Decimal(str(row["defi_wei_diff"])) / Decimal("1000000000000000000")),
+                            (
+                                Decimal(str(row["defi_wei"]))
+                                / Decimal("1000000000000000000")
+                            ),
+                            (
+                                Decimal(str(row[f"defi_wei_{other_name}"]))
+                                / Decimal("1000000000000000000")
+                            ),
+                            (
+                                Decimal(str(row["defi_wei_diff"]))
+                                / Decimal("1000000000000000000")
+                            ),
                         ],
                         "hwhype_allocation": [
-                            (Decimal(str(row["hwhype_wei"])) / Decimal("1000000000000000000")),
-                            (Decimal(str(row[f"hwhype_wei_{other_name}"])) / Decimal("1000000000000000000")),
-                            (Decimal(str(row["hwhype_wei_diff"])) / Decimal("1000000000000000000")),
+                            (
+                                Decimal(str(row["hwhype_wei"]))
+                                / Decimal("1000000000000000000")
+                            ),
+                            (
+                                Decimal(str(row[f"hwhype_wei_{other_name}"]))
+                                / Decimal("1000000000000000000")
+                            ),
+                            (
+                                Decimal(str(row["hwhype_wei_diff"]))
+                                / Decimal("1000000000000000000")
+                            ),
                         ],
                         "referral_allocation": [
-                            (Decimal(str(row["referral_wei"])) / Decimal("1000000000000000000")),
-                            (Decimal(str(row[f"referral_wei_{other_name}"])) / Decimal("1000000000000000000")),
-                            (Decimal(str(row["referral_wei_diff"])) / Decimal("1000000000000000000")),
+                            (
+                                Decimal(str(row["referral_wei"]))
+                                / Decimal("1000000000000000000")
+                            ),
+                            (
+                                Decimal(str(row[f"referral_wei_{other_name}"]))
+                                / Decimal("1000000000000000000")
+                            ),
+                            (
+                                Decimal(str(row["referral_wei_diff"]))
+                                / Decimal("1000000000000000000")
+                            ),
                         ],
                         "total_allocation": [
-                            (Decimal(str(row["total_wei"])) / Decimal("1000000000000000000")),
-                            (Decimal(str(row[f"total_wei_{other_name}"])) / Decimal("1000000000000000000")),
-                            (Decimal(str(row["total_wei_diff"])) / Decimal("1000000000000000000")),
+                            (
+                                Decimal(str(row["total_wei"]))
+                                / Decimal("1000000000000000000")
+                            ),
+                            (
+                                Decimal(str(row[f"total_wei_{other_name}"]))
+                                / Decimal("1000000000000000000")
+                            ),
+                            (
+                                Decimal(str(row["total_wei_diff"]))
+                                / Decimal("1000000000000000000")
+                            ),
                         ],
                     }
                 ).with_columns(
@@ -380,24 +430,60 @@ Overlap:
                             f"Diff (Yonas-{other_name.title()})",
                         ],
                         "defi_allocation": [
-                            (Decimal(str(row["defi_wei"])) / Decimal("1000000000000000000")),
-                            (Decimal(str(row[f"defi_wei_{other_name}"])) / Decimal("1000000000000000000")),
-                            (Decimal(str(row["defi_wei_diff"])) / Decimal("1000000000000000000")),
+                            (
+                                Decimal(str(row["defi_wei"]))
+                                / Decimal("1000000000000000000")
+                            ),
+                            (
+                                Decimal(str(row[f"defi_wei_{other_name}"]))
+                                / Decimal("1000000000000000000")
+                            ),
+                            (
+                                Decimal(str(row["defi_wei_diff"]))
+                                / Decimal("1000000000000000000")
+                            ),
                         ],
                         "hwhype_allocation": [
-                            (Decimal(str(row["hwhype_wei"])) / Decimal("1000000000000000000")),
-                            (Decimal(str(row[f"hwhype_wei_{other_name}"])) / Decimal("1000000000000000000")),
-                            (Decimal(str(row["hwhype_wei_diff"])) / Decimal("1000000000000000000")),
+                            (
+                                Decimal(str(row["hwhype_wei"]))
+                                / Decimal("1000000000000000000")
+                            ),
+                            (
+                                Decimal(str(row[f"hwhype_wei_{other_name}"]))
+                                / Decimal("1000000000000000000")
+                            ),
+                            (
+                                Decimal(str(row["hwhype_wei_diff"]))
+                                / Decimal("1000000000000000000")
+                            ),
                         ],
                         "referral_allocation": [
-                            (Decimal(str(row["referral_wei"])) / Decimal("1000000000000000000")),
-                            (Decimal(str(row[f"referral_wei_{other_name}"])) / Decimal("1000000000000000000")),
-                            (Decimal(str(row["referral_wei_diff"])) / Decimal("1000000000000000000")),
+                            (
+                                Decimal(str(row["referral_wei"]))
+                                / Decimal("1000000000000000000")
+                            ),
+                            (
+                                Decimal(str(row[f"referral_wei_{other_name}"]))
+                                / Decimal("1000000000000000000")
+                            ),
+                            (
+                                Decimal(str(row["referral_wei_diff"]))
+                                / Decimal("1000000000000000000")
+                            ),
                         ],
                         "total_allocation": [
-                            (Decimal(str(row["total_wei"])) / Decimal("1000000000000000000")),
-                            (Decimal(str(row[f"total_wei_{other_name}"])) / Decimal("1000000000000000000")),
-                            (Decimal(str(row["total_wei_diff"])) / Decimal("1000000000000000000")),
+                            (
+                                Decimal(str(row["total_wei"]))
+                                / Decimal("1000000000000000000")
+                            ),
+                            (
+                                Decimal(str(row[f"total_wei_{other_name}"]))
+                                / Decimal("1000000000000000000")
+                            ),
+                            (
+                                Decimal(str(row["total_wei_diff"]))
+                                / Decimal("1000000000000000000")
+                            ),
                         ],
                     }
                 ).with_columns(
@@ -459,19 +545,31 @@ Max Absolute Differences (wei):
                 # Convert wei to wave allocations for display (divide by 10^18)
                 display_data = wallet_data.select(
                     pl.col("wallet"),
-                    (pl.col("defi_wei").cast(pl.Decimal(38, 0)) / pl.lit(Decimal("1000000000000000000")))
+                    (
+                        pl.col("defi_wei").cast(pl.Decimal(38, 0))
+                        / pl.lit(Decimal("1000000000000000000"))
+                    )
                     .round(10)
                     .cast(pl.Decimal(None, 10))
                     .alias("defi_allocation"),
-                    (pl.col("hwhype_wei").cast(pl.Decimal(38, 0)) / pl.lit(Decimal("1000000000000000000")))
+                    (
+                        pl.col("hwhype_wei").cast(pl.Decimal(38, 0))
+                        / pl.lit(Decimal("1000000000000000000"))
+                    )
                     .round(10)
                     .cast(pl.Decimal(None, 10))
                     .alias("hwhype_allocation"),
-                    (pl.col("referral_wei").cast(pl.Decimal(38, 0)) / pl.lit(Decimal("1000000000000000000")))
+                    (
+                        pl.col("referral_wei").cast(pl.Decimal(38, 0))
+                        / pl.lit(Decimal("1000000000000000000"))
+                    )
                     .round(10)
                     .cast(pl.Decimal(None, 10))
                     .alias("referral_allocation"),
-                    (pl.col("total_wei").cast(pl.Decimal(38, 0)) / pl.lit(Decimal("1000000000000000000")))
+                    (
+                        pl.col("total_wei").cast(pl.Decimal(38, 0))
+                        / pl.lit(Decimal("1000000000000000000"))
+                    )
                     .round(10)
                     .cast(pl.Decimal(None, 10))
                     .alias("total_allocation"),
