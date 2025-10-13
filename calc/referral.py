@@ -72,7 +72,7 @@ def calculate_referral_data(
         pl.col("bonus_eligible_defi_wave")
         .fill_null(0.0)
         .alias("bonus_eligible_defi_wave"),
-    )
+    ).drop("is_sybil_right", "sybil_reason_right")
 
     print(
         with_ref_df.filter(
