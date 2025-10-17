@@ -1,5 +1,6 @@
 import polars as pl
 from loguru import logger
+from calc.sybil import label_sybil_addresses
 
 from config import DECIMAL_PRECISION
 
@@ -44,6 +45,9 @@ def calculate_referral_data(
         )
     )
 
+    # label sybil addresses in the referrer list
+    total_referred_points_df = label_sybil_addresses(total_referred_points_df)
+
     # logger.info("Calculated total points per referred address.")
     # logger.debug(total_referred_points_df.head())
 
@@ -55,12 +59,25 @@ def calculate_referral_data(
         pl.col("total_referred_wave").fill_null(0.0).alias("total_referred_wave"),
         # fill nulls of following columns
         # is_sybil,yt_defi_wave,defi_wave,bonus_eligible_defi_wave
-        pl.col("is_sybil").fill_null(False).alias("is_sybil"),
+        pl.col("is_sybil")
+        .fill_null(pl.col("is_sybil_right"))
+        .fill_null(False)
+        .alias("is_sybil"),
+        pl.col("sybil_reason")
+        .fill_null(pl.col("sybil_reason_right"))
+        .fill_null(False)
+        .alias("sybil_reason"),
         pl.col("yt_defi_wave").fill_null(0.0).alias("yt_defi_wave"),
         pl.col("defi_wave").fill_null(0.0).alias("defi_wave"),
         pl.col("bonus_eligible_defi_wave")
         .fill_null(0.0)
         .alias("bonus_eligible_defi_wave"),
+    ).drop("is_sybil_right", "sybil_reason_right")
+
+    print(
+        with_ref_df.filter(
+            pl.col("wallet_address") == "0x087327f3ea31EDCF6e1Bb53b4be70Ef41db2ddA6"
+        )
     )
 
     # calc referral bonus, referral code bonus, referral rank

@@ -18,6 +18,8 @@ def get_sybil_df() -> pl.DataFrame:
         pl.concat(
             [
                 pl.scan_csv("sources/csv/sybil/dune_eth.csv"),
+                pl.scan_csv("sources/csv/sybil/bubble_eth.csv"),
+                pl.scan_csv("sources/csv/sybil/dune_hyperevm.csv"),
                 pl.scan_csv("sources/csv/sybil/sentio_hyperevm.csv"),
                 # pl.scan_csv("analysis/known_sybil/random.csv")
             ]
