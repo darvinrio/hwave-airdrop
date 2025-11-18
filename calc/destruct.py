@@ -41,8 +41,15 @@ def destruct_points(
             .fill_null(0.0)
             .alias("hwhlp_invariant"),
             # Extract wave points
+            # pl.col("points")
+            # .str.extract(r'"point_id":"wave","points":"([^"]*)"')
+            # .cast(pl.Decimal(None, DECIMAL_PRECISION))
+            # .fill_null(0.0)
+            # .alias("wave"),
+            # # # # # # # # # # # # # 
+            # Extract wave s2 points
             pl.col("points")
-            .str.extract(r'"point_id":"wave","points":"([^"]*)"')
+            .str.extract(r'"point_id":"wave_s2","points":"([^"]*)"')
             .cast(pl.Decimal(None, DECIMAL_PRECISION))
             .fill_null(0.0)
             .alias("wave"),
