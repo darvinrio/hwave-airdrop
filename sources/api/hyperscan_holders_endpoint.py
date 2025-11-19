@@ -23,6 +23,7 @@ def fetch_hyperscan_paginated_to_df(
     backoff: Union[int, List[int]] = 3,
     sanitize_output: bool = True,
     strict_sanitization: bool = False,
+    min_balance_threshold: Optional[int] = None,
 ) -> pl.DataFrame:
     """
     Fetch paginated token holder data from Hyperscan API and return a DataFrame.
@@ -43,12 +44,24 @@ def fetch_hyperscan_paginated_to_df(
         Whether to sanitize output for CSV injection prevention.
     strict_sanitization : bool, default False
         Use strict sanitization mode.
+    min_balance_threshold : int, optional
+        Minimum token balance threshold in wei. Holders with balance below this value
+        will be filtered out. If None, no filtering is applied. Must be an integer
+        (wei format), not a float.
 
     Returns
     -------
     pd.DataFrame
         DataFrame with wallet_address and token_value columns.
     """
+
+    # Validate min_balance_threshold is an integer (wei format)
+    if min_balance_threshold is not None and isinstance(min_balance_threshold, float):
+        raise ValueError(
+            "min_balance_threshold must be an integer in wei format, not a float. "
+            "For example, use 1000000000000000000 for 1 token (18 decimals)."
+        )
+
     # Normalize backoff
     if isinstance(backoff, int):
         backoff = [backoff] * (retries - 1)
@@ -103,10 +116,26 @@ def fetch_hyperscan_paginated_to_df(
 
             # Process items and extract relevant data
             processed_items = []
+            should_stop_pagination = False
+
             for item in items:
                 address_info = item.get("address", {})
                 wallet_hash = address_info.get("hash")
                 token_value = item.get("value")
+
+                # Apply balance threshold filter if specified
+                if min_balance_threshold is not None and token_value is not None:
+                    try:
+                        token_value_int = int(token_value)
+                        if token_value_int < min_balance_threshold:
+                            # Since API is sorted, all remaining items will be below threshold
+                            should_stop_pagination = True
+                            break
+                    except (ValueError, TypeError):
+                        logger.warning(
+                            f"Could not convert token_value '{token_value}' to int for threshold comparison"
+                        )
+                        continue
 
                 if wallet_hash:
                     processed_items.append(
@@ -125,6 +154,29 @@ def fetch_hyperscan_paginated_to_df(
             logger.debug(
                 f"Fetched page {page_count} with {len(items)} items (total: {len(all_rows)})"
             )
+
+            # Log filtering information if threshold is applied
+            if min_balance_threshold is not None:
+                if should_stop_pagination:
+                    logger.debug(
+                        f"Fetched page {page_count} with {len(processed_items)} items above threshold {min_balance_threshold}. "
+                        f"Stopping pagination as remaining items are below threshold (total: {len(all_rows)})"
+                    )
+                else:
+                    filtered_count = len(items) - len(processed_items)
+                    logger.debug(
+                        f"Fetched page {page_count} with {len(items)} items, "
+                        f"filtered {filtered_count} below threshold {min_balance_threshold}, "
+                        f"kept {len(processed_items)} (total: {len(all_rows)})"
+                    )
+            else:
+                logger.debug(
+                    f"Fetched page {page_count} with {len(items)} items (total: {len(all_rows)})"
+                )
+
+            # Stop pagination if threshold was reached (sorted API optimization)
+            if should_stop_pagination:
+                break
 
             # Update pagination parameters for next page
             if next_page_params:

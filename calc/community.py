@@ -48,6 +48,23 @@ def refresh_community_data() -> pl.DataFrame:
     else:
         hlnames_df.write_csv("sources/csv/multiplier_sources/hlnames.csv")
 
+    pups_token_address = "0x876e7F2f30935118a654fc0E1f807aFc49EFe500"
+    pups_bal_threshold = 10000 * (10**18)  # 10,000 PUPS in wei
+    pups_df = fetch_hyperscan_paginated_to_df(
+        pups_token_address, min_balance_threshold=pups_bal_threshold
+    )
+    if pups_df.empty:
+        logger.warning("pups api return empty df, not updating data")
+    else:
+        pups_df.to_csv("services/bonus/multiplier_sources/pups.csv")
+
+    hypurr_nft_address = "0x9125E2d6827a00B0F8330D6ef7BEF07730Bac685"
+    hypurr_df = fetch_hyperscan_paginated_to_df(hypurr_nft_address)
+    if hypurr_df.empty:
+        logger.warning("hypurr api return empty df, not updating data")
+    else:
+        hypurr_df.to_csv("services/bonus/multiplier_sources/hypurr.csv")
+
 
 def get_referral_community_data() -> pl.DataFrame:
     referral_map_df = get_referral_map_data()
@@ -106,12 +123,28 @@ def load_community_data() -> pl.DataFrame:
         # 5% since, their referral activation will be handled separately
         (no_addy_df, "no_addy", 0.05),
         # 5% since they will only get referral activation
+        # s2 new
+        (boosted_otties_df, "Hyperwave Otties", "boosted_otties", 0.05),
+        (boosted_pips_df, "Hyperwave Pips", "boosted_pips", 0.05),
+        (lbp_df, "LBP Participants", "lbp", 0.05),
+        (hwusd_df, "hwUSD Holders", "hwusd", 0.00),
+        (gwave_df, "gWAVE Depositors", "gwave", 0.05),
+        (hwhype_df, "hwHYPE", "hwhype", 0.00),
+        (vip_df, "VIP Members", "vip", 0.20),
+        (hwave_s1_df, "Hyperwave S1", "hwave_s1", 0.10),
+        (pepes_df, "Pepe", "pepe", 0.05),
+        (tinyhypercats_df, "Tiny Hypercats", "tinyhypercats", 0.05),
+        (illiquid_df, "Illiquid", "illiquid", 0.05),
+        (pups_df, "PUPS Holders", "pups", 0.05),
         # api sources
         (pips_df, "pip", 0.05),
         (hlnames_df, "hl_names", 0.05),
         (liquidityland_df, "liquidity_land", 0.05),
         (otties_df, "odd_otties", 0.05),
         (purrtardio_df, "purrtardio", 0.05),
+        # s2 new api
+        (hypurr_df, "Hypurr", "hypurr", 0.05),
+        (pups_df, "PUPS Holders", "pups", 0.05),
     ]
 
     multiplier_dfs = []
