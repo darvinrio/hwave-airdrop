@@ -18,7 +18,7 @@ from config import (
     HWHYPE_BONUS_ALLOCATION,
     REFRESH,
     REFRESH_COMMUNITY,
-    TOP_100_REFERRAL_ALLOCATION,
+    REFERRAL_ALLOCATION,
 )
 from utils.df_stats import log_rows, log_summarize_metrics
 from utils.merkle_tree import generate_merkle_root_and_store_leaves
@@ -135,8 +135,6 @@ log_summarize_metrics(
 final_wave_df = df_with_community_bonus.with_columns(
     pl.sum_horizontal(
         [
-            # original wave points from defi positions
-            "defi_wave",
             # 5% of total referred wave
             "referral_bonus_wave",
             # 5% boost on own points if referral code is used
@@ -144,7 +142,7 @@ final_wave_df = df_with_community_bonus.with_columns(
             # community boost applied to wave points
             "community_bonus_wave",
         ]
-    ).alias("total_wave")
+    ).alias("bonus_wave")
 )
 final_wave_df.write_csv("output/6_final_defi_wave.csv")
 
@@ -156,7 +154,7 @@ log_summarize_metrics(
         "referral_bonus_wave",
         "referral_code_bonus_wave",
         "community_bonus_wave",
-        "total_wave",
+        "bonus_wave",
     ],
 )
 
@@ -181,33 +179,10 @@ df_with_hwhype_eligible = final_wave_df.join(
 )
 df_with_hwhype_eligible.write_csv("output/7_final_with_hwhype_eligible.csv")
 
-# referral bonus eligibility calculation
-referral_bonus_df = calculate_top100_points(df_with_referrals)
-
-df_with_ref_bonus = (
-    df_with_hwhype_eligible.join(
-        referral_bonus_df,
-        on="wallet_address",
-        how="left",
-    )
-    .with_columns(
-        pl.col("top100_referral_bonus_wave")
-        .fill_null(0.0)
-        .alias("top100_referral_bonus_wave"),
-    )
-    .rename(
-        {
-            "referral_rank": "pre_sybil_referral_rank",
-            "referral_rank_right": "referral_rank",
-        }
-    )
-)
-df_with_ref_bonus.write_csv("output/8_final_with_referral_bonus.csv")
-
 # linear distribution on wave points
 wave_distributed_df = linear_distribute_token(
-    df_with_ref_bonus,
-    "total_wave",
+    df_with_hwhype_eligible,
+    "defi_wave",
     DEFI_ALLOCATION,
     "HWAVE",
     token_decimals=18,
@@ -224,18 +199,18 @@ hwhype_bonus_distributed_df = linear_distribute_token(
 referral_bonus_distributed_df = (
     linear_distribute_token(
         hwhype_bonus_distributed_df,
-        "top100_referral_bonus_wave",
-        TOP_100_REFERRAL_ALLOCATION,
+        "bonus_wave",
+        REFERRAL_ALLOCATION,
         "HWAVE",
         token_decimals=18,
-        distributed_wei_column="referral_bonus_hwave_wei",
+        distributed_wei_column="bonus_hwave_wei",
     )
     .with_columns(
         pl.sum_horizontal(
             [
                 pl.col("defi_hwave_wei").cast(pl.Decimal(None, 0)),
                 pl.col("hwhype_bonus_hwave_wei").cast(pl.Decimal(None, 0)),
-                pl.col("referral_bonus_hwave_wei").cast(pl.Decimal(None, 0)),
+                pl.col("bonus_hwave_wei").cast(pl.Decimal(None, 0)),
             ]
         ).alias("total_hwave_wei"),
     )

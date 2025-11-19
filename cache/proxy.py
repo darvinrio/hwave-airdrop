@@ -86,9 +86,9 @@ def get_referral_map_data(refresh=False, cache_dir="cache/data"):
     )
     if referral_df.is_empty():
         logger.warning("Referral Api return empty df, not updating data")
-        return None
-    referral_df.write_csv(cache_path)
-    logger.info(f"Fetched and cached data to {cache_path}")
+    else:
+        referral_df.write_csv(cache_path)
+        logger.info(f"Fetched and cached data to {cache_path}")
     return pl.read_csv(cache_path, infer_schema_length=0)
 
 
