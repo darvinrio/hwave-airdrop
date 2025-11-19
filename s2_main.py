@@ -129,6 +129,8 @@ log_summarize_metrics(
     ],
 )
 
+### S2 CHANGES START HERE
+
 # sum all wave points
 final_wave_df = df_with_community_bonus.with_columns(
     pl.sum_horizontal(
