@@ -1,16 +1,4 @@
 # Flat Bonus
 
 current flat bonuses
-
-```csv
-wallet_address,wave,protocol_id
-0xDD94dee6d4Fd1a920008D8A1bd2e503FBa824755,438855.142100,flat_bonus_dewhales
-0xDD94dee6d4Fd1a920008D8A1bd2e503FBa824755,13980.940930,flat_bonus_dewhales
-0x1AfD3A258b1A9B397A24A239bb70444b478deeDb,1564598.979000,flat_bonus_dewhales
-0xA7a71E78128F6e3f6dB404ec47806E472F280ef8,1963435.446000,flat_bonus_dewhales
-0xA7a71E78128F6e3f6dB404ec47806E472F280ef8,1040084.470000,flat_bonus_dewhales
-0x5d47e5D242a8F66a6286b0a2353868875F5d6068,69707.637360,flat_bonus_dewhales
-0x5d47e5D242a8F66a6286b0a2353868875F5d6068,39916.573090,flat_bonus_dewhales
-0x5d47e5D242a8F66a6286b0a2353868875F5d6068,19182.581350,flat_bonus_dewhales
-0x53A8f14feB0e1E9dcb871401d7D8C376Fb203F4E,414891.989300,flat_bonus_dewhales
-```
+* marketing
