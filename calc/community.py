@@ -106,12 +106,27 @@ def load_community_data() -> pl.DataFrame:
     mrblock_df = pl.read_csv("sources/csv/multiplier_sources/mrblock.csv")
     # referrals without a referrer source
     no_addy_df = pl.read_csv("sources/csv/multiplier_sources/no_addy.csv")
+    # s2 new
+    boosted_otties_df = pl.read_csv("sources/csv/multiplier_sources/boosted_otties.csv")
+    boosted_pips_df = pl.read_csv("sources/csv/multiplier_sources/boosted_pips.csv")
+    lbp_df = pl.read_csv("sources/csv/multiplier_sources/lbp.csv")
+    hwusd_df = pl.read_csv("sources/csv/multiplier_sources/hwusd.csv")
+    gwave_df = pl.read_csv("sources/csv/multiplier_sources/gwave.csv")
+    hwhype_df = pl.read_csv("sources/csv/multiplier_sources/hwhype.csv")
+    vip_df = pl.read_csv("sources/csv/multiplier_sources/vip.csv")
+    hwave_s1_df = pl.read_csv("sources/csv/multiplier_sources/hwave_s1.csv")
+    pepes_df = pl.read_csv("sources/csv/multiplier_sources/pepes.csv")
+    tinyhypercats_df = pl.read_csv("sources/csv/multiplier_sources/tinyhypercats.csv")
+    illiquid_df = pl.read_csv("sources/csv/multiplier_sources/illiquid.csv")
     # api sources
     pips_df = pl.read_csv("sources/csv/multiplier_sources/pips.csv")
     hlnames_df = pl.read_csv("sources/csv/multiplier_sources/hlnames.csv")
     liquidityland_df = pl.read_csv("sources/csv/multiplier_sources/liquidityland.csv")
     otties_df = pl.read_csv("sources/csv/multiplier_sources/otties.csv")
     purrtardio_df = pl.read_csv("sources/csv/multiplier_sources/purrtardio.csv")
+    # s2 new api sources
+    hypurr_df = pl.read_csv("sources/csv/multiplier_sources/hypurr.csv")
+    pups_df = pl.read_csv("sources/csv/multiplier_sources/pups.csv")
 
     multiplier_sources = [
         (savethewhales_df, "savethewhales", 0.05),
@@ -135,7 +150,6 @@ def load_community_data() -> pl.DataFrame:
         (pepes_df, "Pepe", "pepe", 0.05),
         (tinyhypercats_df, "Tiny Hypercats", "tinyhypercats", 0.05),
         (illiquid_df, "Illiquid", "illiquid", 0.05),
-        (pups_df, "PUPS Holders", "pups", 0.05),
         # api sources
         (pips_df, "pip", 0.05),
         (hlnames_df, "hl_names", 0.05),
