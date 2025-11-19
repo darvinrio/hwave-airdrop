@@ -1,8 +1,8 @@
-# Hyperwave `$HWAVE` TGE
+# Hyperwave `$HWAVE` S2
 
 ## 1. Overview
 
-This project calculates token distribution for the Hyperwave Token Generation Event (TGE) based on DeFi points, referrals, and community bonuses. The system processes data from multiple sources to determine final token allocations.
+This project calculates token distribution for the Hyperwave S2 Airdrop based on DeFi points, referrals, and community bonuses. The system processes data from multiple sources to determine final token allocations.
 
 ## 2. Running
 
@@ -33,32 +33,25 @@ uv run black .
 
 ## 3. Distribution Rules
 
-1. `13%` Airdropped to DeFi points + Bonuses
+1. `7%` Airdropped to DeFi points
    1. DeFi points from Exposure - sourced from Sentio
-   2. Manual Point Additons
-       1. dewhales - backdated point for certain deposits [[src sheet]](https://docs.google.com/spreadsheets/d/1OQbixHxbQ455HMLgLGv4759Mwp0r0BnLnYwUynjTYow/edit?usp=sharing)
-   3. Protocol Addresses and Contracts blacklisted via [blacklist.csv](sources/csv/blacklist.csv)
-   4. Jigsaw wallet address mapping resolves holding addresses to actual user wallets
-   5. `5%` Bonus on own DeFi points for activating other's referral code.
-   6. `5%` Bonus on sum DeFi points from addresses using own referral code
-   7. Community Boosts on own DeFi points, sourced from:
+   2. Protocol Addresses and Contracts blacklisted via [blacklist.csv](sources/csv/blacklist.csv)
+   3. Jigsaw wallet address mapping resolves holding addresses to actual user wallets
+   4. Pendle YT protocols have a 5% cut deducted from users and applied to Pendle Treasury.
+
+2. Detected Sybil addresses ([sources](sources/csv/sybil)), will be ineligible for bonuses. i.e Points 5,6,7 above will be zeroed down. Sybil wallets will only earn allocation on DeFi points. Their contribution to their referrer address, referred wave amount will be also zeroed down. They will be ignored for 1% Bonus
+
+3. `1%` Airdropped to bonuses earned on top of Defi Points
+   1. Linear distribution based on Bonus Points
+   2. `5%` Bonus on own DeFi points for activating other's referral code.
+   3. `5%` Bonus on sum DeFi points from addresses using own referral code
+   4. Community Boosts on own DeFi points, sourced from:
       1. [referral_boost.csv](sources/csv/referral_boost.csv) - communities using referral code
       2. [multiplier_sources](sources/csv/multiplier_sources) - communities using APIs or CSVs.
-      3. Manual Addition:
-         1. `0x38e481367E0c50f4166AD2A1C9fde0E3c662CFBa` - 5% boost to bring it in line with **DefiWhale** community
-   8. Pendle YT protocols have a 5% cut deducted from users and applied to Pendle Treasury.
 
-2. **NEW** Detected Sybil addresses ([sources](sources/csv/sybil)), will be ineligible for bonuses. i.e Points 5,6,7 above will be zeroed down. Sybil wallets will only earn allocation on DeFi points. Their contribution to their referrer address, referred wave amount will be also zeroed down. They will be ignored for Top 100 bonus and early adopter bonus.
-
-3. `1%` Airdropped to top 100 users with highest sum of DeFi points from referred addresses
-   1. Linear distribution based on referral performance.
-   2. Current Referral Logic:
-      1. Wallets with only one or two Referred accounts are filtered to prevent gaming by referring larger wallet.
-      2. 0 to 50% scaled penalty on points for accounts less than 20 (top 100 average) referred users.
-      3. Referral points capped at 40M (2x of top 100 average) post scaling
-
-4. `2%` Airdropped to early adopters of hwHYPE, with continued holding
+4. `0.5%` Airdropped to SaveTheWhales x hwHYPE mint campaign, with continued holding
    1. Eligibility Criteria:
+      1. Must be part of [savethewhales_hwhype_campaign.csv](sources/csv/campaign/savethewhales_hwhype_campaign.csv)
       1. Total Scaled balance after snapshot till TGE date is within `THRESHOLD` of snapshot amount
          1. Total Scaled balance is calculated as `sum(latest_balance * scaling)`
       2. Non-zero Total Scaled Balance @ `HWHYPE_SNAPSHOT_DATE`
@@ -71,9 +64,8 @@ uv run black .
          {"protocol_id": "pendlept_hwhype_20261218_999", "scaling": 1},
          {"protocol_id": "pendleyt_hwhype_20261218_999", "scaling": 0.1},
       ```
-
    2. Points
-      1. Only points before `HWHYPE_SNAPSHOT_DATE` is eligible for a share of `2%` bonus
+      1. All points are eligible for a share of `0.5%` bonus [needs review]
 
 5. `Points` to `$HWAVE` conversions:
    1. Use Linear Distribution, TOKEN prorate to Points.
@@ -104,14 +96,13 @@ uv run black .
 6. Append Community bonus and for each wallet calculate:
    1. sum total of multiplier
    2. `community bonus` as multiplier % of `defi wave points`
-7. Sum `defi wave points`, `referral bonus`, `referral code bonus` and `community bonus` -> `total wave`
-   1. Linear Distribute 13% of Total Supply to `total wave`
-8. Calculate hwHYPE bonus
+7. Sum `defi wave points` -> `total wave`
+   1. Linear Distribute 7% of Total Supply to `total wave`
+8. Sum `referral bonus`, `referral code bonus` and `community bonus` -> `bonus wave`
+   1. Linear Distribute 1% of Total Supply to `bonus wave`
+8. Calculate SavetheWhale x hwHYPE bonus
    1. Follow eligibility criteria to generate eligible `bonus points` (based on points earned in the first week and if they are eligible)
-   2. Linear Distribute 2% of Total supply to `bonus points`
-9. Calculate Top 100 Referral Bonus
-   1. Follow eligibility criteria to generate eligible `top 100 referral points` (based on capped points earned from referral)
-   2. Linear distribute 1% of Total supply `top 100 referral points`
+   2. Linear Distribute 0.5% of Total supply to `bonus points`
 
 ## 5. Configuration
 
@@ -135,33 +126,18 @@ Required environment variables (set in `.env` file):
 
 - `SENTIO_API_KEY` - API key for accessing Sentio endpoint data
 
-## 7. Todo
+## 7. Project Structure
 
-- ***Convert to UTC timestamps***
-- ***Add Invariant Checking, Negative Checking***
-- ~~Add Blacklists~~
-- ~~Fix Linear Distribution code~~
-- ~~Fix Decimal Precision to a constant~~
-- ~~Add Pendle 5% YT cut~~
-- ~~Jigsaw mapping~~
-- ~~Pendle 5% cut, expand to all points and historical~~
-- ~~Pendle export~~
-- ~~Hwhype eligibility -> Update the date to the current date when running the script~~
-- ~~Add Contracts and Integrations detection~~
-- ~~Add Historical data~~
-
-## 8. Project Structure
-
-### 8.1 Core Files
+### 7.1 Core Files
 
 - `main.py` - Main execution script that orchestrates the entire distribution calculation pipeline
 - `config.py` - Configuration settings including cache directories, refresh flags, and token supply parameters
 
-### 8.2 Sources (`sources/`)
+### 7.2 Sources (`sources/`)
 
 Contains data sources for the distribution calculation:
 
-#### 8.2.1 API Sources
+#### 7.2.1 API Sources
 
 **Primary Endpoints:**
 
@@ -188,7 +164,7 @@ Contains data sources for the distribution calculation:
 - `referral_map_endpoint.py` - Hyperwave referral API client with flattened response processing
 - `hyperscan_holders_endpoint.py` - Hyperscan token holder API client with pagination support
 
-#### 8.2.2 CSV Sources (`sources/csv/`)
+#### 7.2.2 CSV Sources (`sources/csv/`)
 
 - `referral_boost.csv` - Community referral boost configurations
 - `multiplier_sources/` - Individual community multiplier files:
@@ -202,7 +178,7 @@ Contains data sources for the distribution calculation:
   - `savethewhales.csv` - Save The Whales community data
   - `defiwhale_extra.csv` - Manual addition to DeFiWhales community, for those missing out the Referral IDs
 
-### 8.3 Calculation Logic (`calc/`)
+### 7.3 Calculation Logic (`calc/`)
 
 Core calculation modules for distribution logic:
 
@@ -219,7 +195,7 @@ Core calculation modules for distribution logic:
 - `hwhype_eligible.py` - Determines HWHYPE bonus eligibility based on holding criteria
 - `top100.py` - Calculates top 100 referrer bonuses
 
-### 8.4 Caching (`cache/`)
+### 7.4 Caching (`cache/`)
 
 - `proxy.py` - Caching proxy for API calls to reduce external requests
   - Supports both latest snapshot and historical data endpoints
@@ -227,7 +203,7 @@ Core calculation modules for distribution logic:
   - Automatically handles cache management for different data types
 - `data/` - Cached API responses and processed data files (doesn't upload the data into git)
 
-### 8.5 Output (`output/`)
+### 7.5 Output (`output/`)
 
 Generated files from the distribution calculation pipeline:
 (Not uploaded to git)
@@ -251,31 +227,31 @@ Generated files from the distribution calculation pipeline:
 - `8a_referral_bonus.csv` - Top 100 referral bonus details
 - `9_final_distributed.csv` - Final token distribution in wei
 
-### 8.6 Analysis (`analysis/`)
+### 7.6 Analysis (`analysis/`)
 
 Data analysis and visualization scripts:
 
-#### 8.6.1 Community Multiplier Analysis (`analysis/community_multiplier/`)
+#### 7.6.1 Community Multiplier Analysis (`analysis/community_multiplier/`)
 
 - `community_dist.py` - Generates community distribution statistics and charts
 - `community_count.csv` - Community member counts
 - `community_count_bar.html` - Interactive bar chart of community distributions
 - `total_multiplier_df.csv` - Total multiplier calculations
 
-#### 8.6.2 Referral Analysis (`analysis/referral_top100/`)
+#### 7.6.2 Referral Analysis (`analysis/referral_top100/`)
 
 - `top100_referral.py` - Analysis of top 100 referrers
 - `top100_referral.csv` - Top 100 referrer data
 - `linear_airdrop_top100_referrals.html` - Visualization of top referrer distribution
 
-#### 8.6.3 HWHYPE Bonus Analysis (`analysis/hwhype_bonus/`)
+#### 7.6.3 HWHYPE Bonus Analysis (`analysis/hwhype_bonus/`)
 
 - Analysis of early adopters eligible for HWHYPE bonus based on continued holding
 - Tracks wallets maintaining >= 98% of their August 11, 2025 snapshot balance
 - Generates eligibility reports and holding pattern visualizations
 - Utilizes historical data processing to track holding patterns over time
 
-### 9. Export (`export/`)
+### 8. Export (`export/`)
 
 Final distribution data for production use:
 
@@ -284,7 +260,7 @@ Final distribution data for production use:
 
 The export directory contains the finalized token distribution ready for deployment, with comprehensive documentation of each data field.
 
-### 10. Utilities (`utils/`)
+### 9. Utilities (`utils/`)
 
 - `checksum.py` - Address validation and checksumming utilities
 - `sanitization.py` - Data sanitization and validation functions
