@@ -34,11 +34,16 @@ hwhype_snapshot_start = datetime.datetime.strptime(
 
 
 def get_hwhype_eligible() -> pl.DataFrame:
+    # get savethewhalescampaign wallets
+    campaign_df = pl.read_csv("sources/csv/campaign/savethewhales_hwhype_campaign.csv")
+    campaign_wallets = campaign_df.select("wallet_address").unique().to_series()
 
     # fetch hwhype historical data
     hwhype_hist_df = get_account_endpoint_data(
         "hwhype_999", historical=True, refresh=REFRESH, cache_dir=CACHE_DIR
-    )
+    ).filter(pl.col("wallet_address").is_in(campaign_wallets))
+    logger.warning("only the following are eligible")
+    logger.warning(hwhype_hist_df.select("wallet_address").unique().to_series().to_list())
     hwhype_hist_df.write_csv("output/7a_hwhype_hist_df.csv")
     hwhype_hist_df = hwhype_hist_df.with_columns(
         pl.lit("hwhype").alias("base_asset")
