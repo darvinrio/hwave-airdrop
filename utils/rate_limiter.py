@@ -6,7 +6,7 @@ class RateLimiter:
     def __init__(self, max_requests_per_second=10):
         self.max_requests_per_second = max_requests_per_second
         self.min_interval = 1.0 / max_requests_per_second
-        self.last_request_time = 0
+        self.last_request_time = 0.0
         self.lock = Lock()
 
     def wait_if_needed(self):

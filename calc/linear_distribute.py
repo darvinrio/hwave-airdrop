@@ -15,7 +15,7 @@ def linear_distribute_token(
     token_amount: float,
     token_name: str,
     token_decimals: int = 18,
-    distributed_wei_column: str = None,
+    distributed_wei_column: str | None = None,
 ) -> pl.DataFrame:
     """
     Distribute tokens to users based on their proportional share in a DataFrame column.

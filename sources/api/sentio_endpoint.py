@@ -206,7 +206,10 @@ def load_sentio_api_sources():
     """
     import os
 
-    API_KEY = os.getenv("SENTIO_API_KEY")
+    _api_key = os.getenv("SENTIO_API_KEY")
+    if _api_key is None:
+        raise ValueError("SENTIO_API_KEY not found in environment variables")
+    API_KEY = _api_key
     sentio_endpoint = (
         "https://endpoint.sentio.xyz/swell-network/hwhype_999/account_latest_endpoint"
     )

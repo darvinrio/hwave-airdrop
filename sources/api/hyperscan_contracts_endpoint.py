@@ -158,7 +158,10 @@ def fetch_hyperscan_contracts_paginated_to_df(
 
     if not all_rows:
         logger.warning("No data retrieved from Hyperscan API")
-        return pl.DataFrame(columns=["contract_address", "contract_name"])
+        return pl.DataFrame(schema={
+            "contract_address": pl.String, 
+            "contract_name": pl.String, 
+        })
 
     # Convert to DataFrame
     try:
@@ -166,7 +169,10 @@ def fetch_hyperscan_contracts_paginated_to_df(
 
         if "contract_address" not in df.columns:
             logger.error("No 'contract_address' field found in processed data")
-            return pl.DataFrame(columns=["contract_address", "contract_name"])
+            return pl.DataFrame(schema={
+                "contract_address": pl.String, 
+                "contract_name": pl.String, 
+            })
 
         # Drop duplicates, nulls, sort
         result_df = (
@@ -184,7 +190,10 @@ def fetch_hyperscan_contracts_paginated_to_df(
     except Exception as e:
         logger.error(f"Error converting data to DataFrame: {e}")
         logger.error(traceback.format_exc())
-        return pl.DataFrame(columns=["contract_address", "contract_name"])
+        return pl.DataFrame(schema={
+            "contract_address": pl.String, 
+            "contract_name": pl.String, 
+        })
 
 
 def _fetch_single_page(

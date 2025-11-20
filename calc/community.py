@@ -13,7 +13,7 @@ from utils.checksum import safe_checksum_address
 from datetime import datetime
 
 
-def refresh_community_data() -> pl.DataFrame:
+def refresh_community_data():
     liquidityland_endpoint = (
         "https://api.liquidity.land/project/cmc8vw8gx0002rg0iagv528eh/activities.json"
     )
@@ -53,17 +53,17 @@ def refresh_community_data() -> pl.DataFrame:
     pups_df = fetch_hyperscan_paginated_to_df(
         pups_token_address, min_balance_threshold=pups_bal_threshold
     )
-    if pups_df.empty:
+    if pups_df.is_empty():
         logger.warning("pups api return empty df, not updating data")
     else:
-        pups_df.to_csv("services/bonus/multiplier_sources/pups.csv")
+        pups_df.write_csv("services/bonus/multiplier_sources/pups.csv")
 
     hypurr_nft_address = "0x9125E2d6827a00B0F8330D6ef7BEF07730Bac685"
     hypurr_df = fetch_hyperscan_paginated_to_df(hypurr_nft_address)
-    if hypurr_df.empty:
+    if hypurr_df.is_empty():
         logger.warning("hypurr api return empty df, not updating data")
     else:
-        hypurr_df.to_csv("services/bonus/multiplier_sources/hypurr.csv")
+        hypurr_df.write_csv("services/bonus/multiplier_sources/hypurr.csv")
 
 
 def get_referral_community_data() -> pl.DataFrame:
@@ -126,7 +126,7 @@ def load_community_data() -> pl.DataFrame:
     purrtardio_df = pl.read_csv("sources/csv/multiplier_sources/purrtardio.csv")
     # s2 new api sources
     hypurr_df = pl.read_csv("sources/csv/multiplier_sources/hypurr.csv")
-    pups_df = pl.read_csv("sources/csv/multiplier_sources/pups.csv")
+    pups_df = pl.read_csv("sources/csv/multiplier_sources/pups.csv", infer_schema_length=0)
 
     multiplier_sources = [
         (savethewhales_df, "savethewhales", 0.05),
@@ -139,17 +139,17 @@ def load_community_data() -> pl.DataFrame:
         (no_addy_df, "no_addy", 0.05),
         # 5% since they will only get referral activation
         # s2 new
-        (boosted_otties_df, "Hyperwave Otties", "boosted_otties", 0.05),
-        (boosted_pips_df, "Hyperwave Pips", "boosted_pips", 0.05),
-        (lbp_df, "LBP Participants", "lbp", 0.05),
-        (hwusd_df, "hwUSD Holders", "hwusd", 0.00),
-        (gwave_df, "gWAVE Depositors", "gwave", 0.05),
-        (hwhype_df, "hwHYPE", "hwhype", 0.00),
-        (vip_df, "VIP Members", "vip", 0.20),
-        (hwave_s1_df, "Hyperwave S1", "hwave_s1", 0.10),
-        (pepes_df, "Pepe", "pepe", 0.05),
-        (tinyhypercats_df, "Tiny Hypercats", "tinyhypercats", 0.05),
-        (illiquid_df, "Illiquid", "illiquid", 0.05),
+        (boosted_otties_df, "boosted_otties", 0.05),
+        (boosted_pips_df, "boosted_pips", 0.05),
+        (lbp_df, "lbp", 0.05),
+        (hwusd_df, "hwusd", 0.00),
+        (gwave_df, "gwave", 0.05),
+        (hwhype_df,"hwhype", 0.00),
+        (vip_df, "vip", 0.20),
+        (hwave_s1_df, "hwave_s1", 0.10),
+        (pepes_df,"pepe", 0.05),
+        (tinyhypercats_df, "tinyhypercats", 0.05),
+        (illiquid_df,"illiquid", 0.05),
         # api sources
         (pips_df, "pip", 0.05),
         (hlnames_df, "hl_names", 0.05),
@@ -157,8 +157,8 @@ def load_community_data() -> pl.DataFrame:
         (otties_df, "odd_otties", 0.05),
         (purrtardio_df, "purrtardio", 0.05),
         # s2 new api
-        (hypurr_df, "Hypurr", "hypurr", 0.05),
-        (pups_df, "PUPS Holders", "pups", 0.05),
+        (hypurr_df, "hypurr", 0.05),
+        (pups_df, "pups", 0.05),
     ]
 
     multiplier_dfs = []
@@ -191,7 +191,11 @@ def load_community_data() -> pl.DataFrame:
     return (
         pl.concat(multiplier_dfs)
         if multiplier_dfs
-        else pl.DataFrame(columns=["wallet_address", "metadata_id", "multiplier"])
+        else pl.DataFrame(schema={
+            "wallet_address": pl.String, 
+            "metadata_id": pl.String, 
+            "multiplier": pl.Float64
+        })
     )
 
 

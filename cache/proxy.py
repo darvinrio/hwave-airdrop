@@ -10,7 +10,10 @@ from sources.api.hyperscan_contracts_endpoint import (
 )
 
 load_dotenv()
-SENTIO_API_KEY = os.getenv("SENTIO_API_KEY")
+_sentio_key = os.getenv("SENTIO_API_KEY")
+if _sentio_key is None:
+    raise ValueError("SENTIO_API_KEY not found in environment variables")
+SENTIO_API_KEY: str = _sentio_key
 
 
 def get_account_endpoint_data(

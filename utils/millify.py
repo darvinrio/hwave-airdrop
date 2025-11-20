@@ -1,7 +1,7 @@
 from millify import millify
 
 
-def fmt_number(num: int, precision: int = 4) -> str:
+def fmt_number(num: int | float, precision: int = 4) -> str:
     """
     Format a number with millify and specified precision.
 

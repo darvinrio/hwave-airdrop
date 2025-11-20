@@ -126,7 +126,7 @@ def generate_merkle_root_and_store_leaves(
         current_level = next_level
 
     # Return the Merkle root
-    merkle_root = current_level[0] if current_level else None
+    merkle_root:str = current_level[0] if current_level else 'None'
 
     # Store merkle root
     root_data = {
