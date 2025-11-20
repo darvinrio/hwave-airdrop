@@ -1,7 +1,7 @@
 from decimal import Decimal
 import polars as pl
 from loguru import logger
-from config import DECIMAL_PRECISION, PENDLE_TREASURY_ADDRESS
+from s2_config  import DECIMAL_PRECISION, PENDLE_TREASURY_ADDRESS
 from utils.millify import fmt_number
 
 

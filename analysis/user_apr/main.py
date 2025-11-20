@@ -5,7 +5,7 @@ from analysis.user_apr.plot_helpers.dist import plot_dist
 from analysis.user_apr.plot_helpers.user import plot_user
 from cache.proxy import get_account_endpoint_data
 from calc.pendle import process_pendle_yt_cut
-from config import (
+from s2_config  import (
     DECIMAL_PRECISION,
     TOKEN_SUPPLY,
     TOP_100_REFERRAL_ALLOCATION,

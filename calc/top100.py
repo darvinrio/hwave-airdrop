@@ -1,7 +1,7 @@
 import polars as pl
 from loguru import logger
 
-from config import DECIMAL_PRECISION
+from s2_config  import DECIMAL_PRECISION
 
 POINT_CLIPPING = 40e6
 REFFERAL_COUNT_CLIPPING = 20

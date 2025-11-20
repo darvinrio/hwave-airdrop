@@ -1,7 +1,7 @@
 from loguru import logger
 import polars as pl
 
-from config import FLAG_SYBIL
+from s2_config  import FLAG_SYBIL
 from utils.checksum import safe_checksum_address
 
 

@@ -2,7 +2,7 @@ from loguru import logger
 import polars as pl
 
 from cache.proxy import get_account_endpoint_data
-from config import DECIMAL_PRECISION
+from s2_config  import DECIMAL_PRECISION
 
 # export PYTHONPATH=$PYTHONPATH:$(pwd)
 TEST_WALLET = "0xFee2D4498085581DDE097b9924E4E3544682D767"

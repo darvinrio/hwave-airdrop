@@ -2,7 +2,7 @@ import polars as pl
 from loguru import logger
 
 from cache.proxy import get_referral_map_data
-from config import (
+from s2_config  import (
     DECIMAL_PRECISION,
     REFERRAL_COMMUNITY_NO_REFERRAL_BOOST,
     COMMUNITY_SNAPSHOT_TIMESTAMP,

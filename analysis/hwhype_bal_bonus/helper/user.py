@@ -3,7 +3,7 @@ import altair as alt
 import polars as pl
 
 from analysis.hwhype_bal_bonus.helper.plot import plot_date_line
-from config import HWHYPE_END_SNAPSHOT_DATE, HWHYPE_SNAPSHOT_DATE, THRESHOLD
+from s2_config  import HWHYPE_END_SNAPSHOT_DATE, HWHYPE_SNAPSHOT_DATE, THRESHOLD
 
 chart_width = 500
 chart_height = 200

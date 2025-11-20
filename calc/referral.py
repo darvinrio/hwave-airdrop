@@ -2,7 +2,7 @@ import polars as pl
 from loguru import logger
 from calc.sybil import label_sybil_addresses
 
-from config import DECIMAL_PRECISION
+from s2_config  import DECIMAL_PRECISION
 
 
 def calculate_referral_data(

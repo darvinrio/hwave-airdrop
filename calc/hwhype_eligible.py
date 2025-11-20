@@ -4,7 +4,7 @@ import datetime
 
 from cache.proxy import get_account_endpoint_data
 from calc import destruct
-from config import (
+from s2_config  import (
     CACHE_DIR,
     HWHYPE_END_SNAPSHOT_DATE,
     HWHYPE_SNAPSHOT_DATE,
