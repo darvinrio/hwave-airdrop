@@ -2,7 +2,7 @@ import polars as pl
 from loguru import logger
 
 from cache.proxy import get_referral_map_data
-from s2_config  import (
+from s2_config import (
     DECIMAL_PRECISION,
     REFERRAL_COMMUNITY_NO_REFERRAL_BOOST,
     COMMUNITY_SNAPSHOT_TIMESTAMP,
@@ -126,7 +126,9 @@ def load_community_data() -> pl.DataFrame:
     purrtardio_df = pl.read_csv("sources/csv/multiplier_sources/purrtardio.csv")
     # s2 new api sources
     hypurr_df = pl.read_csv("sources/csv/multiplier_sources/hypurr.csv")
-    pups_df = pl.read_csv("sources/csv/multiplier_sources/pups.csv", infer_schema_length=0)
+    pups_df = pl.read_csv(
+        "sources/csv/multiplier_sources/pups.csv", infer_schema_length=0
+    )
 
     multiplier_sources = [
         (savethewhales_df, "savethewhales", 0.05),
@@ -144,12 +146,12 @@ def load_community_data() -> pl.DataFrame:
         (lbp_df, "lbp", 0.05),
         (hwusd_df, "hwusd", 0.00),
         (gwave_df, "gwave", 0.05),
-        (hwhype_df,"hwhype", 0.00),
+        (hwhype_df, "hwhype", 0.00),
         (vip_df, "vip", 0.20),
         (hwave_s1_df, "hwave_s1", 0.10),
-        (pepes_df,"pepe", 0.05),
+        (pepes_df, "pepe", 0.05),
         (tinyhypercats_df, "tinyhypercats", 0.05),
-        (illiquid_df,"illiquid", 0.05),
+        (illiquid_df, "illiquid", 0.05),
         # api sources
         (pips_df, "pip", 0.05),
         (hlnames_df, "hl_names", 0.05),
@@ -191,11 +193,13 @@ def load_community_data() -> pl.DataFrame:
     return (
         pl.concat(multiplier_dfs)
         if multiplier_dfs
-        else pl.DataFrame(schema={
-            "wallet_address": pl.String, 
-            "metadata_id": pl.String, 
-            "multiplier": pl.Float64
-        })
+        else pl.DataFrame(
+            schema={
+                "wallet_address": pl.String,
+                "metadata_id": pl.String,
+                "multiplier": pl.Float64,
+            }
+        )
     )
 
 

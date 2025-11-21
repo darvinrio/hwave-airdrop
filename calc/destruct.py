@@ -4,7 +4,7 @@ import polars as pl
 from calc.flat_bonus import append_flat_bonuses
 from calc.pendle import export_pendle_csv, process_pendle_yt_cut
 from calc.sybil import label_sybil_addresses
-from s2_config  import DECIMAL_PRECISION
+from s2_config import DECIMAL_PRECISION
 
 
 def destruct_points(
@@ -46,7 +46,7 @@ def destruct_points(
             # .cast(pl.Decimal(None, DECIMAL_PRECISION))
             # .fill_null(0.0)
             # .alias("wave"),
-            # # # # # # # # # # # # # 
+            # # # # # # # # # # # # #
             # Extract wave s2 points
             pl.col("points")
             .str.extract(r'"point_id":"wave_s2","points":"([^"]*)"')

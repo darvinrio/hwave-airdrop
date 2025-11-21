@@ -2,7 +2,7 @@ import datetime
 from loguru import logger
 import polars as pl
 
-from s2_config  import HWHYPE_END_SNAPSHOT_DATE, HWHYPE_SNAPSHOT_DATE
+from s2_config import HWHYPE_END_SNAPSHOT_DATE, HWHYPE_SNAPSHOT_DATE
 
 
 hwhype_snapshot = datetime.datetime.strptime(HWHYPE_SNAPSHOT_DATE, "%Y-%m-%d %H:%M:%S")

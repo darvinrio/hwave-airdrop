@@ -8,9 +8,9 @@ def append_flat_bonuses(des_df: pl.DataFrame):
     # retweet_df = pl.read_csv("sources/csv/flat_sources/retweet_campaign.csv")
     # s2
     marketing_df = pl.read_csv("sources/csv/flat_sources/marketing.csv")
-    
+
     concat_list = [
-        # only for s1 
+        # only for s1
         # ("dewhales", dewhales_df),
         ("retweet", marketing_df),
     ]

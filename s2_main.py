@@ -11,7 +11,7 @@ from calc.jigsaw import resolve_jigsaw_mapping
 from calc.linear_distribute import linear_distribute_token
 from calc.referral import calculate_referral_data
 from calc.top100 import calculate_top100_points
-from s2_config  import (
+from s2_config import (
     CACHE_DIR,
     DEFI_ALLOCATION,
     ENABLE_DEBUG,

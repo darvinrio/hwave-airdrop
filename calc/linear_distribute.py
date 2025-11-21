@@ -2,7 +2,7 @@ from decimal import Decimal, getcontext
 from loguru import logger
 import polars as pl
 
-from s2_config  import DECIMAL_PRECISION
+from s2_config import DECIMAL_PRECISION
 from utils.millify import fmt_number
 
 # Set precision high enough to handle large numbers

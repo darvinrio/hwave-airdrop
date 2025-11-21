@@ -200,10 +200,12 @@ def fetch_hyperscan_paginated_to_df(
 
     if not all_rows:
         logger.warning("No data retrieved from Hyperscan API")
-        return pl.DataFrame(schema={
-            "wallet_address": pl.String, 
-            "token_value": pl.String, 
-        })
+        return pl.DataFrame(
+            schema={
+                "wallet_address": pl.String,
+                "token_value": pl.String,
+            }
+        )
 
     # Convert to DataFrame
     try:
@@ -211,10 +213,12 @@ def fetch_hyperscan_paginated_to_df(
 
         if "wallet_address" not in df.columns:
             logger.error("No 'wallet_address' field found in processed data")
-            return pl.DataFrame(schema={
-                "wallet_address": pl.String, 
-                "token_value": pl.String, 
-            })
+            return pl.DataFrame(
+                schema={
+                    "wallet_address": pl.String,
+                    "token_value": pl.String,
+                }
+            )
 
         # Apply address checksum
         # df = df.with_columns(
@@ -237,10 +241,12 @@ def fetch_hyperscan_paginated_to_df(
     except Exception as e:
         logger.error(f"Error converting data to DataFrame: {e}")
         logger.error(traceback.format_exc())
-        return pl.DataFrame(schema={
-            "wallet_address": pl.String, 
-            "token_value": pl.String, 
-        })
+        return pl.DataFrame(
+            schema={
+                "wallet_address": pl.String,
+                "token_value": pl.String,
+            }
+        )
 
 
 def _fetch_single_page(

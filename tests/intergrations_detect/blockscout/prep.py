@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from cache.proxy import get_account_endpoint_data
-from s2_config  import CACHE_DIR, REFRESH
+from s2_config import CACHE_DIR, REFRESH
 from tests.intergrations_detect.blockscout.utils.address_info import (
     get_blockscout_endpoint_address_info,
 )
