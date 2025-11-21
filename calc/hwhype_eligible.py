@@ -1,10 +1,11 @@
+from utils.checksum import safe_checksum_address
 import polars as pl
 from loguru import logger
 import datetime
 
 from cache.proxy import get_account_endpoint_data
 from calc import destruct
-from s2_config  import (
+from s2_config import (
     CACHE_DIR,
     HWHYPE_END_SNAPSHOT_DATE,
     HWHYPE_SNAPSHOT_DATE,
@@ -35,7 +36,13 @@ hwhype_snapshot_start = datetime.datetime.strptime(
 
 def get_hwhype_eligible() -> pl.DataFrame:
     # get savethewhalescampaign wallets
-    campaign_df = pl.read_csv("sources/csv/campaign/savethewhales_hwhype_campaign.csv")
+    campaign_df = pl.read_csv(
+        "sources/csv/campaign/savethewhales_hwhype_campaign.csv"
+    ).with_columns(
+        pl.col("wallet_address").map_elements(
+            safe_checksum_address, return_dtype=pl.String
+        )
+    )
     campaign_wallets = campaign_df.select("wallet_address").unique().to_series()
 
     # fetch hwhype historical data
@@ -43,7 +50,9 @@ def get_hwhype_eligible() -> pl.DataFrame:
         "hwhype_999", historical=True, refresh=REFRESH, cache_dir=CACHE_DIR
     ).filter(pl.col("wallet_address").is_in(campaign_wallets))
     logger.warning("only the following had hwhype positions")
-    logger.warning(hwhype_hist_df.select("wallet_address").unique().to_series().to_list())
+    logger.warning(
+        hwhype_hist_df.select("wallet_address").unique().to_series().to_list()
+    )
     hwhype_hist_df.write_csv("output/7a_hwhype_hist_df.csv")
     hwhype_hist_df = hwhype_hist_df.with_columns(
         pl.lit("hwhype").alias("base_asset")
