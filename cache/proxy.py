@@ -47,11 +47,12 @@ def get_account_endpoint_data(
     hwhype_endpoint = (
         f"https://endpoint.sentio.xyz/swell-network/{source}/account_latest_endpoint"
     )
+    endpoint_params = {}
     if historical:
         hwhype_endpoint = f"https://endpoint.sentio.xyz/swell-network/{source}_dash/endpoint_account_historical_staging"
+        endpoint_params = {"end_date": "2027-10-01", "start_date": "2025-01-01"}
     hwhype_df = fetch_sentio_paginated_to_df(
-        hwhype_endpoint,
-        SENTIO_API_KEY,
+        hwhype_endpoint, SENTIO_API_KEY, endpoint_params=endpoint_params
     )
     if hwhype_df.is_empty():
         logger.warning("hwhype sentio api return empty df, not updating data")
