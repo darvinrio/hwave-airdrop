@@ -83,7 +83,8 @@ def get_referral_map_data(refresh=False, cache_dir="cache/data"):
         logger.debug(f"Loading cached data from {cache_path}")
         return pl.read_csv(cache_path, infer_schema_length=0)
 
-    referral_endpoint = "https://referral-service-api.hyperwavefi.xyz/api/v1/internal/referral/leaderboard/season1"
+    # referral_endpoint = "https://referral-service-api.hyperwavefi.xyz/api/v1/internal/referral/leaderboard/season1"
+    referral_endpoint = "https://referral-service-api.hyperwavefi.xyz/api/v1/internal/referral/leaderboard/season2"
     referral_df = fetch_hyperwave_referrals_paginated_to_df(
         referral_endpoint,
     )
