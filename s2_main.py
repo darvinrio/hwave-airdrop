@@ -40,13 +40,15 @@ hwhype_df = get_account_endpoint_data(
     "hwhype_999", refresh=REFRESH, cache_dir=CACHE_DIR
 )
 hwhlp_df = get_account_endpoint_data("hwhlp_999", refresh=REFRESH, cache_dir=CACHE_DIR)
+hwusd_df = get_account_endpoint_data("hwusd_999", refresh=REFRESH, cache_dir=CACHE_DIR)
 
 logger.success("Data fetched successfully.")
 
 # concatenate the two dataframes and add a base_asset column
 hwhlp_df = hwhlp_df.with_columns(pl.lit("hwhlp").alias("base_asset"))
 hwhype_df = hwhype_df.with_columns(pl.lit("hwhype").alias("base_asset"))
-pre_filter_latest_df = pl.concat([hwhype_df, hwhlp_df], how="vertical")
+hwusd_df = hwusd_df.with_columns(pl.lit("hwusd").alias("base_asset"))
+pre_filter_latest_df = pl.concat([hwhype_df, hwhlp_df, hwusd_df], how="vertical")
 pre_filter_latest_df.write_csv("output/1a_pre_filter_latest.csv")
 pre_jigsaw_latest_df = filter_blacklisted_addresses(pre_filter_latest_df)
 pre_jigsaw_latest_df.write_csv("output/1c_pre_jigsaw_latest.csv")
@@ -222,6 +224,7 @@ referral_bonus_distributed_df = referral_bonus_distributed_df.select(
     pl.all().exclude(
         "hype_invariant",
         "hwhlp_invariant",
+        "hwusd_invariant",
         # "referral_bonus_wave_right",
         "total_wave_decimal",
         "eligible_hype_invariant_decimal",

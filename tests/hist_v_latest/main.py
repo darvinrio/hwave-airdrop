@@ -9,6 +9,7 @@ TEST_WALLET = "0xFee2D4498085581DDE097b9924E4E3544682D767"
 
 hwhype_hist_df = get_account_endpoint_data("hwhype_999", historical=True)
 hwhlp_hist_df = get_account_endpoint_data("hwhlp_999", historical=True)
+hwusd_hist_df = get_account_endpoint_data("hwusd_999", historical=True)
 hist_df = (
     pl.concat([hwhype_hist_df, hwhlp_hist_df])
     .select(
@@ -59,6 +60,7 @@ latest_df = pl.concat(
     [
         get_account_endpoint_data("hwhlp_999"),
         get_account_endpoint_data("hwhype_999"),
+        get_account_endpoint_data("hwusd_999"),
     ]
 )
 t2_df = (

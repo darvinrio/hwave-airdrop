@@ -142,8 +142,8 @@ Contains data sources for the distribution calculation:
 **Primary Endpoints:**
 
 1. **Sentio API** - `https://endpoint.sentio.xyz/swell-network/`
-   - `{source}/account_latest_endpoint` - Latest DeFi position snapshots for hwHYPE and hwHLP -> sources - ["hwhlp_999", "hwhype_999"]
-   - `{source}_dash/endpoint_account_historical_staging` - Historical DeFi position data -> sources - ["hwhlp_999", "hwhype_999"]
+   - `{source}/account_latest_endpoint` - Latest DeFi position snapshots for hwHYPE and hwHLP -> sources - ["hwhlp_999", "hwhype_999", "hwusd_999"]
+   - `{source}_dash/endpoint_account_historical_staging` - Historical DeFi position data -> sources - ["hwhlp_999", "hwhype_999", "hwusd_999"]
    - `jigsaw_1_dash/holding_address_mapping` - Jigsaw wallet address mappings
 
 2. **Hyperwave Referral API** - `https://referral-service-api.hyperwavefi.xyz/`

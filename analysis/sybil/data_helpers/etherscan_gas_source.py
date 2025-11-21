@@ -14,6 +14,7 @@ ETHERSCAN_API_KEY = os.getenv("ETHERSCAN_API_KEY")
 
 hwhype_df = get_account_endpoint_data("hwhype_999")
 hwhlp_df = get_account_endpoint_data("hwhlp_999")
+hwusd_df = get_account_endpoint_data("hwusd_999")
 # concatenate the two dataframes and add a base_asset column
 hwhlp_df = hwhlp_df.with_columns(pl.lit("hwhlp").alias("base_asset"))
 hwhype_df = hwhype_df.with_columns(pl.lit("hwhype").alias("base_asset"))

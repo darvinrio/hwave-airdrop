@@ -7,8 +7,9 @@ def load_hist_data():
 
     hwhype_hist_df = get_account_endpoint_data("hwhype_999", historical=True)
     hwhlp_hist_df = get_account_endpoint_data("hwhlp_999", historical=True)
+    hwusd_hist_df = get_account_endpoint_data("hwusd_999", historical=True)
     hist_df = (
-        pl.concat([hwhype_hist_df, hwhlp_hist_df])
+        pl.concat([hwhype_hist_df, hwhlp_hist_df, hwusd_hist_df])
         .select(
             "wallet_address",
             "protocol_id",
