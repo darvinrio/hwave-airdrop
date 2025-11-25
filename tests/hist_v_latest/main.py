@@ -23,7 +23,7 @@ hist_df = (
     .with_columns(
         [
             pl.col("points")
-            .str.extract(r'"point_id":"wave","points":"([^"]*)"')
+            .str.extract(r'"point_id":"wave_s2","points":"([^"]*)"')
             .cast(pl.Float64)
             .cast(pl.Decimal(None, DECIMAL_PRECISION))
             .fill_null(0.0)
@@ -68,7 +68,7 @@ t2_df = (
     .with_columns(
         [
             pl.col("points")
-            .str.extract(r'"point_id":"wave","points":"([^"]*)"')
+            .str.extract(r'"point_id":"wave_s2","points":"([^"]*)"')
             .cast(pl.Float64)
             .cast(pl.Decimal(None, DECIMAL_PRECISION))
             .fill_null(0.0)
