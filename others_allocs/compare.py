@@ -34,6 +34,7 @@ def main():
             "Allocation": pl.String,
             "Defi Allocation": pl.String,
             "Top Bonus Allocation": pl.String,
+            "HwHype Allocation": pl.String,
             "Defi Points": pl.String,
             "Top Bonus Points": pl.String
         }
