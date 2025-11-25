@@ -22,7 +22,7 @@ cp sample.env .env
 Run distribution calculation:
 
 ```sh
-uv run main.py
+uv run s2_main.py
 ```
 
 Lint code:
