@@ -40,7 +40,7 @@ def main():
         df_final = pl.read_csv(final_csv_path, infer_schema_length=10000, schema_overrides=final_schema_overrides)
         df_nampham = pl.read_csv(nampham_csv_path, infer_schema_length=10000, schema_overrides=nampham_schema_overrides).filter(pl.col("Allocation").ne("0"))
 
-        print(df_nampham.head(5))
+        # print(df_nampham.head(5))
     except Exception as e:
         print(f"Error reading CSV files: {e}")
         return
