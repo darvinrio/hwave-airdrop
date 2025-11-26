@@ -1,3 +1,4 @@
+from calc.euler_compensate import get_euler_compensation
 from utils.merkle_tree import generate_merkle_root_and_store_leaves
 import polars as pl
 from loguru import logger
@@ -27,6 +28,15 @@ s2_df = (
     .select("wallet_address", "total_hwave_wei")
     .with_columns(pl.lit("s2_hwave").alias("source"))
 )
+euler_compensation_df = (
+    get_euler_compensation()
+    .select("wallet_address", "hwave_compensation_wei")
+    # .cast({
+        # "hwave_compensation_wei": pl.Decimal(28, 0),
+    # })
+    .rename({"hwave_compensation_wei": "total_hwave_wei"})
+    .with_columns(pl.lit("euler_compensation").alias("source"))
+)
 
 # pivot method
 # c_df = pl.concat([s1_df, s2_df]).collect().pivot(
@@ -35,9 +45,9 @@ s2_df = (
 #     values="total_hwave_wei",
 # )
 
-unique_cols = ["s1_hwave", "s2_hwave"]
+unique_cols = ["s1_hwave", "s2_hwave", "euler_compensation"]
 c_df = (
-    pl.concat([s1_df, s2_df])
+    pl.concat([s1_df, s2_df, euler_compensation_df])
     .group_by("wallet_address")
     .agg(
         pl.col("total_hwave_wei").filter(pl.col("source") == col).sum().alias(col)
@@ -45,6 +55,7 @@ c_df = (
     )
     .with_columns(pl.sum_horizontal(unique_cols).alias("total_hwave_wei"))
 )
+c_df.collect().sort("total_hwave_wei", descending=True).write_csv("export/combined_distributed_summary.csv")
 
 logger.debug(c_df.collect())
 logger.debug("test")
