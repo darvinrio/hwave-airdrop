@@ -169,7 +169,9 @@ def get_euler_compensation() -> pl.LazyFrame:
     )
     filtered_df = filter_blacklisted_addresses_lazy(df)
     # logger.debug(df.explain(optimized=True))
-    filtered_df.collect().sort("hwave_compensation", descending=True).write_csv("output/91_euler_compensate.csv")
+    filtered_df.collect().sort("hwave_compensation", descending=True).write_csv(
+        "output/91_euler_compensate.csv"
+    )
 
     return filtered_df
     # return df

@@ -32,7 +32,7 @@ euler_compensation_df = (
     get_euler_compensation()
     .select("wallet_address", "hwave_compensation_wei")
     # .cast({
-        # "hwave_compensation_wei": pl.Decimal(28, 0),
+    # "hwave_compensation_wei": pl.Decimal(28, 0),
     # })
     .rename({"hwave_compensation_wei": "total_hwave_wei"})
     .with_columns(pl.lit("euler_compensation").alias("source"))
@@ -55,7 +55,9 @@ c_df = (
     )
     .with_columns(pl.sum_horizontal(unique_cols).alias("total_hwave_wei"))
 )
-c_df.collect().sort("total_hwave_wei", descending=True).write_csv("export/combined_distributed_summary.csv")
+c_df.collect().sort("total_hwave_wei", descending=True).write_csv(
+    "export/combined_distributed_summary.csv"
+)
 
 logger.debug(c_df.collect())
 logger.debug("test")
