@@ -32,6 +32,7 @@ random/
 analysis/**/*.html
 analysis/**/*.csv
 export/leaves
+combined_export
 
 # backups
 export/backup
