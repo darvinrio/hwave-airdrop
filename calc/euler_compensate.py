@@ -1,3 +1,4 @@
+from typing import Literal
 import requests
 from calc.filter import filter_blacklisted_addresses_lazy
 from s2_config import DECIMAL_PRECISION
@@ -24,9 +25,11 @@ RATE_PRE_DIP_BLOCK = 23569864
 RATE_POST_DIP_BLOCK = 23569864 + 1
 NODE_URL: str = f"https://rpc.ankr.com/eth/{ANKR_KEY}"
 ONE_TOKEN_WEI = 1_000_000
-HWAVE_PRICE = 0.002  # approx price at nov 21 00:00 utc
+ONE_TOKEN_WEI_DECIMAL = Decimal("1000000.000000")
+ONE_REWARD_TOKEN_WEI_DECIMAL = Decimal("1000000000000000000")
+HWAVE_PRICE = Decimal("0.002")  # approx price at nov 21 00:00 utc
 
-EULER_API = "https://indexer-main.euler.finance/v1/vault/balances?chainId=1&block={block}&vault=0x4f36Bebf5dDb4b804F9C72644aEe82BAd165BFfc&resolveSubAccounts=True"
+EULER_API = "https://indexer-main.euler.finance/v1/vault/balances?chainId=1&block={block}&vault=0x4f36Bebf5dDb4b804F9C72644aEe82BAd165BFfc&resolveSubAccounts=true"
 
 
 def get_euler_balance_snapshot_from_api(block: int) -> pl.LazyFrame:
@@ -42,11 +45,18 @@ def get_euler_balance_snapshot_from_api(block: int) -> pl.LazyFrame:
         raise Exception(
             "Failed to get euler balance snapshot from api: balances not found"
         )
-    return (
-        pl.LazyFrame(balances)
+    schema = pl.Schema(
+        {
+            "account": pl.String,
+            "balance": pl.Int128,
+        }
+    )
+    lf = (
+        pl.LazyFrame(balances, schema=schema)
         .with_columns(pl.lit(0).alias("sub_id"))
         .rename({"account": "wallet_address"})
     )
+    return lf
 
 
 def get_euler_balance_snapshot_from_block(web3: Web3, block: int) -> pl.LazyFrame:
@@ -93,10 +103,11 @@ def get_euler_balance_snapshot_from_block(web3: Web3, block: int) -> pl.LazyFram
             }
         ]
         output_list += d
-    return pl.LazyFrame(output_list)
+    lf = pl.LazyFrame(output_list)
+    return lf
 
 
-def get_euler_compensation() -> pl.LazyFrame:
+def get_euler_compensation(src: Literal["block", "api"] = "block") -> pl.LazyFrame:
 
     WEB_3: Web3 = Web3(Web3.HTTPProvider(NODE_URL))
     if not WEB_3.is_connected():
@@ -141,10 +152,16 @@ def get_euler_compensation() -> pl.LazyFrame:
         "hwhlp_rate_post_dip",
         "vault_rate_post_dip",
     ]
-    balances_df = get_euler_balance_snapshot_from_block(WEB_3, RATE_PRE_DIP_BLOCK)
-    # balances_df = get_euler_balance_snapshot_from_api(RATE_PRE_DIP_BLOCK)
+    if src == "api":
+        balances_df = get_euler_balance_snapshot_from_api(RATE_PRE_DIP_BLOCK)
+    elif src == "block":
+        balances_df = get_euler_balance_snapshot_from_block(WEB_3, RATE_PRE_DIP_BLOCK)
+    else:
+        raise ValueError(f"Invalid source: {src}")
     df = (
         balances_df.with_columns(
+            # pl.col("balance").alias("balance_raw"),
+            # pl.col("balance").cast(pl.Decimal(None, DECIMAL_PRECISION+2)).alias("balance_debug"),
             pl.lit(pre_dip_multicall_result.get("hwhlp_rate")).alias(
                 "hwhlp_rate_pre_dip"
             ),
@@ -161,37 +178,37 @@ def get_euler_compensation() -> pl.LazyFrame:
         )
         .with_columns(pl.col(x).cast(pl.Decimal(None, 0)) for x in decimal_columns)
         .with_columns(
-            pl.col(x).mul(1 / pl.lit(1e6)).cast(pl.Decimal(None, DECIMAL_PRECISION))
+            (pl.col(x) / pl.lit(ONE_TOKEN_WEI_DECIMAL)).cast(
+                pl.Decimal(None, DECIMAL_PRECISION)
+            )
             for x in decimal_columns
         )
         .with_columns(
-            pl.col("balance")
-            .mul(pl.col("vault_rate_pre_dip"))
-            .cast(pl.Decimal(None, DECIMAL_PRECISION))
-            .mul(pl.col("hwhlp_rate_pre_dip"))
+            (
+                pl.col("balance")
+                * pl.col("vault_rate_pre_dip")
+                * pl.col("hwhlp_rate_pre_dip")
+            )
             .cast(pl.Decimal(None, DECIMAL_PRECISION))
             .alias("usd_pre_dip"),
-            pl.col("balance")
-            .mul(pl.col("vault_rate_post_dip"))
-            .cast(pl.Decimal(None, DECIMAL_PRECISION))
-            .mul(pl.col("hwhlp_rate_post_dip"))
+            (
+                pl.col("balance")
+                * pl.col("vault_rate_post_dip")
+                * pl.col("hwhlp_rate_post_dip")
+            )
             .cast(pl.Decimal(None, DECIMAL_PRECISION))
             .alias("usd_post_dip"),
         )
         .with_columns(
-            pl.col("usd_post_dip").sub(pl.col("usd_pre_dip")).alias("usd_loss")
+            (pl.col("usd_post_dip") - pl.col("usd_pre_dip")).alias("usd_loss")
         )
         .with_columns(
-            pl.col("usd_loss")
-            .mul(pl.lit(-1))
-            .cast(pl.Decimal(None, DECIMAL_PRECISION))
-            .truediv("hwave_price")
+            (pl.col("usd_loss") * pl.lit(Decimal(-1)) / pl.col("hwave_price"))
             .cast(pl.Decimal(None, DECIMAL_PRECISION))
             .alias("hwave_compensation")
         )
         .with_columns(
-            pl.col("hwave_compensation")
-            .mul(pl.lit(1e18).cast(pl.Decimal(None, 0)))
+            (pl.col("hwave_compensation") * pl.lit(ONE_REWARD_TOKEN_WEI_DECIMAL))
             .cast(pl.Decimal(28, 0))
             .alias("hwave_compensation_wei")
         )
@@ -218,5 +235,8 @@ def get_euler_compensation() -> pl.LazyFrame:
 
 
 if __name__ == "__main__":
+    # df = get_euler_balance_snapshot_from_api(RATE_PRE_DIP_BLOCK)
+    # logger.success(df.collect())
     df = get_euler_compensation().collect()
+    # logger.success(df.sort("hwave_compensation", descending=True).select("wallet_address", "balance_raw", "balance_debug", "balance"))
     logger.success(df.sort("hwave_compensation", descending=True))
