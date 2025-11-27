@@ -1,3 +1,4 @@
+import requests
 from calc.filter import filter_blacklisted_addresses_lazy
 from s2_config import DECIMAL_PRECISION
 from multicall import Call, Multicall
@@ -25,8 +26,31 @@ NODE_URL: str = f"https://rpc.ankr.com/eth/{ANKR_KEY}"
 ONE_TOKEN_WEI = 1_000_000
 HWAVE_PRICE = 0.002  # approx price at nov 21 00:00 utc
 
+EULER_API = "https://indexer-main.euler.finance/v1/vault/balances?chainId=1&block={block}&vault=0x4f36Bebf5dDb4b804F9C72644aEe82BAd165BFfc&resolveSubAccounts=True"
 
-def get_euler_compensation() -> pl.LazyFrame:
+
+def get_euler_balance_snapshot_from_api(block: int) -> pl.LazyFrame:
+    src = EULER_API.format(block=block)
+    response = requests.get(src)
+    if response.status_code != 200:
+        raise Exception(
+            f"Failed to get euler balance snapshot from api: {response.status_code}"
+        )
+    data = response.json()
+    balances = data.get("balances")
+    if not balances:
+        raise Exception(
+            "Failed to get euler balance snapshot from api: balances not found"
+        )
+    return (
+        pl.LazyFrame(balances)
+        .with_columns(pl.lit(0).alias("sub_id"))
+        .rename({"account": "wallet_address"})
+    )
+
+
+def get_euler_balance_snapshot_from_block(web3: Web3, block: int) -> pl.LazyFrame:
+
     shortlist_df = pl.scan_csv(
         "sources/csv/euler_comp/euler_compensate_shortlist.csv"
     ).with_columns(
@@ -40,6 +64,39 @@ def get_euler_compensation() -> pl.LazyFrame:
         .alias("wallet_id")
     )
     APPROX_LIST = shortlist_df.collect().to_dicts()
+    vault_balance_calls: List[Call] = [
+        Call(
+            EULER_HWHLP_VAULT,
+            ["balanceOf(address)(uint256)", a.get("wallet_id")],
+            # [((a.get('wallet'), a.get('sub_id')), from_wei)]
+            [(f"{a.get('wallet_address')}_{a.get('sub_id')}", lambda x: x)],
+        )
+        for a in APPROX_LIST
+    ]
+
+    multicall_kwargs: Dict[str, Any] = {
+        "_w3": web3,
+        "block_id": block,
+    }
+    vault_balances_result: Dict[str, Any] = Multicall(
+        vault_balance_calls,
+        **multicall_kwargs,
+    )()
+    output_list = []
+    for k, v in vault_balances_result.items():
+        # print(f"{k}: {v}")
+        d = [
+            {
+                "wallet_address": k.split("_")[0],
+                "sub_id": k.split("_")[1],
+                "balance": v,
+            }
+        ]
+        output_list += d
+    return pl.LazyFrame(output_list)
+
+
+def get_euler_compensation() -> pl.LazyFrame:
 
     WEB_3: Web3 = Web3(Web3.HTTPProvider(NODE_URL))
     if not WEB_3.is_connected():
@@ -77,35 +134,6 @@ def get_euler_compensation() -> pl.LazyFrame:
     logger.debug(pre_dip_multicall_result)
     logger.debug(post_dip_multicall_result)
 
-    vault_balance_calls: List[Call] = [
-        Call(
-            EULER_HWHLP_VAULT,
-            ["balanceOf(address)(uint256)", a.get("wallet_id")],
-            # [((a.get('wallet'), a.get('sub_id')), from_wei)]
-            [(f"{a.get('wallet_address')}_{a.get('sub_id')}", lambda x: x)],
-        )
-        for a in APPROX_LIST
-    ]
-
-    multicall_kwargs: Dict[str, Any] = {
-        "_w3": WEB_3,
-        "block_id": RATE_PRE_DIP_BLOCK,
-    }
-    vault_balances_result: Dict[str, Any] = Multicall(
-        vault_balance_calls,
-        **multicall_kwargs,
-    )()
-    output_list = []
-    for k, v in vault_balances_result.items():
-        # print(f"{k}: {v}")
-        d = [
-            {
-                "wallet_address": k.split("_")[0],
-                "sub_id": k.split("_")[1],
-                "balance": v,
-            }
-        ]
-        output_list += d
     decimal_columns = [
         "balance",
         "hwhlp_rate_pre_dip",
@@ -113,9 +141,10 @@ def get_euler_compensation() -> pl.LazyFrame:
         "hwhlp_rate_post_dip",
         "vault_rate_post_dip",
     ]
+    balances_df = get_euler_balance_snapshot_from_block(WEB_3, RATE_PRE_DIP_BLOCK)
+    # balances_df = get_euler_balance_snapshot_from_api(RATE_PRE_DIP_BLOCK)
     df = (
-        pl.LazyFrame(output_list)
-        .with_columns(
+        balances_df.with_columns(
             pl.lit(pre_dip_multicall_result.get("hwhlp_rate")).alias(
                 "hwhlp_rate_pre_dip"
             ),
