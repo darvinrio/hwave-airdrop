@@ -175,8 +175,12 @@ def get_euler_compensation() -> pl.LazyFrame:
 
     # print stats
     collect_df = filtered_df.collect()
-    logger.info(f"Total compensation in HWAVE: {collect_df['hwave_compensation'].sum()}")
-    logger.info(f"Total compensation HWAVE wei : {collect_df['hwave_compensation_wei'].sum()}")
+    logger.info(
+        f"Total compensation in HWAVE: {collect_df['hwave_compensation'].sum()}"
+    )
+    logger.info(
+        f"Total compensation HWAVE wei : {collect_df['hwave_compensation_wei'].sum()}"
+    )
     logger.info(f"Total compensation receivers: {collect_df.height}")
     logger.info(f"Total compensation in USD: {collect_df['usd_loss'].sum()}")
 
