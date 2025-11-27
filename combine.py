@@ -111,6 +111,7 @@ non_euler_df = (
     c_df.with_columns(
         pl.sum_horizontal(non_euler_cols).alias("non_euler_total_hwave_wei")
     )
+    .filter(pl.col("non_euler_total_hwave_wei") > 0)
     .rename({"non_euler_total_hwave_wei": "wei_value"})
     .select("wallet_address", "wei_value")
     .collect()
@@ -137,6 +138,7 @@ else:
 
 merkle_root = generate_merkle_root_and_store_leaves(
     c_df.rename({"total_hwave_wei": "wei_value"})
+    .filter(pl.col("wei_value") > 0)
     .select("wallet_address", "wei_value")
     .collect(),
     output_folder_path="combined_export/final",
