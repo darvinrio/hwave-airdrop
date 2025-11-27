@@ -37,6 +37,19 @@ euler_compensation_df = (
     .rename({"hwave_compensation_wei": "total_hwave_wei"})
     .with_columns(pl.lit("euler_compensation").alias("source"))
 )
+# empty euler compensation df
+# euler_compensation_df = pl.LazyFrame(
+#     schema={
+#         "wallet_address": pl.String,
+#         "total_hwave_wei": pl.Decimal(28, 0),
+#         "source": pl.String,
+#     }
+# )
+test_wallet_df = pl.scan_csv(
+    "sources/csv/test_drop_wallets.csv",
+    schema_overrides=schema,
+    infer_schema_length=0,
+)
 
 # pivot method
 # c_df = pl.concat([s1_df, s2_df]).collect().pivot(
@@ -45,9 +58,10 @@ euler_compensation_df = (
 #     values="total_hwave_wei",
 # )
 
-unique_cols = ["s1_hwave", "s2_hwave", "euler_compensation"]
+unique_cols = ["s1_hwave", "s2_hwave", "euler_compensation", "s1_test", "s2_test"]
+non_euler_cols = ["s1_hwave", "s2_hwave", "s1_test", "s2_test"]
 c_df = (
-    pl.concat([s1_df, s2_df, euler_compensation_df])
+    pl.concat([s1_df, s2_df, euler_compensation_df, test_wallet_df])
     .group_by("wallet_address")
     .agg(
         pl.col("total_hwave_wei").filter(pl.col("source") == col).sum().alias(col)
@@ -68,7 +82,10 @@ test_wallet_total_alloc = test_wallet_s1 + test_wallet_s2
 logger.debug(c_df.filter(pl.col("wallet_address") == test_wallet).collect())
 
 s1_root = "0xa609e5161f4a7a0f616710593d0010106aacd1971eb81acd5a194691899d664d"
-s2_root = "0x3bf43f27fe25c9b61cdf7c2d16fe9f8331b3ff2419991ac95a4511684cdd685c"
+# s2_root = "0x3bf43f27fe25c9b61cdf7c2d16fe9f8331b3ff2419991ac95a4511684cdd685c"
+# post cheezel
+s2_root = "0x2cce380a104b0c31e254509c9f82d4b9f52e38726390f9974a7fb6bb20ced69b"
+non_euler_root = "0x8394448b7e7ee1a5ace4c34f8bbe29bb70419d2f31df4bc64eedb5d402573eb3"
 
 s1_new_df = (
     c_df.filter(pl.col("s1_hwave") > 0)
@@ -90,6 +107,18 @@ s2_merkle_root = generate_merkle_root_and_store_leaves(
     s2_new_df,
     output_folder_path="combined_export/s2",
 )
+non_euler_df = (
+    c_df.with_columns(
+        pl.sum_horizontal(non_euler_cols).alias("non_euler_total_hwave_wei")
+    )
+    .rename({"non_euler_total_hwave_wei": "wei_value"})
+    .select("wallet_address", "wei_value")
+    .collect()
+)
+non_euler_merkle_root = generate_merkle_root_and_store_leaves(
+    non_euler_df,
+    output_folder_path="combined_export/non_euler",
+)
 
 if s1_root != s1_merkle_root:
     logger.error(f"S1 root mismatch: {s1_root} != {s1_merkle_root}")
@@ -99,6 +128,12 @@ if s2_root != s2_merkle_root:
     logger.error(f"S2 root mismatch: {s2_root} != {s2_merkle_root}")
 else:
     logger.success(f"S2 root match: {s2_root} == {s2_merkle_root}")
+if non_euler_root != non_euler_merkle_root:
+    logger.error(
+        f"Non Euler root mismatch: {non_euler_root} != {non_euler_merkle_root}"
+    )
+else:
+    logger.success(f"Non Euler root match: {non_euler_root} == {non_euler_merkle_root}")
 
 merkle_root = generate_merkle_root_and_store_leaves(
     c_df.rename({"total_hwave_wei": "wei_value"})
