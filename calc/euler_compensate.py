@@ -107,7 +107,7 @@ def get_euler_balance_snapshot_from_block(web3: Web3, block: int) -> pl.LazyFram
     return lf
 
 
-def get_euler_compensation(src: Literal["block", "api"] = "block") -> pl.LazyFrame:
+def get_euler_compensation(src: Literal["block", "api"] = "api") -> pl.LazyFrame:
 
     WEB_3: Web3 = Web3(Web3.HTTPProvider(NODE_URL))
     if not WEB_3.is_connected():

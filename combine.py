@@ -1,8 +1,10 @@
+from decimal import Decimal
 from calc.euler_compensate import get_euler_compensation
 from utils.merkle_tree import generate_merkle_root_and_store_leaves
 import polars as pl
 from loguru import logger
 
+ONE_REWARD_TOKEN_WEI_DECIMAL = Decimal("1000000000000000000")
 schema = pl.Schema(
     {
         "wallet_address": pl.String(),
@@ -36,6 +38,9 @@ euler_compensation_df = (
     # })
     .rename({"hwave_compensation_wei": "total_hwave_wei"})
     .with_columns(pl.lit("euler_compensation").alias("source"))
+)
+euler_compensation_df.collect().sort("total_hwave_wei", descending=True).write_csv(
+    "output_combined/euler_compensation_summary.csv"
 )
 # empty euler compensation df
 # euler_compensation_df = pl.LazyFrame(
@@ -144,3 +149,18 @@ merkle_root = generate_merkle_root_and_store_leaves(
     output_folder_path="combined_export/final",
 )
 logger.success(f"Merkle root generated and leaves exported. Merkle Root: {merkle_root}")
+
+a_df = (
+    c_df.select(
+        [pl.col(x).sum().alias(f"{x}_wei") for x in unique_cols]
+        + [pl.col("total_hwave_wei").sum().alias("total_hwave_wei")]
+    )
+    .collect()
+    .transpose(include_header=True, header_name="allocs")
+    .with_columns(
+        pl.col("column_0").alias("wei"),
+        (pl.col("column_0") / pl.lit(ONE_REWARD_TOKEN_WEI_DECIMAL)).alias("adj"),
+    )
+    .drop("column_0")
+)
+logger.debug(a_df)

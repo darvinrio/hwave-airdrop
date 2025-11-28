@@ -19,6 +19,7 @@ cache/ethereum_address_info
 cache/transfers
 cache/hyperevm_funding
 output
+output_combined
 s1_output
 
 # Logs
