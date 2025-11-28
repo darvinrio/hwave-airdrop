@@ -70,11 +70,21 @@ diffs_df = df.select(
     "bonus_hwave_wei_diff",
     "total_hwave_wei_diff",
 )
+percent_diffs_df = df.select(
+    "wallet_address",
+    "total_hwave_wei",
+    "total_hwave_wei_diff",
+).with_columns(
+    (pl.col("total_hwave_wei_diff") / pl.col("total_hwave_wei")).alias(
+        "total_hwave_wei_diff_percent"
+    )
+)
 
 # logger.debug(pre_yt_df)
 # logger.debug(post_yt_df)
 
 diffs_df.write_csv("analysis/yt_overflow/overflow.csv")
+percent_diffs_df.write_csv("analysis/yt_overflow/percent_diffs.csv")
 
 logger.debug("Total Wave Points diff")
 logger.debug(
@@ -99,12 +109,30 @@ logger.debug(
     )
 )
 
-logger.debug("Number of decreases and increases")
-logger.debug(diffs_df.select(pl.col("defi_wave_diff")).filter(pl.col("defi_wave_diff").lt(0)).count())
-logger.debug(diffs_df.select(pl.col("defi_wave_diff")).filter(pl.col("defi_wave_diff").gt(0)).count())
-logger.debug(diffs_df.select(pl.col("bonus_wave_diff")).filter(pl.col("bonus_wave_diff").lt(0)).count())
-logger.debug(diffs_df.select(pl.col("bonus_wave_diff")).filter(pl.col("bonus_wave_diff").gt(0)).count())
-logger.debug(diffs_df.select(pl.col("wallet_address", "bonus_wave_diff")).filter(pl.col("bonus_wave_diff").gt(0)))
+logger.debug("Number of increases")
+logger.debug(
+    diffs_df.select(pl.exclude("wallet_address"))
+    .select(
+        pl.all().gt(0).sum().name.suffix("_gt_0"),
+    )
+    .transpose(include_header=True)
+)
+logger.debug("Number of decreases")
+logger.debug(
+    diffs_df.select(pl.exclude("wallet_address"))
+    .select(
+        pl.all().lt(0).sum().name.suffix("_lt_0"),
+    )
+    .transpose(include_header=True)
+)
+logger.debug("Number of no change")
+logger.debug(
+    diffs_df.select(pl.exclude("wallet_address"))
+    .select(
+        pl.all().eq(0).sum().name.suffix("_eq_0"),
+    )
+    .transpose(include_header=True)
+)
 
 logger.debug("Top 5 increases in total_hwave_wei_diff:")
 logger.debug(
