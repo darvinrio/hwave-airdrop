@@ -141,7 +141,7 @@ logger.debug(
     .select(
         "wallet_address",
         pl.col("total_hwave_wei_diff"),
-        (pl.col("total_hwave_wei_diff")/pl.lit(ONE_REWARD_TOKEN_WEI_DECIMAL))
+        (pl.col("total_hwave_wei_diff") / pl.lit(ONE_REWARD_TOKEN_WEI_DECIMAL))
         .map_elements(fmt_number, return_dtype=pl.String)
         .alias("total_hwave_wei_diff_fmt"),
     )
@@ -154,7 +154,7 @@ logger.debug(
     .select(
         "wallet_address",
         pl.col("total_hwave_wei_diff"),
-        (pl.col("total_hwave_wei_diff")/pl.lit(ONE_REWARD_TOKEN_WEI_DECIMAL))
+        (pl.col("total_hwave_wei_diff") / pl.lit(ONE_REWARD_TOKEN_WEI_DECIMAL))
         .map_elements(fmt_number, return_dtype=pl.String)
         .alias("total_hwave_wei_diff_fmt"),
     )
