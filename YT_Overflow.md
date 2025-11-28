@@ -1,22 +1,46 @@
 # YT Overflow
 
 ## Reason
-Overlooking expiry data in YT points calculation
 
-## Suggested Course:
-* The points not to be distributed to the users.
-* Hence would recommend adjust allocation to the new data.
+### TLDR:
+Missing expiry date component in YT points calculation. 
 
-## Point Diffs
+### Details:
+* The affected position is Pendle YT-hwHLP, Expiry on 25th Sep 2025.
+* Since the points logic wasn't using expiry date, the points were calculated based on the total amount of YT-hwHLP held in wallet
+* This meant, instead of zeroing down post 25th Sep 2025, the points were being distributed. 
+* Given S2 was between 28th Aug - 21st Nov, this meant around 67% of the points were wrongly distributed.
+
+### Fix:
+* Intermediate Fix: Points from the position post Sep 25 are ignored on the MV that powers the endpoint thats powering the data. 
+    * (This change is currently live on staging)
+* Long term fix: Update processors to use expiry date
+
+
+## Suggested Course of Remedy:
+* The points were not supposed to be distributed to the users.
+* Of the 516 affected reductions, 410 addresses (79%) had their allocation reduced by 50 to 70%, which implies, majority of their points were from the wrong distribution.
+* Of the 9791 affected increases, 9765 addresses (99%) had their allocation increased by 20 to 25%, which is a significant boost for real users post Sep 25.
+
+Hence would recommend adjust allocation to the new data.
+
+## Analytics 
+
+### Point Diffs
 | defi_wave_diff | bonus_wave_diff | defi_wave_diff_fmt_number | bonus_wave_diff_fmt_number |
 |---|---|---|---|
 | -3095767101.704739 | -683358528.403089 | -3.0958B | -683.3585M |
 
-## Allocation Diffs:
+### Allocation Diffs:
 ![png](analysis/yt_overflow/image.png)
 
-## Top Decreases:
-### Top 10 increases in total_hwave_wei_diff:
+#### Affected Addresses Summary:
+* Addresses with reduced allocation -> `516`
+* Addresses with increased allocation -> `9791`
+* Of reduced allocation addresses -> `410` (79%) have their allocation reduced by 50 to 70%
+* Of increased allocation addresses -> `9765` (99%) have their allocation boosted by 20 to 25%
+
+#### Top 10 addresses with increased allocation:
 | wallet_address | total_hwave_wei_diff | total_hwave_wei_diff_fmt |
 |---|---|---|
 | 0xaF7FD67AE6B3E25F83291D5600fB… | 386554710517649171074891 | 386.5547k |
@@ -30,7 +54,7 @@ Overlooking expiry data in YT points calculation
 | 0xAc950A62244E37d1FF9e6578054c… | 163246619472464942100822 | 163.2466k |
 | 0x68e7E72938db36a5CBbCa7b52c71… | 150427307342771738859248 | 150.4273k |
 
-### Top 10 decreases in total_hwave_wei_diff:
+### Top 10 decreases in reduced allocation:
 | wallet_address | total_hwave_wei_diff | total_hwave_wei_diff_fmt |
 |---|---|---|
 | 0xCba2e96C5eDE34561458A1ceFcd5… | -1269119610452764997320943 | -1.2691M |
