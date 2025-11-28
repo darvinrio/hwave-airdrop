@@ -1,2 +1,4 @@
 export/merkle_tree.json filter=lfs diff=lfs merge=lfs -text
 others_allocs/src/nampham.csv filter=lfs diff=lfs merge=lfs -text
+export/combined_distributed_summary.csv filter=lfs diff=lfs merge=lfs -text
+export/final_distributed_summary.csv filter=lfs diff=lfs merge=lfs -text

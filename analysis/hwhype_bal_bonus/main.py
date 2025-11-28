@@ -5,7 +5,7 @@ from loguru import logger
 from analysis.hwhype_bal_bonus.helper.dist import plot_dist
 from analysis.hwhype_bal_bonus.helper.stats import compare, log_stats
 from analysis.hwhype_bal_bonus.helper.user import plot_user
-from s2_config  import HWHYPE_END_SNAPSHOT_DATE, HWHYPE_SNAPSHOT_DATE, THRESHOLD
+from s2_config import HWHYPE_END_SNAPSHOT_DATE, HWHYPE_SNAPSHOT_DATE, THRESHOLD
 
 # export PYTHONPATH=$PYTHONPATH:$(pwd)
 

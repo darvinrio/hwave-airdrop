@@ -72,6 +72,19 @@ uv run black .
    2. Scale `Points` to `$HWAVE` wei, **ONLY ROUNDING DOWN**
    3. After first scaling, if there is excess wei `n`, distribute 1 wei to each of the top `n` addresses
 
+6. Euler Compensation
+   1. On 11th October, HLP gained around 10% resulting in hwHLP's share price increasing by 8.87%  (1.03815 to 1.139162)
+   2. Users who borrowing hwHLP against other collateral's had their positions underwater, 
+   3. A combination of low liquidity and high leverage prevented users from exiting their positions, resulting in liquidations and bad debt.
+   4. The resulting Bad Debt was socialized, resulting in hwHLP suppliers receiving a share of the bad debt, their underlying assets dropped around 4.04% (1.004035 to 0.962993)
+   5. In order to compensate the hwHLP suppliers, 
+      1. snapshot was taken on block `23569865` for holders of Euler hwHLP token. 
+      2. USD loss of each user was calculated as `balance * hwhlp_rate * (1.004035 - 0.962993)`
+      3. The USD loss was converted to HWAVE at a rate of 0.002 USD per HWAVE (price on 21st Nov 2025, end of S2)
+   6. Summary of distribution
+      1. The USD loss of around $43,317.60 is to be distributed as HWAVE tokens price at 0.002 HWAVE per USD (price on 21st Nov 2025, end of S2).
+      2. A total of `21658798.573500 HWAVE` (21.65M) is to be distributed to 44 addresses.
+
 > **Warning**:
 >
 > - Use fixed 6 decimal precision floating point arithmetic to ensure consistency and reproducibility.
