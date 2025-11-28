@@ -24,6 +24,11 @@ Missing expiry date component in YT points calculation.
 
 Hence would recommend adjust allocation to the new data.
 
+## New Roots:
+* S1 Root : `0xa609e5161f4a7a0f616710593d0010106aacd1971eb81acd5a194691899d664d`
+* S2 Root : `0x7b4e3cc47350dd27519e2a4ac514519e89213cdd09995ee9e9180dd73c040049`
+* Overall Root : `0x46bb6eb94942c0248e6c45f1ce331e030587958083bc4935d6ff1d3499ceebf2`
+
 ## Analytics 
 
 ### Point Diffs
