@@ -38,6 +38,7 @@ set to True to flag sybil addresses
 TOKEN_SUPPLY = 1_000_000_000
 DEFI_ALLOCATION = 0.07 * TOKEN_SUPPLY
 HWHYPE_BONUS_ALLOCATION = 0.005 * TOKEN_SUPPLY
+HWUSD_BONUS_ALLOCATION = 0.005 * TOKEN_SUPPLY
 REFERRAL_ALLOCATION = 0.01 * TOKEN_SUPPLY
 """
 ref: https://docs.hyperwavefi.xyz/dao/season-2-points-program
@@ -80,3 +81,24 @@ PENDLE_TREASURY_ADDRESS = "0xC328dFcD2C8450e2487a91daa9B75629075b7A43"
 """
 PENDLE_TREASURY_ADDRESS is the address of the Pendle treasury multisig
 """
+
+HWUSD_THRESHOLD = 0.95
+"""
+HWUSD bonus eligibility threshold
+set to 0.98 for the hwusd bonus
+this means that if a wallet's hwusd_invariant is >= 98% of the snapshot hwusd_invariant, it is eligible
+otherwise, it is not eligible
+"""
+HWUSD_SNAPSHOT_DATE_START = "2025-10-10 00:00:00"
+"""
+start date for the hwusd bonus snapshot period
+set to October 10, 2025
+"""
+HWUSD_SNAPSHOT_DATE = "2025-10-17 00:00:00"
+"""
+snapshot date for the hwusd bonus
+set to October 17, 2025
+setting it to October 17, 2025 instead of October 16, 2025 7:00 UTC
+as max granularity of the data is daily
+"""
+HWUSD_END_SNAPSHOT_DATE = "2025-11-21 00:00:00"

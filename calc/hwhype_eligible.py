@@ -68,7 +68,7 @@ def get_hwhype_eligible() -> pl.DataFrame:
                     (pl.col("date") <= hwhype_snapshot)
                     & (pl.col("date") >= hwhype_snapshot_start)
                 )
-                .then(pl.col("hype_invariant"))
+                .then(pl.col("hwhype_invariant"))
                 .otherwise(0.0)
             )
             .sum()
