@@ -1,3 +1,4 @@
+from calc.hwusd_eligible import get_hwusd_eligible
 import sys
 from weakref import ref
 from loguru import logger
@@ -10,12 +11,12 @@ from calc.filter import filter_blacklisted_addresses
 from calc.jigsaw import resolve_jigsaw_mapping
 from calc.linear_distribute import linear_distribute_token
 from calc.referral import calculate_referral_data
-from calc.top100 import calculate_top100_points
 from s2_config import (
     CACHE_DIR,
     DEFI_ALLOCATION,
     ENABLE_DEBUG,
     HWHYPE_BONUS_ALLOCATION,
+    HWUSD_BONUS_ALLOCATION,
     REFRESH,
     REFRESH_COMMUNITY,
     REFERRAL_ALLOCATION,
@@ -181,9 +182,30 @@ df_with_hwhype_eligible = final_wave_df.join(
 )
 df_with_hwhype_eligible.write_csv("output/7_final_with_hwhype_eligible.csv")
 
+# hwusd eligibility calculation
+hwusd_eligible_df = get_hwusd_eligible()
+hwusd_eligible_df.write_csv("output/7b_hwusd_eligible.csv")
+
+df_with_hwusd_eligible = df_with_hwhype_eligible.join(
+    hwusd_eligible_df.select(
+        "wallet_address",
+        "hwusd_bonus_eligibility",
+        "eligible_hwusd_invariant",
+    ),
+    on="wallet_address",
+    how="left",
+).with_columns(
+    pl.col("hwusd_bonus_eligibility")
+    .fill_null(False)
+    .cast(pl.Boolean)
+    .alias("hwusd_bonus_eligibility"),
+    pl.col("eligible_hwusd_invariant").fill_null(0.0).alias("eligible_hwusd_invariant"),
+)
+df_with_hwusd_eligible.write_csv("output/8_final_with_hwusd_eligible.csv")
+
 # linear distribution on wave points
 wave_distributed_df = linear_distribute_token(
-    df_with_hwhype_eligible,
+    df_with_hwusd_eligible,
     "defi_wave",
     DEFI_ALLOCATION,
     "HWAVE",
@@ -198,9 +220,17 @@ hwhype_bonus_distributed_df = linear_distribute_token(
     token_decimals=18,
     distributed_wei_column="hwhype_bonus_hwave_wei",
 )
+hwusd_bonus_distributed_df = linear_distribute_token(
+    hwhype_bonus_distributed_df,
+    "eligible_hwusd_invariant",
+    HWUSD_BONUS_ALLOCATION,
+    "HWAVE",
+    token_decimals=18,
+    distributed_wei_column="hwusd_bonus_hwave_wei",
+)
 referral_bonus_distributed_df = (
     linear_distribute_token(
-        hwhype_bonus_distributed_df,
+        hwusd_bonus_distributed_df,
         "bonus_wave",
         REFERRAL_ALLOCATION,
         "HWAVE",
@@ -212,6 +242,7 @@ referral_bonus_distributed_df = (
             [
                 pl.col("defi_hwave_wei").cast(pl.Decimal(None, 0)),
                 pl.col("hwhype_bonus_hwave_wei").cast(pl.Decimal(None, 0)),
+                pl.col("hwusd_bonus_hwave_wei").cast(pl.Decimal(None, 0)),
                 pl.col("bonus_hwave_wei").cast(pl.Decimal(None, 0)),
             ]
         ).alias("total_hwave_wei"),
