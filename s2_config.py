@@ -82,7 +82,7 @@ PENDLE_TREASURY_ADDRESS = "0xC328dFcD2C8450e2487a91daa9B75629075b7A43"
 PENDLE_TREASURY_ADDRESS is the address of the Pendle treasury multisig
 """
 
-HWUSD_THRESHOLD = 0.98
+HWUSD_THRESHOLD = 0.95
 """
 HWUSD bonus eligibility threshold
 set to 0.98 for the hwusd bonus

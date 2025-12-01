@@ -22,17 +22,19 @@ def plot_dist(total_hwusd_hist_df: pl.DataFrame):
             ).alias("ratio")
         )
         .with_columns(
-            pl.col("ratio").mean().over("wallet_address").alias("mean_ratio"),
+            pl.col("ratio").clip(upper_bound=1).mean().over("wallet_address").alias("mean_ratio"),
             pl.col("total_latest_balance_scaled")
             .mean()
             .over("wallet_address")
             .alias("mean_total_latest_balance_scaled"),
+            pl.col("date").max().over("wallet_address").alias("max_date"),
         )
         .with_columns(pl.col("mean_ratio").clip(upper_bound=1).alias("mean_ratio"))
         .select(
             "wallet_address",
             "eligible_sum",
             "mean_ratio",
+            "max_date",
             "mean_total_latest_balance_scaled",
             "total_latest_balance_scaled_snapshot",
         )
@@ -90,7 +92,20 @@ def plot_dist(total_hwusd_hist_df: pl.DataFrame):
             ),
         )
     )
-    combined_grid = alt.vconcat(hist_plot, scatter_plot).resolve_axis(
+
+    date_agg_df = analyze_hist_df.group_by("max_date").agg(
+        pl.col("wallet_address").count().alias("count")
+    )
+    bar_plot = (
+        alt.Chart(date_agg_df)
+        .mark_bar()
+        .encode(
+            alt.X("max_date:T"),
+            alt.Y("count:Q"),
+            tooltip=["count", "max_date"],
+        )
+    )
+    combined_grid = alt.vconcat(hist_plot, scatter_plot, bar_plot).resolve_axis(
         x="independent", y="independent"
     )
 

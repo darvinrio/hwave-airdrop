@@ -9,18 +9,7 @@ from s2_config import HWUSD_END_SNAPSHOT_DATE, HWUSD_SNAPSHOT_DATE, HWUSD_THRESH
 
 # export PYTHONPATH=$PYTHONPATH:$(pwd)
 
-# TEST_WALLET = "0xFee2D4498085581DDE097b9924E4E3544682D767"
-# TEST_WALLET = "0x47eb9FCe95c1D6755Ff02e3389E2098dCa2f8FF4"
-# TEST_WALLET = "0xa72a8C3aA5911b07E887deE3E86f8f58D39534dE"
-# TEST_WALLET = "0x3cC961AF75174b7378f5afa4df0759De0ded6ca7"
-# TEST_WALLET = "0x1D368f36b268109769910B3D305D6e9Ee9E1D016"
-# TEST_WALLET = "0x3922bf5084fB9ABDA908D703760754aa9DA4B70e"
-# TEST_WALLET = "0x1002C55e7A7F36d215CB680482bCF3A078Cb6f99" # yt
-# TEST_WALLET = "0x692dc86F5D1064846D2283A45DE1226b5414E587" # yt
-# TEST_WALLET = "0xE13689A4e7765E9FC891A5B8B672aaF229e77f91"  # yt
-TEST_WALLET = "0xF2054C76bFca0B936FB7c835f6c63643F6a29524"
-# TEST_WALLET = "0x8EB0c55e0c1536182dB91f699fC85C923283FD0e"
-# TEST_WALLET = "0x289D8e2578d821aAad1aaaf4d26c21D8D339eFf4"
+TEST_WALLET = "0xB3bC199DD8daffDE02Fe6ABaa024624CfA77b69A"
 
 hwusd_snapshot = datetime.datetime.strptime(HWUSD_SNAPSHOT_DATE, "%Y-%m-%d %H:%M:%S")
 
@@ -29,6 +18,7 @@ BALANCE_SCALING_DF = pl.DataFrame(
         {"protocol_id": "hwusd_999", "scaling": 1},
         {"protocol_id": "hwusd_1", "scaling": 1},
         {"protocol_id": "hwusd_8453", "scaling": 1},
+        {"protocol_id": "projectx_hwusd_usdt0_200_999", "scaling": 1},
     ]
 )
 
@@ -59,7 +49,7 @@ hwusd_hist_df = (
     )
     .join(BALANCE_SCALING_DF, on="protocol_id", how="left")
     .with_columns(
-        (pl.col("latest_balance") * pl.col("scaling")).alias("latest_balance_scaled")
+        (pl.col("latest_usd_balance") * pl.col("scaling")).alias("latest_balance_scaled")
     )
 )
 # logger.debug(f"hwusd_hist_df: {hwusd_hist_df.head(5)}")

@@ -18,6 +18,7 @@ BALANCE_SCALING_DF = pl.DataFrame(
         {"protocol_id": "hwusd_999", "scaling": 1},
         {"protocol_id": "hwusd_1", "scaling": 1},
         {"protocol_id": "hwusd_8453", "scaling": 1},
+        {"protocol_id": "projectx_hwusd_usdt0_200_999", "scaling": 1},
     ]
 )
 
@@ -64,18 +65,19 @@ def get_hwusd_eligible() -> pl.DataFrame:
         hwusd_hist_df.select(
             "wallet_address",
             "date",
+            "latest_usd_balance",
             "latest_balance",
             "protocol_id",
         )
         .cast(
             {
                 "date": pl.Datetime,
-                "latest_balance": pl.Decimal(None, 6),
+                "latest_usd_balance": pl.Decimal(None, 6),
             }
         )
         .join(BALANCE_SCALING_DF, on="protocol_id", how="left")
         .with_columns(
-            (pl.col("latest_balance") * pl.col("scaling")).alias(
+            (pl.col("latest_usd_balance") * pl.col("scaling")).alias(
                 "latest_balance_scaled"
             )
         )
