@@ -113,9 +113,22 @@ uv run black .
    1. Linear Distribute 7% of Total Supply to `total wave`
 8. Sum `referral bonus`, `referral code bonus` and `community bonus` -> `bonus wave`
    1. Linear Distribute 1% of Total Supply to `bonus wave`
-8. Calculate SavetheWhale x hwHYPE bonus
+9. Calculate SavetheWhale x hwHYPE bonus
    1. Follow eligibility criteria to generate eligible `bonus points` (based on points earned in the first week and if they are eligible)
    2. Linear Distribute 0.5% of Total supply to `bonus points`
+10. `0.5%` Airdropped to early adopters of hwUSD, with continued holding
+   1. Eligibility Criteria:
+      1. Total Scaled balance **USD** after snapshot till S2 end date is within `HWUSD_THRESHOLD` of snapshot amount
+         1. Total Scaled balance **USD** is calculated as `sum(latest_balance_usd * scaling)`
+      2. Non-zero Total Scaled Balance **USD** @ `HWUSD_SNAPSHOT_DATE`
+      3. Scaling
+      ```json
+        {"protocol_id": "hwusd_999", "scaling": 1},
+        {"protocol_id": "hwusd_1", "scaling": 1},
+        {"protocol_id": "hwusd_8453", "scaling": 1},
+        {"protocol_id": "projectx_hwusd_usdt0_200_999", "scaling": 1},
+      ```
+
 
 ## 5. Configuration
 
@@ -132,6 +145,10 @@ Key configuration options in `config.py`:
 - `DECIMAL_PRECISION` - Decimal precision for token distribution calculations (default: 6)
 - `PENDLE_TREASURY_ADDRESS` - Pendle treasury multisig address for YT cuts
 - `ENABLE_DEBUG` - Enable debug logging (default: False)
+- `HWUSD_THRESHOLD` - hwUSD bonus eligibility threshold (0.95 = 95% of snapshot value)
+- `HWUSD_SNAPSHOT_DATE_START` - Start snapshot date for hwUSD bonus eligibility (2025-10-17)
+- `HWUSD_SNAPSHOT_DATE` - Snapshot date for hwUSD bonus eligibility (2025-10-17)
+- `HWUSD_END_SNAPSHOT_DATE` - End snapshot date for hwUSD bonus eligibility (2025-11-21)
 
 ### 6. Environment Variables
 
