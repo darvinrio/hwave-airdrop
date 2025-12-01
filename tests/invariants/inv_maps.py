@@ -54,7 +54,7 @@ ONE_ONE_MAPS = [
         "point_col": "hwhlp_invariant",
     },
     {
-        "ref_processor": "pendlelp_hwhlp_20251218_999",
+        "ref_processor": "pendlelp_hwhlp_20261218_999",
         "src_processor": "pendlesy_hwhlp_999",
         "src_addy": "0x905A911E627EcCc7A0Ee3A30bb4f7e98501A1fB1",
         "point_col": "hwhlp_invariant",
@@ -64,13 +64,13 @@ ONE_ONE_MAPS = [
         ],
     },
     {
-        "ref_processor": "pendleyt_hwhlp_20251218_999",
+        "ref_processor": "pendleyt_hwhlp_20261218_999",
         "src_processor": "pendlesy_hwhlp_999",
         "src_addy": "0xC7A567cB16D863B069212cA8Df1797b6aF7b2342",
         "point_col": "hwhlp_invariant",
     },
     {
-        "ref_processor": "pendlelp_hwhype_20251218_999",
+        "ref_processor": "pendlelp_hwhype_20261218_999",
         "src_processor": "pendlesy_hwhype_999",
         "src_addy": "0xa4517e4B96d0923122B407A6F0B3f58D5EF87A61",
         "point_col": "hwhype_invariant",
@@ -80,7 +80,7 @@ ONE_ONE_MAPS = [
         ],
     },
     {
-        "ref_processor": "pendleyt_hwhype_20251218_999",
+        "ref_processor": "pendleyt_hwhype_20261218_999",
         "src_processor": "pendlesy_hwhype_999",
         "src_addy": "0x7B01D7d2c151088B038B7037Df5f5516fD4B698d",
         "point_col": "hwhype_invariant",
