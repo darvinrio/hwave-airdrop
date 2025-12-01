@@ -243,7 +243,7 @@ referral_bonus_distributed_df.write_csv("output/9_final_distributed.csv")
 
 referral_bonus_distributed_df = referral_bonus_distributed_df.select(
     pl.all().exclude(
-        "hype_invariant",
+        "hwhype_invariant",
         "hwhlp_invariant",
         # "referral_bonus_wave_right",
         "total_wave_decimal",

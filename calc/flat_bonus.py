@@ -24,7 +24,7 @@ def append_flat_bonuses(des_df: pl.DataFrame):
                 [
                     pl.col("wave").cast(pl.Decimal(None, 6)),
                     pl.lit(f"flat_bonus_{reason}").alias("protocol_id"),
-                    # pl.lit(0).cast(pl.Decimal(None, 6)).alias("hype_invariant"),
+                    # pl.lit(0).cast(pl.Decimal(None, 6)).alias("hwhype_invariant"),
                     # pl.lit(0).cast(pl.Decimal(None, 6)).alias("hwhlp_invariant"),
                 ]
             )

@@ -33,13 +33,19 @@ def destruct_points(
             .str.extract(r'"point_id":"hype_invariant","points":"([^"]*)"')
             .cast(pl.Decimal(None, DECIMAL_PRECISION))
             .fill_null(0.0)
-            .alias("hype_invariant"),
+            .alias("hwhype_invariant"),
             # Extract hwhlp invariant points
             pl.col("points")
             .str.extract(r'"point_id":"invariant","points":"([^"]*)"')
             .cast(pl.Decimal(None, DECIMAL_PRECISION))
             .fill_null(0.0)
             .alias("hwhlp_invariant"),
+            # Extract hwusd invariant points
+            pl.col("points")
+            .str.extract(r'"point_id":"hwusd_invariant","points":"([^"]*)"')
+            .cast(pl.Decimal(None, DECIMAL_PRECISION))
+            .fill_null(0.0)
+            .alias("hwusd_invariant"),
             # Extract wave points
             # pl.col("points")
             # .str.extract(r'"point_id":"wave","points":"([^"]*)"')
@@ -67,7 +73,8 @@ def destruct_points(
         "base_asset",
         "protocol_id",
         "sub_protocol_id",
-        "hype_invariant",
+        "hwhype_invariant",
+        "hwusd_invariant",
         "hwhlp_invariant",
         "wave",
         "is_sybil",
@@ -92,7 +99,8 @@ def destruct_points(
     # group by wallet_address and sum the points to remove protocol and sub_protocol
     des_df = des_df.group_by(group_by_columns).agg(
         [
-            pl.col("hype_invariant").sum().alias("hype_invariant"),
+            pl.col("hwhype_invariant").sum().alias("hwhype_invariant"),
+            pl.col("hwusd_invariant").sum().alias("hwusd_invariant"),
             pl.col("hwhlp_invariant").sum().alias("hwhlp_invariant"),
             pl.col("yt_wave").sum().alias("yt_defi_wave"),
             pl.col("wave").sum().alias("defi_wave"),
