@@ -118,16 +118,7 @@ uv run black .
    2. Linear Distribute 0.5% of Total supply to `bonus points`
 10. `0.5%` Airdropped to early adopters of hwUSD, with continued holding
    1. Eligibility Criteria:
-      1. Total Scaled balance **USD** after snapshot till S2 end date is within `HWUSD_THRESHOLD` of snapshot amount
-         1. Total Scaled balance **USD** is calculated as `sum(latest_balance_usd * scaling)`
-      2. Non-zero Total Scaled Balance **USD** @ `HWUSD_SNAPSHOT_DATE`
-      3. Scaling
-      ```json
-        {"protocol_id": "hwusd_999", "scaling": 1},
-        {"protocol_id": "hwusd_1", "scaling": 1},
-        {"protocol_id": "hwusd_8453", "scaling": 1},
-        {"protocol_id": "projectx_hwusd_usdt0_200_999", "scaling": 1},
-      ```
+      1. All points earned in the first week (Oct 10 to Oct 17) eligible for bonus
 
 
 ## 5. Configuration

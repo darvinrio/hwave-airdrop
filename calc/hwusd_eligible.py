@@ -68,7 +68,7 @@ def get_hwusd_eligible() -> pl.DataFrame:
             pl.lit(1).alias("hwusd_bonus_eligibility"),
         )
         .select("wallet_address", "eligible_hwusd_invariant", "hwusd_bonus_eligibility")
-        .filter(pl.col("eligible_hwusd_invariant") > 0)
+        .filter(pl.col("eligible_hwusd_invariant").gt(0))
     )
     df.write_csv("output/7b_hwusd_eligible.csv")
 
