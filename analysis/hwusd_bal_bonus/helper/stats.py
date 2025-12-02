@@ -30,9 +30,7 @@ def compare(total_hwusd_hist_df: pl.DataFrame):
     )
     eligible_df = (
         total_hwusd_hist_df.group_by("wallet_address")
-        .agg(
-            pl.col("eligible").cast(pl.Boolean).all().alias("hwusd_bonus_eligibility")
-        )
+        .agg(pl.col("eligible").cast(pl.Boolean).all().alias("hwusd_bonus_eligibility"))
         .filter(pl.col("hwusd_bonus_eligibility") == True)
         .select("wallet_address")
     )

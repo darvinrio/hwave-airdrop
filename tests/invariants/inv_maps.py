@@ -103,8 +103,8 @@ ONE_ONE_MAPS = [
         "src_addy": "0x0A591a85cbB6d8c1C07DEAf2E3ff241b9ea698f7",
         "point_col": "hwhlp_invariant",
         "ref_ignore_addys": [
-            "0x6eCD68Ec900ca02C5ee243124cc0626600E0f796", # gauge
-        ]
+            "0x6eCD68Ec900ca02C5ee243124cc0626600E0f796",  # gauge
+        ],
     },
     {
         "ref_processor": "curve_usde_usdt0_hwhlp_999",
@@ -171,7 +171,7 @@ ONE_ONE_MAPS = [
         "src_processor": "hwhlp_1",
         "src_addy": "0x000000000004444c5dc75cB358380D2e3dE08A90",
         "point_col": "hwhlp_invariant",
-    }
+    },
 ]
 
 ONE_MANY_MAPS = [
@@ -182,7 +182,7 @@ ONE_MANY_MAPS = [
             "felix_hwhlp_usdhl_999",
             "hystable_hwhlp_ush_999",
             "hystable_hwhlp_usdt0_999",
-            "hystable_hwhlp_usde_999"
+            "hystable_hwhlp_usde_999",
         ],
         "src_processor": "hwhlp_999",
         "src_addy": "0x68e37dE8d93d3496ae143F2E900490f6280C57cD",

@@ -62,19 +62,29 @@ def get_hwusd_eligible() -> pl.DataFrame:
         )
     )
 
-    df = points_df.with_columns(
-        pl.col("hwusd_invariant_before_snapshot").alias("eligible_hwusd_invariant"),
-        pl.lit(1).alias("hwusd_bonus_eligibility"),
-    ).select("wallet_address", "eligible_hwusd_invariant", "hwusd_bonus_eligibility").filter(
-        pl.col("eligible_hwusd_invariant") > 0
+    df = (
+        points_df.with_columns(
+            pl.col("hwusd_invariant_before_snapshot").alias("eligible_hwusd_invariant"),
+            pl.lit(1).alias("hwusd_bonus_eligibility"),
+        )
+        .select("wallet_address", "eligible_hwusd_invariant", "hwusd_bonus_eligibility")
+        .filter(pl.col("eligible_hwusd_invariant") > 0)
     )
     df.write_csv("output/7b_hwusd_eligible.csv")
 
     badge_df = pl.read_csv("sources/csv/multiplier_sources/hwusd.csv")
-    missing_df = badge_df.filter(~pl.col("wallet_address").is_in(df.select("wallet_address").unique().to_series().to_list()))
+    missing_df = badge_df.filter(
+        ~pl.col("wallet_address").is_in(
+            df.select("wallet_address").unique().to_series().to_list()
+        )
+    )
     logger.warning(f"Missing {len(missing_df)} wallets from hwUSD badges")
     missing_df.write_csv("output/7c_hwusd_missing.csv")
-    overflow_df = df.filter(~pl.col("wallet_address").is_in(badge_df.select("wallet_address").unique().to_series().to_list()))
+    overflow_df = df.filter(
+        ~pl.col("wallet_address").is_in(
+            badge_df.select("wallet_address").unique().to_series().to_list()
+        )
+    )
     logger.warning(f"Overflow {len(overflow_df)} wallets from hwUSD badges")
     overflow_df.write_csv("output/7d_hwusd_overflow.csv")
 

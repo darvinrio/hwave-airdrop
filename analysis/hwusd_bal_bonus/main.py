@@ -49,7 +49,9 @@ hwusd_hist_df = (
     )
     .join(BALANCE_SCALING_DF, on="protocol_id", how="left")
     .with_columns(
-        (pl.col("latest_usd_balance") * pl.col("scaling")).alias("latest_balance_scaled")
+        (pl.col("latest_usd_balance") * pl.col("scaling")).alias(
+            "latest_balance_scaled"
+        )
     )
 )
 # logger.debug(f"hwusd_hist_df: {hwusd_hist_df.head(5)}")

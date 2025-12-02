@@ -22,7 +22,11 @@ def plot_dist(total_hwusd_hist_df: pl.DataFrame):
             ).alias("ratio")
         )
         .with_columns(
-            pl.col("ratio").clip(upper_bound=1).mean().over("wallet_address").alias("mean_ratio"),
+            pl.col("ratio")
+            .clip(upper_bound=1)
+            .mean()
+            .over("wallet_address")
+            .alias("mean_ratio"),
             pl.col("total_latest_balance_scaled")
             .mean()
             .over("wallet_address")
