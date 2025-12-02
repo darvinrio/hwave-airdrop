@@ -89,8 +89,10 @@ logger.debug(c_df.filter(pl.col("wallet_address") == test_wallet).collect())
 s1_root = "0xa609e5161f4a7a0f616710593d0010106aacd1971eb81acd5a194691899d664d"
 # s2_root = "0x3bf43f27fe25c9b61cdf7c2d16fe9f8331b3ff2419991ac95a4511684cdd685c"
 # post cheezel
-s2_root = "0x2cce380a104b0c31e254509c9f82d4b9f52e38726390f9974a7fb6bb20ced69b"
+# s2_root = "0x2cce380a104b0c31e254509c9f82d4b9f52e38726390f9974a7fb6bb20ced69b"
 non_euler_root = "0x8394448b7e7ee1a5ace4c34f8bbe29bb70419d2f31df4bc64eedb5d402573eb3"
+# post yt bug + hwusd bonus
+s2_root = "0x55cd1fc99f5bf45eae2e9894d2e80fa1e132a2a3e18e8eb52bde6aa6ac12e2df"
 
 s1_new_df = (
     c_df.filter(pl.col("s1_hwave") > 0)
