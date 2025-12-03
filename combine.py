@@ -72,7 +72,12 @@ c_df = (
         pl.col("total_hwave_wei").filter(pl.col("source") == col).sum().alias(col)
         for col in unique_cols
     )
-    .with_columns(pl.sum_horizontal(unique_cols).alias("total_hwave_wei"))
+    .with_columns(
+        pl.sum_horizontal(unique_cols).alias("total_hwave_wei"),
+        pl.sum_horizontal("s2_hwave", "s2_test", "euler_compensation").alias(
+            "frontend_total_hwave_wei"
+        ),
+    )
 )
 c_df.collect().sort("total_hwave_wei", descending=True).write_csv(
     "export/combined_distributed_summary.csv"
