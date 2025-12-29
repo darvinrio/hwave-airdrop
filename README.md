@@ -1,8 +1,9 @@
-# Hyperwave `$HWAVE` S2
+# Hyperwave Hyperlend Airdrop
 
 ## 1. Overview
 
-This project calculates token distribution for the Hyperwave S2 Airdrop based on DeFi points, referrals, and community bonuses. The system processes data from multiple sources to determine final token allocations.
+This project calculates token distribution for the Hyperlend Airdrop for hwHYPE holders, based on HYPE Invariant points.
+Test: `0x555187752ef6d73758862b5d364aab362c996d0e`
 
 ## 2. Running
 
@@ -34,6 +35,7 @@ uv run black .
 ## 3. Distribution Rules
 
 1. `7%` Airdropped to DeFi points
+
    1. DeFi points from Exposure - sourced from Sentio
    2. Protocol Addresses and Contracts blacklisted via [blacklist.csv](sources/csv/blacklist.csv)
    3. Jigsaw wallet address mapping resolves holding addresses to actual user wallets
@@ -42,6 +44,7 @@ uv run black .
 2. Detected Sybil addresses ([sources](sources/csv/sybil)), will be ineligible for bonuses. i.e Points 5,6,7 above will be zeroed down. Sybil wallets will only earn allocation on DeFi points. Their contribution to their referrer address, referred wave amount will be also zeroed down. They will be ignored for 1% Bonus
 
 3. `1%` Airdropped to bonuses earned on top of Defi Points
+
    1. Linear distribution based on Bonus Points
    2. `5%` Bonus on own DeFi points for activating other's referral code.
    3. `5%` Bonus on sum DeFi points from addresses using own referral code
@@ -50,12 +53,14 @@ uv run black .
       2. [multiplier_sources](sources/csv/multiplier_sources) - communities using APIs or CSVs.
 
 4. `0.5%` Airdropped to SaveTheWhales x hwHYPE mint campaign, with continued holding
+
    1. Eligibility Criteria:
+
       1. Must be part of [savethewhales_hwhype_campaign.csv](sources/csv/campaign/savethewhales_hwhype_campaign.csv)
       1. Total Scaled balance after snapshot till TGE date is within `THRESHOLD` of snapshot amount
          1. Total Scaled balance is calculated as `sum(latest_balance * scaling)`
-      2. Non-zero Total Scaled Balance @ `HWHYPE_SNAPSHOT_DATE`
-      3. Scaling
+      1. Non-zero Total Scaled Balance @ `HWHYPE_SNAPSHOT_DATE`
+      1. Scaling
 
       ```json
          {"protocol_id": "hwhype_999", "scaling": 1},
@@ -64,21 +69,23 @@ uv run black .
          {"protocol_id": "pendlept_hwhype_20261218_999", "scaling": 1},
          {"protocol_id": "pendleyt_hwhype_20261218_999", "scaling": 0.1},
       ```
+
    2. Points
       1. All points are eligible for a share of `0.5%` bonus [needs review]
 
 5. `Points` to `$HWAVE` conversions:
+
    1. Use Linear Distribution, TOKEN prorate to Points.
    2. Scale `Points` to `$HWAVE` wei, **ONLY ROUNDING DOWN**
    3. After first scaling, if there is excess wei `n`, distribute 1 wei to each of the top `n` addresses
 
 6. Euler Compensation
-   1. On 11th October, HLP gained around 10% resulting in hwHLP's share price increasing by 8.87%  (1.03815 to 1.139162)
-   2. Users who borrowing hwHLP against other collateral's had their positions underwater, 
+   1. On 11th October, HLP gained around 10% resulting in hwHLP's share price increasing by 8.87% (1.03815 to 1.139162)
+   2. Users who borrowing hwHLP against other collateral's had their positions underwater,
    3. A combination of low liquidity and high leverage prevented users from exiting their positions, resulting in liquidations and bad debt.
    4. The resulting Bad Debt was socialized, resulting in hwHLP suppliers receiving a share of the bad debt, their underlying assets dropped around 4.04% (1.004035 to 0.962993)
-   5. In order to compensate the hwHLP suppliers, 
-      1. snapshot was taken on block `23569865` for holders of Euler hwHLP token. 
+   5. In order to compensate the hwHLP suppliers,
+      1. snapshot was taken on block `23569865` for holders of Euler hwHLP token.
       2. USD loss of each user was calculated as `balance * hwhlp_rate * (1.004035 - 0.962993)`
       3. The USD loss was converted to HWAVE at a rate of 0.002 USD per HWAVE (price on 21st Nov 2025, end of S2)
    6. Summary of distribution
@@ -117,9 +124,8 @@ uv run black .
    1. Follow eligibility criteria to generate eligible `bonus points` (based on points earned in the first week and if they are eligible)
    2. Linear Distribute 0.5% of Total supply to `bonus points`
 10. `0.5%` Airdropped to early adopters of hwUSD, with continued holding
-   1. Eligibility Criteria:
-      1. All points earned in the first week (Oct 10 to Oct 17) eligible for bonus
-
+11. Eligibility Criteria:
+    1. All points earned in the first week (Oct 10 to Oct 17) eligible for bonus
 
 ## 5. Configuration
 
@@ -163,14 +169,17 @@ Contains data sources for the distribution calculation:
 **Primary Endpoints:**
 
 1. **Sentio API** - `https://endpoint.sentio.xyz/swell-network/`
+
    - `{source}/account_latest_endpoint` - Latest DeFi position snapshots for hwHYPE and hwHLP -> sources - ["hwhlp_999", "hwhype_999", "hwusd_999"]
    - `{source}_dash/endpoint_account_historical_staging` - Historical DeFi position data -> sources - ["hwhlp_999", "hwhype_999", "hwusd_999"]
    - `jigsaw_1_dash/holding_address_mapping` - Jigsaw wallet address mappings
 
 2. **Hyperwave Referral API** - `https://referral-service-api.hyperwavefi.xyz/`
+
    - `api/v1/internal/referral/leaderboard/season1` - Referral mapping and leaderboard data
 
 3. **Hyperscan API** - `https://www.hyperscan.com/api/v2/`
+
    - `tokens/{address}/holders` - Token holder data for specified contracts
    - Used for: Pips NFT (`0xbc4a26ba78ce05E8bCbF069Bbb87FB3E1dAC8DF8`), HL Names NFT (`0x1d9d87eBc14e71490bB87f1C39F65BDB979f3cb7`)
 

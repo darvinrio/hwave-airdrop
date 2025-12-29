@@ -1,8 +1,10 @@
+from schema.hyperlend_points import HyperLendPoints
 import os
 from loguru import logger
 from dotenv import load_dotenv
 import polars as pl
 
+from sources.api.hyperlend_points_endpoint import fetch_hyperlend_points_for_addresses
 from sources.api.referral_map_endpoint import fetch_hyperwave_referrals_paginated_to_df
 from sources.api.sentio_endpoint import fetch_sentio_paginated_to_df
 from sources.api.hyperscan_contracts_endpoint import (
@@ -13,7 +15,12 @@ load_dotenv()
 _sentio_key = os.getenv("SENTIO_API_KEY")
 if _sentio_key is None:
     raise ValueError("SENTIO_API_KEY not found in environment variables")
+_hyperlend_key = os.getenv("HYPERLEND_API_KEY")
+if _hyperlend_key is None:
+    raise ValueError("HYPERLEND_APIKEY not found in environment variables")
+
 SENTIO_API_KEY: str = _sentio_key
+HYPERLEND_API_KEY: str = _hyperlend_key
 
 
 def get_account_endpoint_data(
@@ -164,3 +171,44 @@ def get_hyperscan_contracts_data(refresh=False, cache_dir="cache/data"):
     contracts_df.write_csv(cache_path)
     logger.info(f"Fetched and cached data to {cache_path}")
     return pl.read_csv(cache_path, infer_schema_length=0)
+
+
+def get_hyperlend_points_data(addresses: list[str], refresh=False, cache_dir="cache/data") -> pl.LazyFrame:
+    """
+    Fetches and caches HyperLend points data for specified addresses.
+
+    Parameters:
+        addresses (list[str]): List of wallet addresses to fetch points for.
+        refresh (bool, optional): If True, forces a refresh and fetches new data from the endpoint. Defaults to False.
+        cache_dir (str, optional): Directory to store cached data. Defaults to "cache/data".
+
+    Returns:
+        pl.DataFrame or None: The HyperLend points history data as a Polars DataFrame, or None if the fetched data is empty.
+
+    Side Effects:
+        - Creates the cache directory if it does not exist.
+        - Reads from or writes to a CSV file in the cache directory.
+        - Logs information and warnings about data loading and fetching.
+    """
+    
+    os.makedirs(cache_dir, exist_ok=True)
+    cache_path = os.path.join(cache_dir, "5_hyperlend_points.csv")
+    
+    if os.path.exists(cache_path) and not refresh:
+        logger.debug(f"Loading cached HyperLend points data from {cache_path}")
+        return pl.scan_csv(cache_path, schema=HyperLendPoints)
+    
+    logger.info(f"Fetching HyperLend points data for {len(addresses)} addresses")
+    hyperlend_df = fetch_hyperlend_points_for_addresses(
+        addresses=addresses,
+        api_key=HYPERLEND_API_KEY,
+    )
+    
+    if hyperlend_df.is_empty():
+        logger.warning("HyperLend API returned empty df, not updating data")
+        return pl.LazyFrame()
+    
+    hyperlend_df.write_csv(cache_path)
+    logger.info(f"Fetched and cached HyperLend points data to {cache_path}")
+    return pl.scan_csv(cache_path, schema=HyperLendPoints)
+    
