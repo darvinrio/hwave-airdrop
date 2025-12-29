@@ -96,7 +96,7 @@ ratio_df = (
 )
 ratio_df.collect().write_csv(f"{OUTPUT_DIR}/5_ratio.csv")
 
-# calculate distribution
+# calculate historical distribution
 dist_df = epoch_hwhype_df.join(
     ratio_df.select("epoch", "ratio"),
     on="epoch",
@@ -105,13 +105,19 @@ dist_df = epoch_hwhype_df.join(
     .cast(pl.Decimal(None, DECIMAL_PRECISION))
     .alias("points")
 )
-dist_df.collect().write_csv(f"{OUTPUT_DIR}/6_distribution.csv")
+dist_df.collect().write_csv(f"{OUTPUT_DIR}/6_distribution_historical.csv")
 # dist_df.filter(pl.col("wallet_address") == "0xFee2D4498085581DDE097b9924E4E3544682D767").collect().write_csv(f"{OUTPUT_DIR}/6_distribution_test.csv")
 
 logger.info(f"Points DataFrame:\n{points_df.collect()}")
 # logger.info(f"Epoch hwHYPE DataFrame:\n{epoch_hwhype_df.collect()}")
 # logger.info(f"Ratio DataFrame:\n{ratio_df.collect()}")
 logger.info(f"Distribution DataFrame:\n{dist_df.collect()}")
+
+# calculate distribution
+final_df = dist_df.group_by("wallet_address").agg(
+    pl.col("points").sum().cast(pl.Decimal(None, DECIMAL_PRECISION)).alias("points")
+)
+final_df.collect().write_csv(f"{OUTPUT_DIR}/7_distribution.csv")
 
 # from hyperlend_test import test
 # logger.debug("TESTING...")
