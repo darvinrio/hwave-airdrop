@@ -89,7 +89,7 @@ def fetch_funding_sources_for_addresses(
 
     # Fetch data for addresses not in cache
     for i, address in enumerate(addresses_to_fetch):
-        logger.debug(f"Processing address {i+1}/{len(addresses_to_fetch)}: {address}")
+        logger.debug(f"Processing address {i + 1}/{len(addresses_to_fetch)}: {address}")
 
         funding_data = _fetch_single_address_funding(address, api_key, retries, backoff)
 

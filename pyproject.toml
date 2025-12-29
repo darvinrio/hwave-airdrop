@@ -6,7 +6,6 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "altair>=5.5.0",
-    "black>=25.1.0",
     "cchecksum>=0.3.1",
     "dotenv>=0.9.9",
     "eth-hash>=0.7.1",
@@ -20,5 +19,6 @@ dependencies = [
     "python-louvain>=0.16",
     "pyvis>=0.3.2",
     "requests>=2.32.4",
+    "ruff>=0.14.10",
     "scikit-learn>=1.7.1",
 ]

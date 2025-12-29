@@ -52,10 +52,10 @@ def analyze_comprehensive_differences():
     backup_csv = export_dir / "backup" / "final_distributed_summary.csv"
 
     analysis_header = f"""COMPREHENSIVE CSV COMPARISON ANALYSIS
-{'=' * 60}
+{"=" * 60}
 Current CSV: {current_csv}
 Backup CSV:  {backup_csv}
-Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
 
 This analysis covers:
 1. Address Set Changes (new/removed addresses)
@@ -73,7 +73,7 @@ This analysis covers:
     backup_df = pl.read_csv(backup_csv, infer_schema_length=0)
 
     file_info = f"""FILE INFORMATION
-{'=' * 30}
+{"=" * 30}
 Current CSV: {current_df.height:,} rows, {current_df.width} columns
 Backup CSV:  {backup_df.height:,} rows, {backup_df.width} columns
 
@@ -108,7 +108,7 @@ def analyze_address_changes(current_df, backup_df):
     common_addresses = current_addresses & backup_addresses
 
     address_summary = f"""ADDRESS SET SUMMARY
-{'=' * 30}
+{"=" * 30}
 New addresses (current only):    {len(only_in_current):,}
 Removed addresses (backup only): {len(only_in_backup):,}
 Common addresses:                {len(common_addresses):,}
@@ -209,7 +209,7 @@ def analyze_allocation_changes(current_df, backup_df):
     )
 
     allocation_summary = f"""ALLOCATION CHANGES SUMMARY
-{'=' * 30}
+{"=" * 30}
 Common addresses analyzed:       {merged.height:,}
 Addresses with changes:          {changed_addresses.height:,}
 Addresses unchanged:             {merged.height - changed_addresses.height:,}
@@ -533,8 +533,8 @@ def analyze_wave_precision(current_df, backup_df):
 def create_comprehensive_summary():
     """Create a comprehensive summary of all analyses."""
     summary_content = f"""COMPREHENSIVE CSV COMPARISON - FINAL SUMMARY
-{'=' * 60}
-Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+{"=" * 60}
+Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
 
 ANALYSIS OVERVIEW:
 This comprehensive comparison analyzed differences between current and backup

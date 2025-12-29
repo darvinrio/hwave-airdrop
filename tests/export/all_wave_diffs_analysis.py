@@ -76,15 +76,15 @@ def analyze_all_wave_differences():
     )
 
     print(f"Found {addresses_with_wave_diffs.height} addresses with wave differences")
-    print(f"\n{'='*80}")
+    print(f"\n{'=' * 80}")
     print("DETAILED ANALYSIS OF ALL ADDRESSES WITH WAVE DIFFERENCES")
-    print(f"{'='*80}")
+    print(f"{'=' * 80}")
 
     # Analyze each address
     for i, row in enumerate(addresses_with_wave_diffs.to_dicts(), 1):
         addr = row["wallet_address"]
         print(f"\n{i:2d}. ADDRESS: {addr}")
-        print(f"    {'='*50}")
+        print(f"    {'=' * 50}")
 
         # Show wave differences
         wave_changes = []
@@ -175,9 +175,9 @@ def analyze_all_wave_differences():
                 print(f"      • {name:15}: {diff_hwave:+.6f} HWAVE ({diff_wei:+,} wei)")
 
     # Summary statistics
-    print(f"\n{'='*80}")
+    print(f"\n{'=' * 80}")
     print("SUMMARY STATISTICS")
-    print(f"{'='*80}")
+    print(f"{'=' * 80}")
 
     # Count by type of change
     defi_changes = addresses_with_wave_diffs.filter(

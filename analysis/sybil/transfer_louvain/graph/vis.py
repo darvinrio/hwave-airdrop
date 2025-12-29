@@ -278,7 +278,7 @@ def visualize_with_pyvis(
             "",
             f"Weight: {weight:,.0f}",
             f"Transaction Count: {transaction_count:,}",
-            f"Avg per Transaction: {weight/max(transaction_count, 1):,.2f}",
+            f"Avg per Transaction: {weight / max(transaction_count, 1):,.2f}",
             "",
             f"Communities: C{source_community} → C{target_community}",
             f"Type: {'Intra-community' if source_community == target_community else 'Inter-community'}",

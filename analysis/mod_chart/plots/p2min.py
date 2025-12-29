@@ -10,7 +10,6 @@ chart_height = 250
 
 
 def plot_2min(dist_df: pl.DataFrame) -> None:
-
     top200_df = (
         dist_df.cast(
             {
@@ -56,9 +55,7 @@ def plot_2min(dist_df: pl.DataFrame) -> None:
     ).sort(
         ["total_referred_count", "self_wave_per_ref_wave", "yt_wave_per_defi_wave"],
         descending=[False, False, True],
-    ).write_csv(
-        "analysis/mod_chart/top200.csv"
-    )
+    ).write_csv("analysis/mod_chart/top200.csv")
 
     scheme = "purpleblue"
     base = (

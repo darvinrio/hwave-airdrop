@@ -228,7 +228,7 @@ def main():
 
             if mismatches:
                 f.write(
-                    f"{'Address':<42} | {'yonas Value':<30} | {other_name+ ' Value':<30} | {'Difference':<30}\n"
+                    f"{'Address':<42} | {'yonas Value':<30} | {other_name + ' Value':<30} | {'Difference':<30}\n"
                 )
                 f.write("-" * 138 + "\n")
                 for m in mismatches:

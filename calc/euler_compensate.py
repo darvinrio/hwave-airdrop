@@ -60,7 +60,6 @@ def get_euler_balance_snapshot_from_api(block: int) -> pl.LazyFrame:
 
 
 def get_euler_balance_snapshot_from_block(web3: Web3, block: int) -> pl.LazyFrame:
-
     shortlist_df = pl.scan_csv(
         "sources/csv/euler_comp/euler_compensate_shortlist.csv"
     ).with_columns(
@@ -108,7 +107,6 @@ def get_euler_balance_snapshot_from_block(web3: Web3, block: int) -> pl.LazyFram
 
 
 def get_euler_compensation(src: Literal["block", "api"] = "api") -> pl.LazyFrame:
-
     WEB_3: Web3 = Web3(Web3.HTTPProvider(NODE_URL))
     if not WEB_3.is_connected():
         raise Exception("Failed to connect to the Ethereum node")

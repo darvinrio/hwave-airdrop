@@ -8,7 +8,6 @@ chart_height = 300
 
 
 def plot_user(df, tokens_df, TEST_WALLET):
-
     test_df = df.filter(pl.col("wallet_address") == TEST_WALLET)
     test_tokens_df = (
         tokens_df.filter(pl.col("wallet_address") == TEST_WALLET)
