@@ -16,7 +16,6 @@ end = datetime.datetime.strptime(
 
 
 def plot_user(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
-
     test_df = hwhype_hist_df.filter(
         pl.col("wallet_address") == TEST_WALLET
     ).with_columns(

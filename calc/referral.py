@@ -8,7 +8,6 @@ from s2_config import DECIMAL_PRECISION
 def calculate_referral_data(
     latest_df: pl.DataFrame, referral_df: pl.DataFrame
 ) -> pl.DataFrame:
-
     # logger.debug("Latest DataFrame:")
     # logger.debug(latest_df.head())
     # logger.debug("Referral DataFrame:")

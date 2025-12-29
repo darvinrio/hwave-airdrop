@@ -3,7 +3,6 @@ from loguru import logger
 
 
 def append_flat_bonuses(des_df: pl.DataFrame):
-
     # dewhales_df = pl.read_csv("sources/csv/flat_sources/dewhales.csv")
     # retweet_df = pl.read_csv("sources/csv/flat_sources/retweet_campaign.csv")
     # s2

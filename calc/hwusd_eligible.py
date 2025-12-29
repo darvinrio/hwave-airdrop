@@ -34,7 +34,6 @@ hwusd_snapshot_start = datetime.datetime.strptime(
 
 
 def get_hwusd_eligible() -> pl.DataFrame:
-
     # fetch hwusd historical data
     hwusd_hist_df = get_account_endpoint_data(
         "hwusd_999", historical=True, refresh=REFRESH, cache_dir=CACHE_DIR

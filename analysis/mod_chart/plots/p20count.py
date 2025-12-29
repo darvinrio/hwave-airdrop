@@ -8,7 +8,6 @@ chart_height = 250
 
 
 def plot_20count(dist_df: pl.DataFrame) -> None:
-
     top200_df = (
         dist_df.cast(
             {

@@ -8,7 +8,6 @@ chart_height = 300
 
 
 def plot_dist(df: pl.DataFrame):
-
     # logger.info(f"plot_dist df: {df}")
     df.sort("apr_fdv_low", descending=True).write_csv(
         "analysis/user_apr/csv/hwave_distribution.csv"

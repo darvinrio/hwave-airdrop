@@ -7,18 +7,18 @@ from loguru import logger
 from cache.proxy import get_account_endpoint_data
 from hyperlend_config import DECIMAL_PRECISION
 
+
 def test_invariant_matching():
     hwhype_hist_df = get_account_endpoint_data("hwhype_999", historical=True)
 
-    hyperlend_snapshot = datetime.datetime.strptime(HYPERLEND_SNAPSHOT_DATE_END, "%Y-%m-%d %H:%M:%S")
+    hyperlend_snapshot = datetime.datetime.strptime(
+        HYPERLEND_SNAPSHOT_DATE_END, "%Y-%m-%d %H:%M:%S"
+    )
     hist_df = (
-        hwhype_hist_df
-        .with_columns(
+        hwhype_hist_df.with_columns(
             pl.col("date").str.to_datetime().dt.replace_time_zone(None)
         )
-        .filter(
-            pl.col("date") <= hyperlend_snapshot
-        )
+        .filter(pl.col("date") <= hyperlend_snapshot)
         .select(
             "wallet_address",
             "protocol_id",

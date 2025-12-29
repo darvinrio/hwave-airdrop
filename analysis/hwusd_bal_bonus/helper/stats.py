@@ -3,7 +3,6 @@ import polars as pl
 
 
 def log_stats(total_hwusd_hist_df: pl.DataFrame):
-
     eligible_df = total_hwusd_hist_df.group_by("wallet_address").agg(
         pl.col("eligible").cast(pl.Boolean).all().alias("hwusd_bonus_eligibility")
     )
@@ -22,7 +21,6 @@ def log_stats(total_hwusd_hist_df: pl.DataFrame):
 
 
 def compare(total_hwusd_hist_df: pl.DataFrame):
-
     export_df = (
         pl.read_csv("export/final_distributed_summary.csv", infer_schema_length=0)
         .filter(pl.col("hwusd_bonus_eligibility") == "true")

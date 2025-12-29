@@ -75,7 +75,10 @@ def filter_blacklisted_addresses_lazy(df: pl.LazyFrame) -> pl.LazyFrame:
 
     return filtered_df
 
-def filter_zero_point_protocols(df: pl.LazyFrame, points_to_check: List[str] = ["hwhype_invariant"]) -> pl.LazyFrame:
+
+def filter_zero_point_protocols(
+    df: pl.LazyFrame, points_to_check: List[str] = ["hwhype_invariant"]
+) -> pl.LazyFrame:
     """
     Filters out zero point protocols from the given DataFrame.
     """
@@ -87,16 +90,26 @@ def filter_zero_point_protocols(df: pl.LazyFrame, points_to_check: List[str] = [
     # check if filtered points are summing to 0
     failed_checks: List[Dict[str, str | float]] = []
     for point in points_to_check:
-        point_sum = df.filter(pl.col("protocol_id").is_in(protocols)).select(point).sum().collect().item()
+        point_sum = (
+            df.filter(pl.col("protocol_id").is_in(protocols))
+            .select(point)
+            .sum()
+            .collect()
+            .item()
+        )
         if point_sum != 0:
             failed_checks.append({"point": point, "sum": point_sum})
-            logger.warning(f"Filtered points are not summing to 0 for {point}. Sum: {point_sum}")
-    
+            logger.warning(
+                f"Filtered points are not summing to 0 for {point}. Sum: {point_sum}"
+            )
+
     if failed_checks:
         logger.error(f"Filtered points are not summing to 0 for {failed_checks}.")
         raise ValueError("Filtered points are not summing to 0.")
     else:
         logger.info("Filtered points are summing to 0.")
 
-    logger.info(f"Filtered out {df.collect().height - filtered_df.collect().height} zero point protocols.")
+    logger.info(
+        f"Filtered out {df.collect().height - filtered_df.collect().height} zero point protocols."
+    )
     return filtered_df

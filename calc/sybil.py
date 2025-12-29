@@ -4,7 +4,8 @@ import polars as pl
 from hyperlend_config import FLAG_SYBIL
 from utils.checksum import safe_checksum_address
 
-def get_sybil_df_lazy()-> pl.LazyFrame:
+
+def get_sybil_df_lazy() -> pl.LazyFrame:
     """
     Load and concatenate sybil data from multiple sources.
     Returns:
@@ -31,6 +32,7 @@ def get_sybil_df_lazy()-> pl.LazyFrame:
         )
     )
     return sybil_df
+
 
 def get_sybil_df() -> pl.DataFrame:
     """
@@ -73,6 +75,7 @@ def label_sybil_addresses(latest_df: pl.DataFrame) -> pl.DataFrame:
         .otherwise(False)
         .alias("is_sybil")
     )
+
 
 def label_sybil_addresses_lazy(latest_df: pl.LazyFrame) -> pl.LazyFrame:
     """

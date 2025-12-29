@@ -195,7 +195,6 @@ def visualize_balances(
 
 
 def visualize_activity(cluster_df: pl.DataFrame, cluster_id: int):
-
     activity_df = (
         pl.concat(
             [
@@ -322,7 +321,6 @@ def visualize_activity(cluster_df: pl.DataFrame, cluster_id: int):
 def visualize_facets(
     df: pl.DataFrame, cluster_df: pl.DataFrame, filter_cluster_id: int = None
 ):
-
     sybil_df = cluster_df.filter(pl.col("cluster") > 0)
 
     if filter_cluster_id is not None:
@@ -395,7 +393,6 @@ def visualize_facets(
 
 
 def visualize_cluster_activity(cluster_df: pl.DataFrame):
-
     activity_df = (
         pl.concat(
             [
@@ -486,7 +483,6 @@ def visualize_cluster_activity(cluster_df: pl.DataFrame):
 
 
 def visualize_cluster_activity_summary(cluster_df: pl.DataFrame):
-
     activity_df = (
         pl.concat(
             [

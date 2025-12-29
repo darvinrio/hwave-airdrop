@@ -4,7 +4,6 @@ from cache.proxy import get_account_endpoint_data
 
 
 def load_hist_data():
-
     hwhype_hist_df = get_account_endpoint_data("hwhype_999", historical=True)
     hwhlp_hist_df = get_account_endpoint_data("hwhlp_999", historical=True)
     hwusd_hist_df = get_account_endpoint_data("hwusd_999", historical=True)

@@ -64,7 +64,7 @@ def fetch_hyperlend_points_for_address(
                 pl.lit(address_result).alias("address"),
                 pl.lit(rewards).alias("rewards"),
                 pl.lit(rank).alias("rank"),
-                pl.lit(last_timestamp*1000).alias("lastTimestamp"),
+                pl.lit(last_timestamp * 1000).alias("lastTimestamp"),
                 pl.lit(tvl_in_usd).alias("tvl_in_usd"),
             )
 
@@ -105,9 +105,7 @@ def fetch_hyperlend_points_for_address(
             )
             return None
 
-    logger.error(
-        f"All retries failed for address {address}; returning None."
-    )
+    logger.error(f"All retries failed for address {address}; returning None.")
     return None
 
 

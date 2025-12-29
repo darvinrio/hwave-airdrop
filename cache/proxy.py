@@ -42,7 +42,10 @@ def get_account_endpoint_data(
         - Reads from or writes to a CSV file in the cache directory.
         - Logs information and warnings about data loading and fetching.
     """
-    return get_lazy_account_endpoint_data(source, historical, refresh, cache_dir).collect()
+    return get_lazy_account_endpoint_data(
+        source, historical, refresh, cache_dir
+    ).collect()
+
 
 def get_lazy_account_endpoint_data(
     source, historical=False, refresh=False, cache_dir="cache/data"
@@ -86,6 +89,7 @@ def get_lazy_account_endpoint_data(
     hwhype_df.write_csv(cache_path)
     logger.info(f"Fetched and cached data to {cache_path}")
     return pl.scan_csv(cache_path, infer_schema_length=0)
+
 
 def get_referral_map_data(refresh=False, cache_dir="cache/data"):
     """
@@ -193,7 +197,9 @@ def get_hyperscan_contracts_data(refresh=False, cache_dir="cache/data"):
     return pl.read_csv(cache_path, infer_schema_length=0)
 
 
-def get_hyperlend_points_data(addresses: list[str], refresh=False, cache_dir="cache/data") -> pl.LazyFrame:
+def get_hyperlend_points_data(
+    addresses: list[str], refresh=False, cache_dir="cache/data"
+) -> pl.LazyFrame:
     """
     Fetches and caches HyperLend points data for specified addresses.
 
@@ -210,25 +216,24 @@ def get_hyperlend_points_data(addresses: list[str], refresh=False, cache_dir="ca
         - Reads from or writes to a CSV file in the cache directory.
         - Logs information and warnings about data loading and fetching.
     """
-    
+
     os.makedirs(cache_dir, exist_ok=True)
     cache_path = os.path.join(cache_dir, "5_hyperlend_points.csv")
-    
+
     if os.path.exists(cache_path) and not refresh:
         logger.debug(f"Loading cached HyperLend points data from {cache_path}")
         return pl.scan_csv(cache_path, schema=HyperLendPoints)
-    
+
     logger.info(f"Fetching HyperLend points data for {len(addresses)} addresses")
     hyperlend_df = fetch_hyperlend_points_for_addresses(
         addresses=addresses,
         api_key=HYPERLEND_API_KEY,
     )
-    
+
     if hyperlend_df.is_empty():
         logger.warning("HyperLend API returned empty df, not updating data")
         return pl.LazyFrame()
-    
+
     hyperlend_df.write_csv(cache_path)
     logger.info(f"Fetched and cached HyperLend points data to {cache_path}")
     return pl.scan_csv(cache_path, schema=HyperLendPoints)
-    

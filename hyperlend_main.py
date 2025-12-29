@@ -38,10 +38,8 @@ points_df: pl.LazyFrame = get_hyperlend_points_data(
     "lastTimestamp",
     "tvl_in_usd",
 )
-# add epoch index to points_df 
-points_df = points_df.with_columns(
-    pl.col("start").rank().alias("epoch")
-)
+# add epoch index to points_df
+points_df = points_df.with_columns(pl.col("start").rank().alias("epoch"))
 points_df.collect().write_csv(f"{OUTPUT_DIR}/1_points.csv")
 
 
@@ -58,7 +56,7 @@ post_bl_hwhype_df.collect().write_csv(f"{OUTPUT_DIR}/2_latest.csv")
 # destruct df
 logger.info("Destructing points...")
 destructed_df = destruct_points_lazy(
-    post_bl_hwhype_df, 
+    post_bl_hwhype_df,
     historical=True,
     protocol=True,
     filter_zero_points=True,
@@ -83,11 +81,18 @@ epoch_hwhype_df_agg = epoch_hwhype_df.group_by("start", "end", "epoch").agg(
 epoch_hwhype_df_agg.collect().write_csv(f"{OUTPUT_DIR}/4_epoch_hwhype_invariant.csv")
 
 # calculate hyperlend point per hwhype invariant
-ratio_df = points_df.select("epoch", "totalPoints").join(
-    epoch_hwhype_df_agg.select("epoch", "hwhype_invariant"),
-    on="epoch",
-).sort("epoch").with_columns(
-    (pl.col("totalPoints") / pl.col("hwhype_invariant")).cast(pl.Decimal(None, DECIMAL_PRECISION)).alias("ratio")
+ratio_df = (
+    points_df.select("epoch", "totalPoints")
+    .join(
+        epoch_hwhype_df_agg.select("epoch", "hwhype_invariant"),
+        on="epoch",
+    )
+    .sort("epoch")
+    .with_columns(
+        (pl.col("totalPoints") / pl.col("hwhype_invariant"))
+        .cast(pl.Decimal(None, DECIMAL_PRECISION))
+        .alias("ratio")
+    )
 )
 ratio_df.collect().write_csv(f"{OUTPUT_DIR}/5_ratio.csv")
 
@@ -96,7 +101,9 @@ dist_df = epoch_hwhype_df.join(
     ratio_df.select("epoch", "ratio"),
     on="epoch",
 ).with_columns(
-    (pl.col("hwhype_invariant") * pl.col("ratio")).cast(pl.Decimal(None, DECIMAL_PRECISION)).alias("points")
+    (pl.col("hwhype_invariant") * pl.col("ratio"))
+    .cast(pl.Decimal(None, DECIMAL_PRECISION))
+    .alias("points")
 )
 dist_df.collect().write_csv(f"{OUTPUT_DIR}/6_distribution.csv")
 # dist_df.filter(pl.col("wallet_address") == "0xFee2D4498085581DDE097b9924E4E3544682D767").collect().write_csv(f"{OUTPUT_DIR}/6_distribution_test.csv")

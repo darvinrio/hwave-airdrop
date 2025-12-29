@@ -21,11 +21,8 @@ DEFAULT_SELECT_COLUMNS = [
     "is_sybil",
     "sybil_reason",
 ]
-DEFAULT_GROUP_BY_COLUMNS = [
-    "wallet_address", 
-    "is_sybil", 
-    "sybil_reason"
-]
+DEFAULT_GROUP_BY_COLUMNS = ["wallet_address", "is_sybil", "sybil_reason"]
+
 
 def destruct_points_lazy(
     df: pl.LazyFrame,
@@ -106,12 +103,13 @@ def destruct_points_lazy(
         group_by_columns.append("protocol_id")
 
     des_df = des_df.select(select_columns)
-    des_df = des_df.group_by(group_by_columns).agg([
-        pl.col("hwhype_invariant").sum().alias("hwhype_invariant"),
-    ])
+    des_df = des_df.group_by(group_by_columns).agg(
+        [
+            pl.col("hwhype_invariant").sum().alias("hwhype_invariant"),
+        ]
+    )
 
     return des_df
-
 
 
 def destruct_points(

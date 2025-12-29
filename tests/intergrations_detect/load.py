@@ -62,7 +62,6 @@ def load_labelled() -> Tuple[pl.DataFrame, pl.DataFrame]:
 
 
 def append_missing(missing_df):
-
     hyperevm_address_info = fetch_addresses_info(
         missing_df, "wallet_address", "hyperevm"
     )
