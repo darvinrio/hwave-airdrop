@@ -4,7 +4,7 @@ import polars as pl
 from calc.flat_bonus import append_flat_bonuses
 from calc.pendle import export_pendle_csv, process_pendle_yt_cut
 from calc.sybil import label_sybil_addresses
-from s2_config import DECIMAL_PRECISION
+from hyperlend_config import DECIMAL_PRECISION
 
 
 def destruct_points(

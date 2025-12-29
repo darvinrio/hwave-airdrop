@@ -25,7 +25,28 @@ HYPERLEND_API_KEY: str = _hyperlend_key
 
 def get_account_endpoint_data(
     source, historical=False, refresh=False, cache_dir="cache/data"
-):
+) -> pl.DataFrame:
+    """
+    Fetches and caches account endpoint data for a specified source.
+
+    Parameters:
+        source (str): The data source identifier (e.g., 'hwhype_999' or 'hwhlp_999').
+        refresh (bool, optional): If True, forces a refresh and fetches new data from the endpoint. Defaults to False.
+        cache_dir (str, optional): Directory to store cached data. Defaults to "cache".
+
+    Returns:
+        pl.DataFrame or None: The account endpoint data as a Polars DataFrame, or None if the fetched data is empty.
+
+    Side Effects:
+        - Creates the cache directory if it does not exist.
+        - Reads from or writes to a CSV file in the cache directory.
+        - Logs information and warnings about data loading and fetching.
+    """
+    return get_lazy_account_endpoint_data(source, historical, refresh, cache_dir).collect()
+
+def get_lazy_account_endpoint_data(
+    source, historical=False, refresh=False, cache_dir="cache/data"
+) -> pl.LazyFrame:
     """
     Fetches and caches account endpoint data for a specified source.
 
@@ -50,7 +71,7 @@ def get_account_endpoint_data(
         )
     if os.path.exists(cache_path) and not refresh:
         logger.debug(f"Loading cached data from {cache_path}")
-        return pl.read_csv(cache_path, infer_schema_length=0)
+        return pl.scan_csv(cache_path, infer_schema_length=0)
     hwhype_endpoint = f"https://endpoint.sentio.xyz/swell-network/{source}/account_latest_endpoint_staging"
     endpoint_params = {}
     if historical:
@@ -61,11 +82,10 @@ def get_account_endpoint_data(
     )
     if hwhype_df.is_empty():
         logger.warning("hwhype sentio api return empty df, not updating data")
-        return pl.DataFrame()
+        return pl.LazyFrame()
     hwhype_df.write_csv(cache_path)
     logger.info(f"Fetched and cached data to {cache_path}")
-    return pl.read_csv(cache_path, infer_schema_length=0)
-
+    return pl.scan_csv(cache_path, infer_schema_length=0)
 
 def get_referral_map_data(refresh=False, cache_dir="cache/data"):
     """
