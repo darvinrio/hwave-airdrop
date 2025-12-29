@@ -13,12 +13,22 @@ CACHE_DIR = "cache/data"
 cache directory for storing source data
 """
 
+OUTPUT_DIR = "output/hyperlend"
+"""
+output directory for storing intermediate data
+"""
+
 REFRESH = False
 """
 set to True to force refresh and fetch new data
 """
 
-DECIMAL_PRECISION = 6
+FLAG_SYBIL = False
+"""
+set to True to flag sybil addresses
+"""
+
+DECIMAL_PRECISION = 10
 """
 decimal precision for the token distribution calculations
 """

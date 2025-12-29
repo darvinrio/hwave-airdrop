@@ -1,3 +1,6 @@
+from hyperlend_config import DECIMAL_PRECISION
+from hyperlend_config import OUTPUT_DIR
+from calc.destruct import destruct_points_lazy
 import sys
 from loguru import logger
 import polars as pl
@@ -28,14 +31,81 @@ else:
 # get hyperlend points
 points_df: pl.LazyFrame = get_hyperlend_points_data(
     [HWHYPE_VAULT_ADDRESS], refresh=False
+).drop(
+    "address",
+    "referralPoints",
+    "rank",
+    "lastTimestamp",
+    "tvl_in_usd",
 )
+# add epoch index to points_df 
+points_df = points_df.with_columns(
+    pl.col("start").rank().alias("epoch")
+)
+points_df.collect().write_csv(f"{OUTPUT_DIR}/1_points.csv")
+
 
 # get hwhype historical data
 hwhype_df = get_lazy_account_endpoint_data(
     "hwhype_999", historical=True, refresh=REFRESH, cache_dir=CACHE_DIR
-)
+).with_columns(pl.lit("hwhype").alias("base_asset"))
+hwhype_df.collect().write_csv(f"{OUTPUT_DIR}/2a_pre_filter_hwhype.csv")
 
 # filter blacklisted addresses
 post_bl_hwhype_df = filter_blacklisted_addresses_lazy(hwhype_df)
+post_bl_hwhype_df.collect().write_csv(f"{OUTPUT_DIR}/2_latest.csv")
+
+# destruct df
+logger.info("Destructing points...")
+destructed_df = destruct_points_lazy(
+    post_bl_hwhype_df, 
+    historical=True,
+    protocol=True,
+    filter_zero_points=True,
+)
+destructed_df.collect().write_csv(f"{OUTPUT_DIR}/3_destructed.csv")
+
+# add epoch to post_bl_hwhype_df
+epoch_hwhype_df = destructed_df.join_where(
+    points_df.select("start", "end", "epoch"),
+    [
+        pl.col("start") <= pl.col("date"),
+        pl.col("end") > pl.col("date"),
+    ],
+    suffix="_points",
+)
+epoch_hwhype_df.collect().write_csv(f"{OUTPUT_DIR}/4a_epoch_hwhype.csv")
+
+# aggregate epoch invariant points
+epoch_hwhype_df_agg = epoch_hwhype_df.group_by("start", "end", "epoch").agg(
+    pl.col("hwhype_invariant").sum().alias("hwhype_invariant"),
+)
+epoch_hwhype_df_agg.collect().write_csv(f"{OUTPUT_DIR}/4_epoch_hwhype_invariant.csv")
+
+# calculate hyperlend point per hwhype invariant
+ratio_df = points_df.select("epoch", "totalPoints").join(
+    epoch_hwhype_df_agg.select("epoch", "hwhype_invariant"),
+    on="epoch",
+).sort("epoch").with_columns(
+    (pl.col("totalPoints") / pl.col("hwhype_invariant")).cast(pl.Decimal(None, DECIMAL_PRECISION)).alias("ratio")
+)
+ratio_df.collect().write_csv(f"{OUTPUT_DIR}/5_ratio.csv")
+
+# calculate distribution
+dist_df = epoch_hwhype_df.join(
+    ratio_df.select("epoch", "ratio"),
+    on="epoch",
+).with_columns(
+    (pl.col("hwhype_invariant") * pl.col("ratio")).cast(pl.Decimal(None, DECIMAL_PRECISION)).alias("points")
+)
+dist_df.collect().write_csv(f"{OUTPUT_DIR}/6_distribution.csv")
+# dist_df.filter(pl.col("wallet_address") == "0xFee2D4498085581DDE097b9924E4E3544682D767").collect().write_csv(f"{OUTPUT_DIR}/6_distribution_test.csv")
 
 logger.info(f"Points DataFrame:\n{points_df.collect()}")
+# logger.info(f"Epoch hwHYPE DataFrame:\n{epoch_hwhype_df.collect()}")
+# logger.info(f"Ratio DataFrame:\n{ratio_df.collect()}")
+logger.info(f"Distribution DataFrame:\n{dist_df.collect()}")
+
+# from hyperlend_test import test
+# logger.debug("TESTING...")
+# test()
