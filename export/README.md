@@ -1,15 +1,18 @@
 # Export Data Column Definitions
 
-This document describes the columns in the final distribution CSV file (`final_distributed_summary.csv`).
+This document describes the columns in the
+1. final distribution CSV file (`final_distributed_summary.csv`), 
+2. Combined distribution file (`combined_distributed_summary.csv`)
 
-**Last Updated:** August 21, 2025  
+**Last Updated:** December 3, 2025  
 **Total Token Supply:** 1,000,000,000 HWAVE  
 
 **Distribution Allocations:**
 
-- 13% (130,000,000 HWAVE) - DeFi points + bonuses
-- 2% (20,000,000 HWAVE) - HWHYPE early adopter bonus  
-- 1% (10,000,000 HWAVE) - Top 100 referrer bonus
+- 7% (70,000,000 HWAVE) - DeFi points
+- 1% (10,000,000 HWAVE) - Community and Referral bonuses
+- 0.5% (5,000,000 HWAVE) - hwHYPE x saveTheWhales campaign
+- 0.5% (5,000,000 HWAVE) - hwUSD early Adopter bonus
 
 ## Column Definitions
 
