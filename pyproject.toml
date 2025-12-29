@@ -11,6 +11,7 @@ dependencies = [
     "eth-hash>=0.7.1",
     "jmespath>=1.0.1",
     "loguru>=0.7.3",
+    "matplotlib-stubs>=0.3.11",
     "millify>=0.1.1",
     "multicall>=0.15.0",
     "multiproof>=0.1.10",
@@ -21,4 +22,6 @@ dependencies = [
     "requests>=2.32.4",
     "ruff>=0.14.10",
     "scikit-learn>=1.7.1",
+    "seaborn>=0.13.2",
+    "types-seaborn>=0.13.2.20251221",
 ]
