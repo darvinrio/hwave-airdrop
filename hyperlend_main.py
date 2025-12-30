@@ -158,8 +158,7 @@ final_collected = final_df.collect()
 total_invariant = float(destructed_collected.select(pl.col("hwhype_invariant").sum()).item())
 check_final_distribution(final_collected, total_distributed, total_invariant, min_ratio, max_ratio)
 
-final_collected.sort("points", descending=True).write_csv(f"export/hyperlend_points.csv")
-
+final_collected.sort(["points", "hwhype_invariant"], descending=[True, True]).write_csv(f"export/hyperlend_points.csv")
 
 # from hyperlend_test import test
 # logger.debug("TESTING...")
