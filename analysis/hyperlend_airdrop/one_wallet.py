@@ -6,6 +6,9 @@ import numpy as np
 from loguru import logger
 
 WALLET_ADDRESS = "0x30F8b1ECA85868A9b6a31AEA518Dd748b2F6C5A9"
+# WALLET_ADDRESS = "0x250B6caA76Cf8C72B8ecD546D78dC096fa8eB824"
+# WALLET_ADDRESS = "0x2a87500c79121991Fd162258A4532538D7f6f29b"
+
 
 # Load and prepare data
 hist_df = pl.scan_csv("output/hyperlend/6_distribution_historical.csv").filter(
