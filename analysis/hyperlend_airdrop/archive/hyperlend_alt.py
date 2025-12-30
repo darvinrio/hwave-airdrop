@@ -8,7 +8,6 @@ CHART_HEIGHT = 250
 ratio_df = pl.scan_csv("./output/hyperlend/5_ratio.csv").collect()
 logger.info(ratio_df)
 
-
 hyperlend_points_bar = (
     alt.Chart(ratio_df)
     .mark_bar()
