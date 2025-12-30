@@ -17,7 +17,7 @@ if _sentio_key is None:
     raise ValueError("SENTIO_API_KEY not found in environment variables")
 _hyperlend_key = os.getenv("HYPERLEND_API_KEY")
 if _hyperlend_key is None:
-    raise ValueError("HYPERLEND_APIKEY not found in environment variables")
+    raise ValueError("HYPERLEND_API_KEY not found in environment variables")
 
 SENTIO_API_KEY: str = _sentio_key
 HYPERLEND_API_KEY: str = _hyperlend_key
