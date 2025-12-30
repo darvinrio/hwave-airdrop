@@ -11,9 +11,11 @@ from tests.hyperlend.sense_checks import (
     check_blacklist_filter_results,
     check_destructed_data,
     check_final_distribution,
+    check_historical_distribution_ratios,
     check_points_conservation,
     check_points_data_integrity,
-    check_ratio_calculation
+    check_ratio_calculation,
+    get_ratio_bounds,
 )
 from hyperlend_config import (
     CACHE_DIR,
@@ -116,6 +118,7 @@ ratio_df.collect().write_csv(f"{OUTPUT_DIR}/5_ratio.csv")
 # Sense check: Validate ratio calculation
 ratio_collected = ratio_df.collect()
 check_ratio_calculation(ratio_collected)
+min_ratio, max_ratio = get_ratio_bounds(ratio_collected)
 
 # calculate historical distribution
 dist_df = epoch_hwhype_df.join(
@@ -129,8 +132,13 @@ dist_df = epoch_hwhype_df.join(
 dist_df.collect().write_csv(f"{OUTPUT_DIR}/6_distribution_historical.csv")
 # dist_df.filter(pl.col("wallet_address") == "0xFee2D4498085581DDE097b9924E4E3544682D767").collect().write_csv(f"{OUTPUT_DIR}/6_distribution_test.csv")
 
-# Sense check: Verify points conservation
+# Collect distribution data for validation
 dist_collected = dist_df.collect()
+
+# Sense check: Validate historical distribution ratios
+check_historical_distribution_ratios(dist_collected, min_ratio, max_ratio)
+
+# Sense check: Verify points conservation
 total_distributed = check_points_conservation(dist_collected, points_collected)
 
 # logger.info(f"Points DataFrame:\n{points_df.collect()}")
@@ -140,13 +148,15 @@ total_distributed = check_points_conservation(dist_collected, points_collected)
 
 # calculate distribution
 final_df = dist_df.group_by("wallet_address").agg(
-    pl.col("points").sum().cast(pl.Decimal(None, DECIMAL_PRECISION)).alias("points")
+    pl.col("points").sum().cast(pl.Decimal(None, DECIMAL_PRECISION)).alias("points"),
+    pl.col("hwhype_invariant").sum().cast(pl.Decimal(None, DECIMAL_PRECISION)).alias("hwhype_invariant")
 )
 final_df.collect().write_csv(f"{OUTPUT_DIR}/7_distribution.csv")
 
 # Sense check: Validate final distribution
 final_collected = final_df.collect()
-check_final_distribution(final_collected, total_distributed)
+total_invariant = float(destructed_collected.select(pl.col("hwhype_invariant").sum()).item())
+check_final_distribution(final_collected, total_distributed, total_invariant, min_ratio, max_ratio)
 
 final_collected.sort("points", descending=True).write_csv(f"export/hyperlend_points.csv")
 

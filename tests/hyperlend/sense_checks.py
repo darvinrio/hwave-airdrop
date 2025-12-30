@@ -8,7 +8,7 @@ import polars as pl
 from loguru import logger
 import sys
 
-from hyperlend_config import DECIMAL_PRECISION
+from hyperlend_config import DECIMAL_PRECISION, OUTPUT_DIR
 
 
 def check_points_data_integrity(df: pl.DataFrame) -> None:
@@ -89,6 +89,7 @@ def check_ratio_calculation(df: pl.DataFrame, max_ratio: float = 1000000) -> Non
 
     Args:
         df: Ratio DataFrame with columns: epoch, totalPoints, hwhype_invariant, ratio
+        max_ratio: Maximum allowed ratio value to check for infinity # cause pl.Decimal doesnt llow infinity check
 
     Raises:
         AssertionError: If validation fails
@@ -114,6 +115,54 @@ def check_ratio_calculation(df: pl.DataFrame, max_ratio: float = 1000000) -> Non
     )
     if epochs_with_zero_invariant > 0:
         logger.warning(f"⚠️ Found {epochs_with_zero_invariant} epochs with zero invariant")
+
+
+def get_ratio_bounds(df: pl.DataFrame) -> tuple[float, float]:
+    """Extract minimum and maximum ratio values from epoch data.
+
+    Args:
+        df: Ratio DataFrame with ratio column
+
+    Returns:
+        Tuple of (min_ratio, max_ratio) from epoch data
+
+    Raises:
+        AssertionError: If DataFrame is empty
+    """
+    assert len(df) > 0, "Cannot calculate ratio bounds from empty DataFrame"
+    
+    min_ratio = float(df.select(pl.col("ratio").min()).item())
+    max_ratio = float(df.select(pl.col("ratio").max()).item())
+    
+    logger.info(f"✅ Ratio bounds from epochs: min={min_ratio:.10f}, max={max_ratio:.10f}")
+    
+    return min_ratio, max_ratio
+
+
+def check_historical_distribution_ratios(
+    dist_df: pl.DataFrame, min_ratio: float, max_ratio: float
+) -> None:
+    """Validate that all ratios in historical distribution are within epoch bounds.
+
+    Args:
+        dist_df: Historical distribution DataFrame with ratio column
+        min_ratio: Minimum ratio from epoch data
+        max_ratio: Maximum ratio from epoch data
+
+    Raises:
+        AssertionError: If any ratio is outside bounds
+    """
+    # Check for ratios outside bounds
+    below_min = dist_df.filter(pl.col("ratio") < min_ratio).select(pl.len()).item()
+    above_max = dist_df.filter(pl.col("ratio") > max_ratio).select(pl.len()).item()
+    
+    assert below_min == 0, f"Found {below_min} ratios below minimum {min_ratio:.10f}"
+    assert above_max == 0, f"Found {above_max} ratios above maximum {max_ratio:.10f}"
+    
+    logger.info(
+        f"✅ All {len(dist_df)} historical distribution ratios within bounds "
+        f"[{min_ratio:.10f}, {max_ratio:.10f}]"
+    )
 
 
 def check_points_conservation(
@@ -146,12 +195,21 @@ def check_points_conservation(
     return total_distributed
 
 
-def check_final_distribution(df: pl.DataFrame, expected_total: float) -> None:
-    """Validate final points distribution.
+def check_final_distribution(
+    df: pl.DataFrame, 
+    expected_total: float,
+    total_invariant: float,
+    min_ratio: float,
+    max_ratio: float,
+) -> None:
+    """Validate final points distribution and ratio bounds.
 
     Args:
         df: Final distribution DataFrame with columns: wallet_address, points
         expected_total: Expected total points (from distribution step)
+        total_invariant: Total hwhype_invariant from destructed data
+        min_ratio: Minimum ratio from epoch data
+        max_ratio: Maximum ratio from epoch data
 
     Raises:
         AssertionError: If validation fails
@@ -177,6 +235,20 @@ def check_final_distribution(df: pl.DataFrame, expected_total: float) -> None:
         final_diff < 0.01
     ), f"Aggregation mismatch! Final: {final_total}, Distributed: {expected_total}"
     logger.info(f"✅ Final total verified: {final_total:.2f} points to {wallet_count} wallets")
+
+    # Calculate aggregated ratio and validate bounds
+    if total_invariant > 0:
+        aggregated_ratio = final_total / total_invariant
+        logger.info(f"Aggregated ratio from final distribution: {aggregated_ratio:.10f}")
+        
+        assert (
+            min_ratio <= aggregated_ratio <= max_ratio
+        ), f"Aggregated ratio {aggregated_ratio:.10f} outside bounds [{min_ratio:.10f}, {max_ratio:.10f}]"
+        logger.info(
+            f"✅ Aggregated ratio within bounds [{min_ratio:.10f}, {max_ratio:.10f}]"
+        )
+    else:
+        logger.warning("⚠️ Cannot calculate aggregated ratio: total_invariant is zero")
 
 
 def run_all_checks_from_csv(
@@ -218,12 +290,18 @@ def run_all_checks_from_csv(
 
     logger.info("\n=== Checking Ratio Calculation ===")
     check_ratio_calculation(ratio_df)
+    min_ratio, max_ratio = get_ratio_bounds(ratio_df)
+
+    logger.info("\n=== Checking Historical Distribution Ratios ===")
+    check_historical_distribution_ratios(dist_df, min_ratio, max_ratio)
 
     logger.info("\n=== Checking Points Conservation ===")
     total_distributed = check_points_conservation(dist_df, points_df)
 
     logger.info("\n=== Checking Final Distribution ===")
-    check_final_distribution(final_df, total_distributed)
+    # Calculate total invariant from destructed data
+    total_invariant = float(destructed_df.select(pl.col("hwhype_invariant").sum()).item())
+    check_final_distribution(final_df, total_distributed, total_invariant, min_ratio, max_ratio)
 
     logger.info("\n✅ All sense checks passed!")
 
@@ -243,5 +321,4 @@ def main() -> None:
 
 if __name__ == "__main__":
 
-    from hyperlend_config import DECIMAL_PRECISION, OUTPUT_DIR
     main()
