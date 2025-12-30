@@ -149,16 +149,25 @@ total_distributed = check_points_conservation(dist_collected, points_collected)
 # calculate distribution
 final_df = dist_df.group_by("wallet_address").agg(
     pl.col("points").sum().cast(pl.Decimal(None, DECIMAL_PRECISION)).alias("points"),
-    pl.col("hwhype_invariant").sum().cast(pl.Decimal(None, DECIMAL_PRECISION)).alias("hwhype_invariant")
+    pl.col("hwhype_invariant")
+    .sum()
+    .cast(pl.Decimal(None, DECIMAL_PRECISION))
+    .alias("hwhype_invariant"),
 )
 final_df.collect().write_csv(f"{OUTPUT_DIR}/7_distribution.csv")
 
 # Sense check: Validate final distribution
 final_collected = final_df.collect()
-total_invariant = float(destructed_collected.select(pl.col("hwhype_invariant").sum()).item())
-check_final_distribution(final_collected, total_distributed, total_invariant, min_ratio, max_ratio)
+total_invariant = float(
+    destructed_collected.select(pl.col("hwhype_invariant").sum()).item()
+)
+check_final_distribution(
+    final_collected, total_distributed, total_invariant, min_ratio, max_ratio
+)
 
-final_collected.sort(["points", "hwhype_invariant"], descending=[True, True]).write_csv(f"export/hyperlend_points.csv")
+final_collected.sort(["points", "hwhype_invariant"], descending=[True, True]).write_csv(
+    f"export/hyperlend_points.csv"
+)
 
 # from hyperlend_test import test
 # logger.debug("TESTING...")

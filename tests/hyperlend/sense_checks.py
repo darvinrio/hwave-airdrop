@@ -44,9 +44,7 @@ def check_points_data_integrity(df: pl.DataFrame) -> None:
     logger.info("✅ No overlapping epochs detected")
 
 
-def check_blacklist_filter_results(
-    pre_df: pl.DataFrame, post_df: pl.DataFrame
-) -> None:
+def check_blacklist_filter_results(pre_df: pl.DataFrame, post_df: pl.DataFrame) -> None:
     """Validate blacklist filtering results.
 
     Args:
@@ -77,10 +75,12 @@ def check_destructed_data(df: pl.DataFrame) -> None:
     logger.info(f"✅ Destructed data: {len(df)} rows")
 
     # Check for negative invariants
-    negative_invariants = df.filter(pl.col("hwhype_invariant") < 0).select(pl.len()).item()
-    assert (
-        negative_invariants == 0
-    ), f"Found {negative_invariants} negative invariant values!"
+    negative_invariants = (
+        df.filter(pl.col("hwhype_invariant") < 0).select(pl.len()).item()
+    )
+    assert negative_invariants == 0, (
+        f"Found {negative_invariants} negative invariant values!"
+    )
     logger.info("✅ No negative invariants detected")
 
 
@@ -99,7 +99,15 @@ def check_ratio_calculation(df: pl.DataFrame, max_ratio: float = 1000000) -> Non
 
     # Check for null or infinite ratios
     null_ratio_count = df.filter(pl.col("ratio").is_null()).select(pl.len()).item()
-    inf_ratio_count = df.filter(pl.col("ratio").ge(pl.lit(max_ratio).cast(pl.Decimal(None, DECIMAL_PRECISION)))).select(pl.len()).item()
+    inf_ratio_count = (
+        df.filter(
+            pl.col("ratio").ge(
+                pl.lit(max_ratio).cast(pl.Decimal(None, DECIMAL_PRECISION))
+            )
+        )
+        .select(pl.len())
+        .item()
+    )
     assert null_ratio_count == 0, f"Found {null_ratio_count} null ratios"
     assert inf_ratio_count == 0, f"Found {inf_ratio_count} infinite ratios"
     logger.info("✅ No null or infinite ratios")
@@ -114,7 +122,9 @@ def check_ratio_calculation(df: pl.DataFrame, max_ratio: float = 1000000) -> Non
         df.filter(pl.col("hwhype_invariant") == 0).select(pl.len()).item()
     )
     if epochs_with_zero_invariant > 0:
-        logger.warning(f"⚠️ Found {epochs_with_zero_invariant} epochs with zero invariant")
+        logger.warning(
+            f"⚠️ Found {epochs_with_zero_invariant} epochs with zero invariant"
+        )
 
 
 def get_ratio_bounds(df: pl.DataFrame) -> tuple[float, float]:
@@ -130,12 +140,14 @@ def get_ratio_bounds(df: pl.DataFrame) -> tuple[float, float]:
         AssertionError: If DataFrame is empty
     """
     assert len(df) > 0, "Cannot calculate ratio bounds from empty DataFrame"
-    
+
     min_ratio = float(df.select(pl.col("ratio").min()).item())
     max_ratio = float(df.select(pl.col("ratio").max()).item())
-    
-    logger.info(f"✅ Ratio bounds from epochs: min={min_ratio:.10f}, max={max_ratio:.10f}")
-    
+
+    logger.info(
+        f"✅ Ratio bounds from epochs: min={min_ratio:.10f}, max={max_ratio:.10f}"
+    )
+
     return min_ratio, max_ratio
 
 
@@ -155,10 +167,10 @@ def check_historical_distribution_ratios(
     # Check for ratios outside bounds
     below_min = dist_df.filter(pl.col("ratio") < min_ratio).select(pl.len()).item()
     above_max = dist_df.filter(pl.col("ratio") > max_ratio).select(pl.len()).item()
-    
+
     assert below_min == 0, f"Found {below_min} ratios below minimum {min_ratio:.10f}"
     assert above_max == 0, f"Found {above_max} ratios above maximum {max_ratio:.10f}"
-    
+
     logger.info(
         f"✅ All {len(dist_df)} historical distribution ratios within bounds "
         f"[{min_ratio:.10f}, {max_ratio:.10f}]"
@@ -184,11 +196,13 @@ def check_points_conservation(
     total_distributed = float(dist_df.select(pl.col("points").sum()).item())
     total_available = float(points_df.select(pl.col("totalPoints").sum()).item())
     points_diff = abs(total_distributed - total_available)
-    points_diff_pct = (points_diff / total_available) * 100 if total_available > 0 else 0
+    points_diff_pct = (
+        (points_diff / total_available) * 100 if total_available > 0 else 0
+    )
 
-    assert (
-        points_diff_pct < tolerance_pct
-    ), f"Points conservation failed! Distributed: {total_distributed}, Available: {total_available}, Diff: {points_diff} ({points_diff_pct:.4f}%)"
+    assert points_diff_pct < tolerance_pct, (
+        f"Points conservation failed! Distributed: {total_distributed}, Available: {total_available}, Diff: {points_diff} ({points_diff_pct:.4f}%)"
+    )
     logger.info(
         f"✅ Points conservation verified: {total_distributed:.2f} distributed vs {total_available:.2f} available (diff: {points_diff_pct:.6f}%)"
     )
@@ -196,7 +210,7 @@ def check_points_conservation(
 
 
 def check_final_distribution(
-    df: pl.DataFrame, 
+    df: pl.DataFrame,
     expected_total: float,
     total_invariant: float,
     min_ratio: float,
@@ -216,34 +230,38 @@ def check_final_distribution(
     """
     wallet_count = len(df)
     unique_wallet_count = df.select(pl.col("wallet_address").n_unique()).item()
-    assert (
-        wallet_count == unique_wallet_count
-    ), f"Found duplicates! Total: {wallet_count}, Unique: {unique_wallet_count}"
+    assert wallet_count == unique_wallet_count, (
+        f"Found duplicates! Total: {wallet_count}, Unique: {unique_wallet_count}"
+    )
     logger.info(f"✅ Final distribution: {wallet_count} unique wallets")
 
     # Check for negative points
     negative_points_count = df.filter(pl.col("points") < 0).select(pl.len()).item()
-    assert (
-        negative_points_count == 0
-    ), f"Found {negative_points_count} wallets with negative points"
+    assert negative_points_count == 0, (
+        f"Found {negative_points_count} wallets with negative points"
+    )
     logger.info("✅ All wallet points are non-negative")
 
     # Verify total matches
     final_total = float(df.select(pl.col("points").sum()).item())
     final_diff = abs(final_total - expected_total)
-    assert (
-        final_diff < 0.01
-    ), f"Aggregation mismatch! Final: {final_total}, Distributed: {expected_total}"
-    logger.info(f"✅ Final total verified: {final_total:.2f} points to {wallet_count} wallets")
+    assert final_diff < 0.01, (
+        f"Aggregation mismatch! Final: {final_total}, Distributed: {expected_total}"
+    )
+    logger.info(
+        f"✅ Final total verified: {final_total:.2f} points to {wallet_count} wallets"
+    )
 
     # Calculate aggregated ratio and validate bounds
     if total_invariant > 0:
         aggregated_ratio = final_total / total_invariant
-        logger.info(f"Aggregated ratio from final distribution: {aggregated_ratio:.10f}")
-        
-        assert (
-            min_ratio <= aggregated_ratio <= max_ratio
-        ), f"Aggregated ratio {aggregated_ratio:.10f} outside bounds [{min_ratio:.10f}, {max_ratio:.10f}]"
+        logger.info(
+            f"Aggregated ratio from final distribution: {aggregated_ratio:.10f}"
+        )
+
+        assert min_ratio <= aggregated_ratio <= max_ratio, (
+            f"Aggregated ratio {aggregated_ratio:.10f} outside bounds [{min_ratio:.10f}, {max_ratio:.10f}]"
+        )
         logger.info(
             f"✅ Aggregated ratio within bounds [{min_ratio:.10f}, {max_ratio:.10f}]"
         )
@@ -300,10 +318,15 @@ def run_all_checks_from_csv(
 
     logger.info("\n=== Checking Final Distribution ===")
     # Calculate total invariant from destructed data
-    total_invariant = float(destructed_df.select(pl.col("hwhype_invariant").sum()).item())
-    check_final_distribution(final_df, total_distributed, total_invariant, min_ratio, max_ratio)
+    total_invariant = float(
+        destructed_df.select(pl.col("hwhype_invariant").sum()).item()
+    )
+    check_final_distribution(
+        final_df, total_distributed, total_invariant, min_ratio, max_ratio
+    )
 
     logger.info("\n✅ All sense checks passed!")
+
 
 def main() -> None:
     """Run all sense checks on CSV files in the output directory."""
@@ -320,5 +343,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-
     main()
