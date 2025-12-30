@@ -1,10 +1,11 @@
+from utils.millify import fmt_number
 import polars as pl
 import seaborn as sns
 import matplotlib.pyplot as plt
 import numpy as np
 from loguru import logger
 
-WALLET_ADDRESS = "0x2a87500c79121991Fd162258A4532538D7f6f29b"
+WALLET_ADDRESS = "0x30F8b1ECA85868A9b6a31AEA518Dd748b2F6C5A9"
 
 # Load and prepare data
 hist_df = pl.scan_csv("output/hyperlend/6_distribution_historical.csv").filter(
@@ -132,8 +133,11 @@ plt.suptitle(
     fontsize=14,
     fontweight="bold",
 )
+wallet_invariant = fmt_number(wallet_total.select("total_invariant").collect().item())
+wallet_points = fmt_number(wallet_total.select("total_points").collect().item())
+
 plt.title(
-    "Wallet Address: 0x2a87500c79121991Fd162258A4532538D7f6f29b",
+    f"Wallet Address: {WALLET_ADDRESS}\nhwHYPE Invariant: {wallet_invariant}\nHyperLend Points: {wallet_points}",
     fontsize=10,
     fontweight="bold",
 )
