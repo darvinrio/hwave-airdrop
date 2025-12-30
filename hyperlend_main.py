@@ -7,13 +7,20 @@ import polars as pl
 from cache.proxy import get_lazy_account_endpoint_data
 from calc.filter import filter_blacklisted_addresses_lazy
 from cache.proxy import get_hyperlend_points_data
+from tests.hyperlend.sense_checks import (
+    check_blacklist_filter_results,
+    check_destructed_data,
+    check_final_distribution,
+    check_points_conservation,
+    check_points_data_integrity,
+    check_ratio_calculation
+)
 from hyperlend_config import (
     CACHE_DIR,
     REFRESH,
     ENABLE_DEBUG,
     HWHYPE_VAULT_ADDRESS,
 )
-
 
 logger.remove()
 if ENABLE_DEBUG:
@@ -42,6 +49,9 @@ points_df: pl.LazyFrame = get_hyperlend_points_data(
 points_df = points_df.with_columns(pl.col("start").rank().alias("epoch"))
 points_df.collect().write_csv(f"{OUTPUT_DIR}/1_points.csv")
 
+# Sense check: Validate points data
+points_collected = points_df.collect()
+check_points_data_integrity(points_collected)
 
 # get hwhype historical data
 hwhype_df = get_lazy_account_endpoint_data(
@@ -53,6 +63,9 @@ hwhype_df.collect().write_csv(f"{OUTPUT_DIR}/2a_pre_filter_hwhype.csv")
 post_bl_hwhype_df = filter_blacklisted_addresses_lazy(hwhype_df)
 post_bl_hwhype_df.collect().write_csv(f"{OUTPUT_DIR}/2_latest.csv")
 
+# Sense check: Validate blacklist filter results
+check_blacklist_filter_results(hwhype_df.collect(), post_bl_hwhype_df.collect())
+
 # destruct df
 logger.info("Destructing points...")
 destructed_df = destruct_points_lazy(
@@ -62,6 +75,10 @@ destructed_df = destruct_points_lazy(
     filter_zero_points=True,
 )
 destructed_df.collect().write_csv(f"{OUTPUT_DIR}/3_destructed.csv")
+
+# Sense check: Validate destructed data
+destructed_collected = destructed_df.collect()
+check_destructed_data(destructed_collected)
 
 # add epoch to post_bl_hwhype_df
 epoch_hwhype_df = destructed_df.join_where(
@@ -96,6 +113,10 @@ ratio_df = (
 )
 ratio_df.collect().write_csv(f"{OUTPUT_DIR}/5_ratio.csv")
 
+# Sense check: Validate ratio calculation
+ratio_collected = ratio_df.collect()
+check_ratio_calculation(ratio_collected)
+
 # calculate historical distribution
 dist_df = epoch_hwhype_df.join(
     ratio_df.select("epoch", "ratio"),
@@ -108,16 +129,27 @@ dist_df = epoch_hwhype_df.join(
 dist_df.collect().write_csv(f"{OUTPUT_DIR}/6_distribution_historical.csv")
 # dist_df.filter(pl.col("wallet_address") == "0xFee2D4498085581DDE097b9924E4E3544682D767").collect().write_csv(f"{OUTPUT_DIR}/6_distribution_test.csv")
 
-logger.info(f"Points DataFrame:\n{points_df.collect()}")
+# Sense check: Verify points conservation
+dist_collected = dist_df.collect()
+total_distributed = check_points_conservation(dist_collected, points_collected)
+
+# logger.info(f"Points DataFrame:\n{points_df.collect()}")
 # logger.info(f"Epoch hwHYPE DataFrame:\n{epoch_hwhype_df.collect()}")
 # logger.info(f"Ratio DataFrame:\n{ratio_df.collect()}")
-logger.info(f"Distribution DataFrame:\n{dist_df.collect()}")
+# logger.info(f"Distribution DataFrame:\n{dist_df.collect()}")
 
 # calculate distribution
 final_df = dist_df.group_by("wallet_address").agg(
     pl.col("points").sum().cast(pl.Decimal(None, DECIMAL_PRECISION)).alias("points")
 )
 final_df.collect().write_csv(f"{OUTPUT_DIR}/7_distribution.csv")
+
+# Sense check: Validate final distribution
+final_collected = final_df.collect()
+check_final_distribution(final_collected, total_distributed)
+
+final_collected.sort("points", descending=True).write_csv(f"export/hyperlend_points.csv")
+
 
 # from hyperlend_test import test
 # logger.debug("TESTING...")
