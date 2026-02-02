@@ -1,3 +1,5 @@
+from hyperlend_config import HYPERLEND_S2_SNAPSHOT_DATE_END,HYPERLEND_S2_SNAPSHOT_DATE_START
+from hyperlend_config import S2_POINTS
 from hyperlend_config import DECIMAL_PRECISION
 from hyperlend_config import OUTPUT_DIR
 from calc.destruct import destruct_points_lazy
@@ -37,16 +39,14 @@ if REFRESH:
 else:
     logger.warning("Using cached data...")
 
-# get hyperlend points
-points_df: pl.LazyFrame = get_hyperlend_points_data(
-    [HWHYPE_VAULT_ADDRESS], refresh=False
-).drop(
-    "address",
-    "referralPoints",
-    "rank",
-    "lastTimestamp",
-    "tvl_in_usd",
-)
+# set hyperlend points for s2 into a single epoch
+points_df: pl.LazyFrame = pl.DataFrame(
+    {
+        "start": [HYPERLEND_S2_SNAPSHOT_DATE_START],
+        "end": [HYPERLEND_S2_SNAPSHOT_DATE_END],
+        "totalPoints": [S2_POINTS],
+    }
+).lazy()
 # add epoch index to points_df
 points_df = points_df.with_columns(pl.col("start").rank().alias("epoch"))
 points_df.collect().write_csv(f"{OUTPUT_DIR}/1_points.csv")

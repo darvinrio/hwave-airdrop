@@ -110,6 +110,6 @@ def filter_zero_point_protocols(
         logger.info("Filtered points are summing to 0.")
 
     logger.info(
-        f"Filtered out {df.collect().height - filtered_df.collect().height} zero point protocols."
+        f"Filtered out {df.collect().height - filtered_df.collect().height} zero point protocol entries."
     )
     return filtered_df

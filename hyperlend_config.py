@@ -33,8 +33,22 @@ DECIMAL_PRECISION = 10
 decimal precision for the token distribution calculations
 """
 
-HYPERLEND_SNAPSHOT_DATE_END = "2025-10-23 00:00:00"
+HYPERLEND_S2_SNAPSHOT_DATE_START = "2025-10-22 12:00:00"
 """
-end date for the hyperlend bonus snapshot period
-set to Oct 22, 2025
+start date for the hyperlend S2 snapshot period
+set to Oct 22, 2025, 12 PM
+(block 17162722)
+"""
+
+HYPERLEND_S2_SNAPSHOT_DATE_END = "2026-01-19 20:00:00"
+"""
+end date for the hyperlend S2 snapshot period
+set to Jan 19, 2026, 8 PM 
+(block 25000000 - which is at 5:33 PM)
+"""
+
+S2_POINTS = 418787.316
+"""
+Hyperlend S2 points
+no epoch breakdown
 """
