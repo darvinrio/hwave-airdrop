@@ -4,6 +4,7 @@ This module provides validation functions that can be used both during
 pipeline execution and independently on saved CSV files.
 """
 
+from utils.millify import fmt_number
 import polars as pl
 from loguru import logger
 import sys
@@ -253,6 +254,7 @@ def check_final_distribution(
     )
 
     # Calculate aggregated ratio and validate bounds
+    logger.debug(f"total_invariant: {fmt_number(total_invariant)}")
     if total_invariant > 0:
         aggregated_ratio = final_total / total_invariant
         logger.info(
