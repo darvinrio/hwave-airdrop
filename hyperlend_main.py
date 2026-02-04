@@ -159,7 +159,9 @@ final_df.collect().write_csv(f"{OUTPUT_DIR}/7_distribution.csv")
 # Sense check: Validate final distribution
 final_collected = final_df.collect()
 total_invariant = float(
-    destructed_collected.select(pl.col("hwhype_invariant").sum()).item()
+    destructed_collected.filter(
+        pl.col("date").ge(HYPERLEND_S2_SNAPSHOT_DATE_START) & pl.col("date").le(HYPERLEND_S2_SNAPSHOT_DATE_END)
+    ).select(pl.col("hwhype_invariant").sum()).item()
 )
 check_final_distribution(
     final_collected, total_distributed, total_invariant, min_ratio, max_ratio

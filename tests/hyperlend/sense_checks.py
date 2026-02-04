@@ -216,6 +216,7 @@ def check_final_distribution(
     total_invariant: float,
     min_ratio: float,
     max_ratio: float,
+    ratio_tolerance: float = 1e-10,
 ) -> None:
     """Validate final points distribution and ratio bounds.
 
@@ -225,6 +226,7 @@ def check_final_distribution(
         total_invariant: Total hwhype_invariant from destructed data
         min_ratio: Minimum ratio from epoch data
         max_ratio: Maximum ratio from epoch data
+        ratio_tolerance: Tolerance for floating-point comparison in ratio bounds (default: 1e-10)
 
     Raises:
         AssertionError: If validation fails
@@ -261,8 +263,10 @@ def check_final_distribution(
             f"Aggregated ratio from final distribution: {aggregated_ratio:.10f}"
         )
 
-        assert min_ratio <= aggregated_ratio <= max_ratio, (
-            f"Aggregated ratio {aggregated_ratio:.10f} outside bounds [{min_ratio:.10f}, {max_ratio:.10f}]"
+        # Use tolerance for floating-point comparison
+        assert (min_ratio - ratio_tolerance) <= aggregated_ratio <= (max_ratio + ratio_tolerance), (
+            f"Aggregated ratio {aggregated_ratio:.10f} outside bounds "
+            f"[{min_ratio:.10f}, {max_ratio:.10f}] (tolerance: {ratio_tolerance})"
         )
         logger.info(
             f"✅ Aggregated ratio within bounds [{min_ratio:.10f}, {max_ratio:.10f}]"
