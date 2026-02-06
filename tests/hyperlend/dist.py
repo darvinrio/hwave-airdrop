@@ -11,7 +11,7 @@ def test_dist_points_sum(hist_dist_df_path, dist_df_path, points_df_path):
     dist_points_sum = dist_df.select("points").sum().collect().item()
     hist_dist_points_sum = hist_dist_df.select("points").sum().collect().item()
     points_sum = points_df.select("totalPoints").sum().collect().item()
-    points_total_sum = points_df.select("rewards").head(1).collect().item()
+    points_total_sum = points_df.select("totalPoints").head(1).collect().item()
     threshold = 0.1
     diff1 = abs(dist_points_sum - points_sum)
     diff2 = abs(dist_points_sum - points_total_sum)

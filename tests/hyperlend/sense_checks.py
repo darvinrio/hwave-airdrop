@@ -4,6 +4,8 @@ This module provides validation functions that can be used both during
 pipeline execution and independently on saved CSV files.
 """
 
+from hyperlend_config import HYPERLEND_S2_SNAPSHOT_DATE_END
+from hyperlend_config import HYPERLEND_S2_SNAPSHOT_DATE_START
 from utils.millify import fmt_number
 import polars as pl
 from loguru import logger
@@ -325,7 +327,7 @@ def run_all_checks_from_csv(
     logger.info("\n=== Checking Final Distribution ===")
     # Calculate total invariant from destructed data
     total_invariant = float(
-        destructed_df.select(pl.col("hwhype_invariant").sum()).item()
+        destructed_df.filter(pl.col("date").ge(HYPERLEND_S2_SNAPSHOT_DATE_START) & pl.col("date").le(HYPERLEND_S2_SNAPSHOT_DATE_END)).select(pl.col("hwhype_invariant").sum()).item()
     )
     check_final_distribution(
         final_df, total_distributed, total_invariant, min_ratio, max_ratio
