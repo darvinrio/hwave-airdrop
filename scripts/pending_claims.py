@@ -1,8 +1,10 @@
+from decimal import Decimal
 import polars as pl
 from loguru import logger
 
 from cache.proxy import get_dune_hwave_claims
 from utils.checksum import safe_checksum_address
+from utils.millify import fmt_number
 
 # export PYTHONPATH=$PYTHONPATH:$(pwd)
 
@@ -57,10 +59,19 @@ logger.info(
 )
 logger.info(f"sample airdrop records: {airdrop_df.head(3)}")
 
-pending_df = airdrop_df.join(agg_claims_df, on="account", how="left").with_columns(
-    (pl.col("total_hwave_wei") - pl.col("total_claimed_amount").fill_null(0)).alias(
-        "pending_claim_amount"
+pending_df = (
+    airdrop_df.join(agg_claims_df, on="account", how="left")
+    .with_columns(
+        (pl.col("total_hwave_wei") - pl.col("total_claimed_amount").fill_null(0)).alias(
+            "pending_claim_amount"
+        )
     )
+    .with_columns(
+        (pl.col("pending_claim_amount") / pl.lit(Decimal(1e18))).alias(
+            "pending_claim_amount_hwave"
+        )
+    )
+    .sort(pl.col("pending_claim_amount"), descending=True)
 )
 # check number of accounts matches airdrop_df and pending df is subset of airdrop_df
 assert len(pending_df) == len(airdrop_df), (
@@ -72,4 +83,21 @@ assert pending_df.join(airdrop_df, on="account", how="inner").shape[0] == len(
 logger.info(f"Calculated pending claim amounts, total {len(pending_df)} accounts")
 logger.info(f"sample pending claim records: {pending_df.head(3)}")
 
-pending_df.write_csv("export/pending_claims.csv")
+pending_df.filter(pl.col("pending_claim_amount").gt(0)).write_csv("export/pending_claims.csv")
+
+# summarize pending stats
+total_pending_amount = pending_df.select(pl.col("pending_claim_amount").sum()).item()
+num_pending_accounts = pending_df.filter(pl.col("pending_claim_amount") > 0).shape[0]
+total_pending_amount_hwave = total_pending_amount / Decimal(1e18)
+logger.info(f"Total pending claim amount (wei): {total_pending_amount}")
+logger.info(
+    f"Total pending claim amount (HWAVE): {fmt_number(total_pending_amount_hwave)}({total_pending_amount_hwave})"
+)
+logger.info(f"Number of accounts with pending claims: {num_pending_accounts}")
+logger.info(
+    f"Percentage of accounts with pending claims: {num_pending_accounts / len(pending_df) * 100:.2f}%"
+)
+logger.info(
+    f"Average pending claim amount per account (HWAVE): {fmt_number(total_pending_amount_hwave / num_pending_accounts)}"
+)
+logger.info(f"Top 10 claims by pending amount: {pending_df.head(5)}")
