@@ -38,7 +38,7 @@ def analyze_overlap():
     backup_df = pl.read_csv(backup_csv, infer_schema_length=0)
     hwhlp_df = pl.read_csv(hwhlp_csv, infer_schema_length=0)
 
-    print(f"\nData loaded:")
+    print("\nData loaded:")
     print(f"  Current CSV: {current_df.height:,} rows")
     print(f"  Backup CSV:  {backup_df.height:,} rows")
     print(f"  HWHLP CSV:   {hwhlp_df.height:,} rows")
@@ -82,7 +82,7 @@ def analyze_overlap():
 
     wave_diff_addresses = set(addresses_with_wave_diffs.to_series().to_list())
 
-    print(f"\n📊 WAVE DIFFERENCES ANALYSIS:")
+    print("\n📊 WAVE DIFFERENCES ANALYSIS:")
     print(f"  Addresses with wave differences: {len(wave_diff_addresses):,}")
 
     # Check sub_protocol_id values in hwhlp data
@@ -91,7 +91,7 @@ def analyze_overlap():
         .agg(pl.count())
         .sort("count", descending=True)
     )
-    print(f"\n📊 SUB_PROTOCOL_ID DISTRIBUTION:")
+    print("\n📊 SUB_PROTOCOL_ID DISTRIBUTION:")
     for row in sub_protocol_counts.to_dicts():
         print(f"  {row['sub_protocol_id']}: {row['count']:,} addresses")
 
@@ -101,13 +101,13 @@ def analyze_overlap():
         earn_addresses_df.select("wallet_address").to_series().to_list()
     )
 
-    print(f"\n📊 EARN PROTOCOL ANALYSIS:")
+    print("\n📊 EARN PROTOCOL ANALYSIS:")
     print(f"  Addresses with sub_protocol_id = 'earn': {len(earn_addresses):,}")
 
     # Find overlap
     overlap_addresses = wave_diff_addresses & earn_addresses
 
-    print(f"\n🎯 OVERLAP ANALYSIS:")
+    print("\n🎯 OVERLAP ANALYSIS:")
     print(f"  Wave differences addresses: {len(wave_diff_addresses):,}")
     print(f"  Earn protocol addresses:    {len(earn_addresses):,}")
     print(f"  Overlap:                    {len(overlap_addresses):,}")
@@ -124,7 +124,7 @@ def analyze_overlap():
 
     # Show overlapping addresses
     if overlap_addresses:
-        print(f"\n🔍 OVERLAPPING ADDRESSES:")
+        print("\n🔍 OVERLAPPING ADDRESSES:")
         overlap_list = list(overlap_addresses)
         for i, addr in enumerate(overlap_list):
             if i >= 10:  # Limit to first 10
@@ -134,7 +134,7 @@ def analyze_overlap():
 
         # Get detailed info for overlapping addresses
         if len(overlap_list) <= 10:
-            print(f"\n📋 DETAILED INFO FOR OVERLAPPING ADDRESSES:")
+            print("\n📋 DETAILED INFO FOR OVERLAPPING ADDRESSES:")
             for addr in overlap_list:
                 # Get wave differences
                 addr_wave_data = merged.filter(
@@ -175,17 +175,17 @@ def analyze_overlap():
                 balance_str = addr_earn_data.get("latest_balance", "")
                 print(f"    Latest balance: {balance_str}")
     else:
-        print(f"\n✅ NO OVERLAP FOUND")
+        print("\n✅ NO OVERLAP FOUND")
         print(
             f"  None of the {len(wave_diff_addresses)} addresses with wave differences"
         )
-        print(f"  have sub_protocol_id = 'earn' in the HWHLP data.")
+        print("  have sub_protocol_id = 'earn' in the HWHLP data.")
 
     # Additional analysis: Check if wave diff addresses appear in hwhlp data at all
     hwhlp_all_addresses = set(hwhlp_df.select("wallet_address").to_series().to_list())
     wave_diff_in_hwhlp = wave_diff_addresses & hwhlp_all_addresses
 
-    print(f"\n📊 ADDITIONAL ANALYSIS:")
+    print("\n📊 ADDITIONAL ANALYSIS:")
     print(f"  Wave diff addresses in HWHLP data: {len(wave_diff_in_hwhlp):,}")
 
     if len(wave_diff_in_hwhlp) > 0:
@@ -200,7 +200,7 @@ def analyze_overlap():
             .sort("count", descending=True)
         )
 
-        print(f"  Sub-protocol distribution for wave diff addresses:")
+        print("  Sub-protocol distribution for wave diff addresses:")
         for row in sub_protocol_dist.to_dicts():
             print(f"    {row['sub_protocol_id']}: {row['count']:,} addresses")
 

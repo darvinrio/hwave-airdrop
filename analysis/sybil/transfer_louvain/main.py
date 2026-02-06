@@ -14,8 +14,6 @@ from analysis.sybil.transfer_louvain.graph.vis import visualize_with_pyvis
 from analysis.sybil.transfer_louvain.graph.vis import print_community_summary
 from analysis.sybil.transfer_louvain.ignore_list import ignore_contract_list
 
-import json
-
 
 dist_df = pl.read_csv(
     "export/final_distributed_summary.csv", infer_schema_length=0

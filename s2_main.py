@@ -1,6 +1,5 @@
 from calc.hwusd_eligible import get_hwusd_eligible
 import sys
-from weakref import ref
 from loguru import logger
 import polars as pl
 

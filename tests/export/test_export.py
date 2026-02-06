@@ -13,7 +13,6 @@ This ensures consistency between the two number implementations used in main.py.
 """
 
 import json
-import os
 import sys
 from pathlib import Path
 

@@ -3,7 +3,6 @@ import hashlib
 import json
 from pathlib import Path
 import polars as pl
-from typing import List, Tuple
 
 
 def hash_leaf(wallet_address: str, wei_value: int) -> str:

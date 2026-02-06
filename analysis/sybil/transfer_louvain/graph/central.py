@@ -1,7 +1,6 @@
 from typing import List
 from networkx import DiGraph
 import polars as pl
-import networkx as nx
 
 
 def export_central_nodes_csv(
@@ -101,7 +100,7 @@ def export_central_nodes_csv(
     df_top.write_csv(output_file)
 
     print(f"\nCentral nodes analysis exported to: {output_file}")
-    print(f"Top nodes by distribution connections:")
+    print("Top nodes by distribution connections:")
     print(
         df_top.select(
             [

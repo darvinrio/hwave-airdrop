@@ -204,7 +204,6 @@ def load_sentio_api_sources():
     """
     Load data from Sentio API endpoints and save to CSV cache.
     """
-    import os
 
     _api_key = os.getenv("SENTIO_API_KEY")
     if _api_key is None:
