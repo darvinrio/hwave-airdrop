@@ -85,7 +85,9 @@ assert pending_df.join(airdrop_df, on="account", how="inner").shape[0] == len(
 logger.info(f"Calculated pending claim amounts, total {len(pending_df)} accounts")
 logger.info(f"sample pending claim records: {pending_df.head(3)}")
 
-pending_df.filter(pl.col("pending_claim_amount").gt(0)).write_csv("export/pending_claims.csv")
+pending_df.filter(pl.col("pending_claim_amount").gt(0)).write_csv(
+    "export/pending_claims.csv"
+)
 
 # summarize pending stats
 total_pending_amount = pending_df.select(pl.col("pending_claim_amount").sum()).item()
@@ -106,8 +108,15 @@ logger.info(f"Top 10 claims by pending amount: {pending_df.head(5)}")
 
 # price analysis
 price_df = pending_df.with_columns(
-    (pl.col("pending_claim_amount_hwave") * pl.lit(0.0003)).alias("pending_claim_amount_usd"),
-).with_columns(pl.col("pending_claim_amount_usd").log10().round(1).alias("pending_claim_amount_usd_log10_rounded"))
+    (pl.col("pending_claim_amount_hwave") * pl.lit(0.0003)).alias(
+        "pending_claim_amount_usd"
+    ),
+).with_columns(
+    pl.col("pending_claim_amount_usd")
+    .log10()
+    .round(1)
+    .alias("pending_claim_amount_usd_log10_rounded")
+)
 price_agg_df = price_df.group_by("pending_claim_amount_usd_log10_rounded").agg(
     pl.col("account").count().alias("num_accounts"),
     pl.col("pending_claim_amount_hwave").sum().alias("total_pending_hwave"),
@@ -120,8 +129,18 @@ price_agg_df.write_csv("output/unclaimed/pending_claims_price_analysis.csv")
 logger.info("Creating histogram and CDF plots")
 
 # Get data sorted by log10 price
-x_data = price_agg_df.sort("pending_claim_amount_usd_log10_rounded").select("pending_claim_amount_usd_log10_rounded").to_series().to_numpy()
-y_data = price_agg_df.sort("pending_claim_amount_usd_log10_rounded").select("num_accounts").to_series().to_numpy()
+x_data = (
+    price_agg_df.sort("pending_claim_amount_usd_log10_rounded")
+    .select("pending_claim_amount_usd_log10_rounded")
+    .to_series()
+    .to_numpy()
+)
+y_data = (
+    price_agg_df.sort("pending_claim_amount_usd_log10_rounded")
+    .select("num_accounts")
+    .to_series()
+    .to_numpy()
+)
 
 # Calculate accounts below log10 = 0 (i.e., < $1 USD)
 accounts_below_0 = y_data[x_data < 0].sum() if any(x_data < 0) else 0
@@ -132,37 +151,48 @@ pct_below_0 = (accounts_below_0 / total_accounts * 100) if total_accounts > 0 el
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 5))
 
 # Histogram
-ax1.bar(x_data, y_data, width=0.08, alpha=0.7, edgecolor='black')
-ax1.axvline(x=0, color='red', linestyle='--', linewidth=2, label=f'log10=0 ($1)')
-ax1.set_xlabel('Pending Claim Amount USD (log10)')
-ax1.set_ylabel('Number of Accounts')
-ax1.set_title('Distribution of Pending Claims (Histogram)')
+ax1.bar(x_data, y_data, width=0.08, alpha=0.7, edgecolor="black")
+ax1.axvline(x=0, color="red", linestyle="--", linewidth=2, label="log10=0 ($1)")
+ax1.set_xlabel("Pending Claim Amount USD (log10)")
+ax1.set_ylabel("Number of Accounts")
+ax1.set_title("Distribution of Pending Claims (Histogram)")
 ax1.grid(True, alpha=0.3)
 ax1.legend()
 # Add text annotation
-ax1.text(0.05, 0.95, f'Accounts < $1: {int(accounts_below_0):,} ({pct_below_0:.1f}%)', 
-         transform=ax1.transAxes, fontsize=10, verticalalignment='top',
-         bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.5))
+ax1.text(
+    0.05,
+    0.95,
+    f"Accounts < $1: {int(accounts_below_0):,} ({pct_below_0:.1f}%)",
+    transform=ax1.transAxes,
+    fontsize=10,
+    verticalalignment="top",
+    bbox=dict(boxstyle="round", facecolor="wheat", alpha=0.5),
+)
 
 # CDF
 cumsum = np.cumsum(y_data)
-ax2.plot(x_data, cumsum, marker='o', linewidth=2, markersize=4)
-ax2.axvline(x=0, color='red', linestyle='--', linewidth=2, label=f'log10=0 ($1)')
-ax2.set_xlabel('Pending Claim Amount USD (log10)')
-ax2.set_ylabel('Cumulative Number of Accounts')
-ax2.set_title('Cumulative Distribution Function (CDF)')
+ax2.plot(x_data, cumsum, marker="o", linewidth=2, markersize=4)
+ax2.axvline(x=0, color="red", linestyle="--", linewidth=2, label="log10=0 ($1)")
+ax2.set_xlabel("Pending Claim Amount USD (log10)")
+ax2.set_ylabel("Cumulative Number of Accounts")
+ax2.set_title("Cumulative Distribution Function (CDF)")
 ax2.grid(True, alpha=0.3)
 ax2.legend()
 # Add text annotation
 cumsum_at_0 = cumsum[x_data < 0][-1] if any(x_data < 0) else 0
-ax2.text(0.05, 0.95, f'Accounts < $1: {int(accounts_below_0):,} ({pct_below_0:.1f}%)', 
-         transform=ax2.transAxes, fontsize=10, verticalalignment='top',
-         bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.5))
+ax2.text(
+    0.05,
+    0.95,
+    f"Accounts < $1: {int(accounts_below_0):,} ({pct_below_0:.1f}%)",
+    transform=ax2.transAxes,
+    fontsize=10,
+    verticalalignment="top",
+    bbox=dict(boxstyle="round", facecolor="wheat", alpha=0.5),
+)
 
 plt.tight_layout()
-plt.savefig("output/unclaimed/pending_claims_distribution.png", dpi=300, bbox_inches='tight')
+plt.savefig(
+    "output/unclaimed/pending_claims_distribution.png", dpi=300, bbox_inches="tight"
+)
 logger.info("Saved plots to output/unclaimed/pending_claims_distribution.png")
 plt.close()
-
-
-
