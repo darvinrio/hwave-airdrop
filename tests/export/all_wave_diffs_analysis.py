@@ -152,8 +152,8 @@ def analyze_all_wave_differences():
                             point_id = point_entry.get("point_id", "unknown")
                             points_val = point_entry.get("points", "0")
                             print(f"          - {point_id}: {points_val}")
-                    except Exception as E:
-                        print(E)
+                    except Exception as e:
+                        print(f"Error parsing earn points: {e}")
                         print(f"        Raw points: {data['points']}")
         else:
             print("\n    ❌ NOT FOUND in HWHLP data")

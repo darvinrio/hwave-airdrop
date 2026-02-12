@@ -13,13 +13,16 @@ from sources.api.hyperscan_contracts_endpoint import (
 
 load_dotenv()
 _sentio_key = os.getenv("SENTIO_API_KEY")
+_dune_key = os.getenv("DUNE_API_KEY")
 if _sentio_key is None:
     raise ValueError("SENTIO_API_KEY not found in environment variables")
 _hyperlend_key = os.getenv("HYPERLEND_API_KEY")
 if _hyperlend_key is None:
     raise ValueError("HYPERLEND_API_KEY not found in environment variables")
-
+if _dune_key is None:
+    raise ValueError("DUNE_API_KEY not found in environment variables")
 SENTIO_API_KEY: str = _sentio_key
+DUNE_API_KEY: str = _dune_key
 HYPERLEND_API_KEY: str = _hyperlend_key
 
 
@@ -237,3 +240,20 @@ def get_hyperlend_points_data(
     hyperlend_df.write_csv(cache_path)
     logger.info(f"Fetched and cached HyperLend points data to {cache_path}")
     return pl.scan_csv(cache_path, schema=HyperLendPoints)
+
+
+def get_dune_hwave_claims(refresh=False, cache_dir="cache/data"):
+    os.makedirs(cache_dir, exist_ok=True)
+    cache_path = os.path.join(cache_dir, "6_dune_hwave_claims.csv")
+    if os.path.exists(cache_path) and not refresh:
+        logger.debug(f"Loading cached data from {cache_path}")
+        return pl.read_csv(cache_path, infer_schema_length=0)
+    from sources.api.dune_fetch_claims import fetch_hwave_claims
+
+    claims_df = fetch_hwave_claims(DUNE_API_KEY)
+    if claims_df.is_empty():
+        logger.warning("Dune hwave claims query return empty df, not updating data")
+        return None
+    claims_df.write_csv(cache_path)
+    logger.info(f"Fetched and cached data to {cache_path}")
+    return pl.read_csv(cache_path, infer_schema_length=0)

@@ -11,21 +11,20 @@ use-ignore-files = true
 search-path = ["."]
 # let Pyrefly try to guess your search path
 disable-search-path-heuristics = false
-# do not include any third-party packages (except those provided by an interpreter)
-site-package-path = []
+# include third-party packages from the venv
+site-package-path = [".venv/lib/python3.10/site-packages"]
 
 ###### configuring your python environment
 
 # assume we're running on linux, regardless of the actual current platform
 python-platform = "linux"
-# assume the Python version we're using is 3.13, without querying an interpreter
-python-version = "3.13"
+# assume the Python version we're using is 3.10, matching the venv
+python-version = "3.10"
 # is Pyrefly disallowed from querying for an interpreter to automatically determine your
 # `python-platform`, `python-version`, and extra entries to `site-package-path`?
 skip-interpreter-query = false
-# query the default Python interpreter on your system, if installed and `python_platform`,
-# `python-version`, or `site-package-path` are unset.
-# python-interpreter-path = null # this is commented out because there are no `null` values in TOML
+# query the venv Python interpreter to automatically determine platform, version, and packages
+python-interpreter-path = ".venv/bin/python"
 
 #### configuring your type check settings
 
