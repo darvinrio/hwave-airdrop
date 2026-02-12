@@ -1,4 +1,3 @@
-from jinja2.utils import missing
 import polars as pl
 from loguru import logger
 import datetime
@@ -11,7 +10,6 @@ from s2_config import (
     HWUSD_SNAPSHOT_DATE,
     HWUSD_SNAPSHOT_DATE_START,
     REFRESH,
-    HWUSD_THRESHOLD,
 )
 
 BALANCE_SCALING_DF = pl.DataFrame(

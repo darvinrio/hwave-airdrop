@@ -1,4 +1,7 @@
-from hyperlend_config import HYPERLEND_S2_SNAPSHOT_DATE_END, HYPERLEND_S2_SNAPSHOT_DATE_START
+from hyperlend_config import (
+    HYPERLEND_S2_SNAPSHOT_DATE_END,
+    HYPERLEND_S2_SNAPSHOT_DATE_START,
+)
 from tests.invariants.inv_maps import ONE_ONE_MAPS
 import polars as pl
 import datetime
@@ -21,7 +24,10 @@ def test_invariant_matching():
         hwhype_hist_df.with_columns(
             pl.col("date").str.to_datetime().dt.replace_time_zone(None)
         )
-        .filter((pl.col("date").le(hyperlend_snapshot_end)) & (pl.col("date").ge(hyperlend_snapshot_start)))
+        .filter(
+            (pl.col("date").le(hyperlend_snapshot_end))
+            & (pl.col("date").ge(hyperlend_snapshot_start))
+        )
         .select(
             "wallet_address",
             "protocol_id",

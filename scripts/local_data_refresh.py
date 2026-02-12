@@ -1,6 +1,5 @@
 # refresh local data in cache
 
-import polars as pl
 from hyperlend_config import CACHE_DIR
 from cache.proxy import get_lazy_account_endpoint_data
 

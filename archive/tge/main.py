@@ -1,5 +1,4 @@
 import sys
-from weakref import ref
 from loguru import logger
 import polars as pl
 

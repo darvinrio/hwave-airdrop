@@ -1,4 +1,3 @@
-from math import log
 from loguru import logger
 import polars as pl
 

@@ -1,5 +1,4 @@
 import polars as pl
-from loguru import logger
 
 from s2_config import DECIMAL_PRECISION
 

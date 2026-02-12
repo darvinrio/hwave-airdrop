@@ -266,7 +266,11 @@ def check_final_distribution(
         )
 
         # Use tolerance for floating-point comparison
-        assert (min_ratio - ratio_tolerance) <= aggregated_ratio <= (max_ratio + ratio_tolerance), (
+        assert (
+            (min_ratio - ratio_tolerance)
+            <= aggregated_ratio
+            <= (max_ratio + ratio_tolerance)
+        ), (
             f"Aggregated ratio {aggregated_ratio:.10f} outside bounds "
             f"[{min_ratio:.10f}, {max_ratio:.10f}] (tolerance: {ratio_tolerance})"
         )
@@ -327,7 +331,12 @@ def run_all_checks_from_csv(
     logger.info("\n=== Checking Final Distribution ===")
     # Calculate total invariant from destructed data
     total_invariant = float(
-        destructed_df.filter(pl.col("date").ge(HYPERLEND_S2_SNAPSHOT_DATE_START) & pl.col("date").le(HYPERLEND_S2_SNAPSHOT_DATE_END)).select(pl.col("hwhype_invariant").sum()).item()
+        destructed_df.filter(
+            pl.col("date").ge(HYPERLEND_S2_SNAPSHOT_DATE_START)
+            & pl.col("date").le(HYPERLEND_S2_SNAPSHOT_DATE_END)
+        )
+        .select(pl.col("hwhype_invariant").sum())
+        .item()
     )
     check_final_distribution(
         final_df, total_distributed, total_invariant, min_ratio, max_ratio

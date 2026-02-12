@@ -1,9 +1,6 @@
 import polars as pl
-import altair as alt
 
-from analysis.mod_chart.plots.p20count import plot_20count
 from analysis.mod_chart.plots.p2min import plot_2min
-from analysis.mod_chart.plots.p40m import plot_40m
 
 
 # export PYTHONPATH=$PYTHONPATH:$(pwd)

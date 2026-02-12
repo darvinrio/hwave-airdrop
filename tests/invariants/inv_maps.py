@@ -52,5 +52,5 @@ ONE_ONE_MAPS = [
         "src_processor": "hwhype_999",
         "src_addy": "0x0FEE6f85d29d04717797dAe639ad8395B25756c3",
         "point_col": "hwhype_invariant",
-    }
+    },
 ]
