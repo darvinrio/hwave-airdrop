@@ -1,5 +1,4 @@
 from hyperlend_config import DECIMAL_PRECISION
-from typing import Dict
 import polars as pl
 
 HyperLendPoints: pl.Schema = pl.Schema(

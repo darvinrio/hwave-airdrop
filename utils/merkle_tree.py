@@ -2,7 +2,6 @@ from decimal import Decimal
 import json
 import os
 from pathlib import Path
-from loguru import logger
 from multiproof import StandardMerkleTree
 import polars as pl
 

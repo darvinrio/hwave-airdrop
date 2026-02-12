@@ -14,7 +14,7 @@ community_count = (
     .agg(pl.count("wallet_address").alias("count"))
     .sort("count", descending=True)
 )
-logger.info(f"Community count")
+logger.info("Community count")
 logger.info(community_count)
 community_count.write_csv("analysis/community_multiplier/community_count.csv")
 
@@ -42,7 +42,7 @@ total_multiplier_df = (
     .sort("count", descending=True)
 )
 
-logger.info(f"Multiplier distribution")
+logger.info("Multiplier distribution")
 logger.info(total_multiplier_df)
 total_multiplier_df.write_csv("analysis/community_multiplier/total_multiplier_df.csv")
 

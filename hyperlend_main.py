@@ -166,7 +166,7 @@ check_final_distribution(
 )
 
 final_collected.sort(["points", "hwhype_invariant"], descending=[True, True]).write_csv(
-    f"export/hyperlend_points.csv"
+    "export/hyperlend_points.csv"
 )
 
 # from hyperlend_test import test

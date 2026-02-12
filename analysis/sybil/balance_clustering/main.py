@@ -1,11 +1,9 @@
 from loguru import logger
 import polars as pl
 from sklearn.cluster import DBSCAN
-from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
 from analysis.sybil.balance_clustering.vis import (
-    visualize_activity,
     visualize_balances,
     visualize_cluster_activity,
     visualize_cluster_activity_summary,
