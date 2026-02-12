@@ -1,4 +1,4 @@
-from typing import Dict, Tuple
+from typing import Tuple
 import polars as pl
 from loguru import logger
 

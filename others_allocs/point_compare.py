@@ -63,9 +63,7 @@ def load_and_process_data():
         pl.col("total_wave")
         .cast(pl.Decimal(None, DECIMAL_PRECISION))
         .alias("total_wave_points"),
-    ).filter(
-        pl.col("total_wave_points") > 0
-    )  # Exclude zero allocations
+    ).filter(pl.col("total_wave_points") > 0)  # Exclude zero allocations
 
     # Process Callan
     cal_cols = [
@@ -175,7 +173,7 @@ def analyze_wallet_overlap(yonas_df, callan_df, nam_df):
 
     # Summary
     summary = f"""WALLET OVERLAP SUMMARY
-Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
 
 Dataset Sizes:
 - Yonas (reference):  {len(yonas_wallets):,} wallets
@@ -291,7 +289,7 @@ def analyze_comparison_pair(diff_df, ref_name, comp_name, ref_df, comp_df):
 
     # Statistics summary
     stats = f"""DIFFERENCE STATISTICS ({comparison_type}): {ref_name.upper()} vs {comp_name.upper()}
-Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
 
 Common Wallets: {diff_df.height:,}
 
@@ -299,41 +297,41 @@ Difference Counts:"""
 
     if TOTAL_ONLY:
         stats += f"""
-- Any difference (total):    {diff_df.filter(pl.col('total_diff') != 0).height:,}
-- Threshold+ (total):        {diff_df.filter(pl.col('total_diff').abs() > THRESHOLD).height:,}
-- Major (total):             {diff_df.filter(pl.col('total_diff').abs() > MAJOR_DIFF_THRESHOLD).height:,}"""
+- Any difference (total):    {diff_df.filter(pl.col("total_diff") != 0).height:,}
+- Threshold+ (total):        {diff_df.filter(pl.col("total_diff").abs() > THRESHOLD).height:,}
+- Major (total):             {diff_df.filter(pl.col("total_diff").abs() > MAJOR_DIFF_THRESHOLD).height:,}"""
     else:
         stats += f"""
-- Any difference (defi):     {diff_df.filter(pl.col('defi_diff') != 0).height:,}
-- Any difference (total):    {diff_df.filter(pl.col('total_diff') != 0).height:,}
-- Threshold+ (defi):         {diff_df.filter(pl.col('defi_diff').abs() > THRESHOLD).height:,}
-- Threshold+ (total):        {diff_df.filter(pl.col('total_diff').abs() > THRESHOLD).height:,}
-- Major (defi):              {diff_df.filter(pl.col('defi_diff').abs() > MAJOR_DIFF_THRESHOLD).height:,}
-- Major (total):             {diff_df.filter(pl.col('total_diff').abs() > MAJOR_DIFF_THRESHOLD).height:,}"""
+- Any difference (defi):     {diff_df.filter(pl.col("defi_diff") != 0).height:,}
+- Any difference (total):    {diff_df.filter(pl.col("total_diff") != 0).height:,}
+- Threshold+ (defi):         {diff_df.filter(pl.col("defi_diff").abs() > THRESHOLD).height:,}
+- Threshold+ (total):        {diff_df.filter(pl.col("total_diff").abs() > THRESHOLD).height:,}
+- Major (defi):              {diff_df.filter(pl.col("defi_diff").abs() > MAJOR_DIFF_THRESHOLD).height:,}
+- Major (total):             {diff_df.filter(pl.col("total_diff").abs() > MAJOR_DIFF_THRESHOLD).height:,}"""
 
-    stats += f"""
+    stats += """
 
 Aggregate Differences:"""
 
     if TOTAL_ONLY:
         stats += f"""
-- Total Wave Diff:           {diff_df.select(pl.col('total_diff').sum()).item()}"""
+- Total Wave Diff:           {diff_df.select(pl.col("total_diff").sum()).item()}"""
     else:
         stats += f"""
-- Total DeFi Diff:           {diff_df.select(pl.col('defi_diff').sum()).item()}
-- Total Wave Diff:           {diff_df.select(pl.col('total_diff').sum()).item()}"""
+- Total DeFi Diff:           {diff_df.select(pl.col("defi_diff").sum()).item()}
+- Total Wave Diff:           {diff_df.select(pl.col("total_diff").sum()).item()}"""
 
-    stats += f"""
+    stats += """
 
 Max Absolute Differences:"""
 
     if TOTAL_ONLY:
         stats += f"""
-- Max Total Diff:            {diff_df.select(pl.col('total_diff').abs().max()).item()}"""
+- Max Total Diff:            {diff_df.select(pl.col("total_diff").abs().max()).item()}"""
     else:
         stats += f"""
-- Max DeFi Diff:             {diff_df.select(pl.col('defi_diff').abs().max()).item()}
-- Max Total Diff:            {diff_df.select(pl.col('total_diff').abs().max()).item()}"""
+- Max DeFi Diff:             {diff_df.select(pl.col("defi_diff").abs().max()).item()}
+- Max Total Diff:            {diff_df.select(pl.col("total_diff").abs().max()).item()}"""
 
     log_to_file(f"stats_{ref_name}_vs_{comp_name}.txt", stats)
     print(f"\n{ref_name.title()} vs {comp_name.title()} ({comparison_type}):")

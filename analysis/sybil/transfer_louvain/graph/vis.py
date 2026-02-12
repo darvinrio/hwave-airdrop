@@ -1,7 +1,4 @@
-from encodings.punycode import T
 from pyvis.network import Network
-import networkx as nx
-import polars as pl
 
 
 def visualize_with_pyvis(
@@ -278,7 +275,7 @@ def visualize_with_pyvis(
             "",
             f"Weight: {weight:,.0f}",
             f"Transaction Count: {transaction_count:,}",
-            f"Avg per Transaction: {weight/max(transaction_count, 1):,.2f}",
+            f"Avg per Transaction: {weight / max(transaction_count, 1):,.2f}",
             "",
             f"Communities: C{source_community} → C{target_community}",
             f"Type: {'Intra-community' if source_community == target_community else 'Inter-community'}",
@@ -323,7 +320,7 @@ def visualize_with_pyvis(
     print(
         f"Communities visualized: {len(set(communities.get(node, -1) for node in G_filtered.nodes()))}"
     )
-    print(f"Legend: Node labels show community ID (C#), hover for details")
+    print("Legend: Node labels show community ID (C#), hover for details")
 
     return net
 

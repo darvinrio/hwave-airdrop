@@ -107,7 +107,8 @@ class Top100Comparison:
                     .alias("callan_points"),
                     pl.lit(0)
                     # pl.col("poolAllocation")
-                    .cast(pl.Decimal(None, 0)).alias("callan_allocation"),
+                    .cast(pl.Decimal(None, 0))
+                    .alias("callan_allocation"),
                 ]
             )
 
@@ -266,7 +267,7 @@ class Top100Comparison:
 
         # Summary
         summary = f"""TOP 100 MISSING ADDRESSES SUMMARY
-Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
 
 Dataset Sizes:
 - Yonas:              {len(yonas_wallets):,} addresses
@@ -441,7 +442,7 @@ Common Addresses (all 3): {len(common_wallets):,} addresses
 
         # Statistics
         stats_content = f"""YONAS vs CALLAN COMPARISON STATISTICS ({self.comparison_mode.upper()})
-Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
 
 Common Addresses: {merged.height:,}
 """
@@ -670,7 +671,7 @@ Allocation Difference Range:
 
         # Statistics
         stats_content = f"""YONAS vs NAM COMPARISON STATISTICS ({self.comparison_mode.upper()})
-Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
 
 Common Addresses: {merged.height:,}
 """
@@ -899,7 +900,7 @@ Allocation Difference Range:
 
         # Statistics
         stats_content = f"""CALLAN vs NAM COMPARISON STATISTICS ({self.comparison_mode.upper()})
-Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
 
 Common Addresses: {merged.height:,}
 """
@@ -1037,7 +1038,7 @@ Allocation Difference Range:
         print(f"  Missing in Yonas: {missing_yonas}")
         print(f"  Missing in Nam: {missing_nam}")
         print(f"  Common addresses (all 3): {common}")
-        print(f"\nPairwise Comparisons:")
+        print("\nPairwise Comparisons:")
         print(
             f"  Yonas vs Callan - Common: {yonas_callan_common}, Significant diffs: {yonas_callan_diffs}"
         )
@@ -1053,7 +1054,7 @@ Allocation Difference Range:
             for error in self.errors:
                 print(f"   {error}")
         else:
-            print(f"\n✅ 3-way comparison completed successfully!")
+            print("\n✅ 3-way comparison completed successfully!")
 
         print(f"\n📁 Check {self.output_dir} for detailed logs.")
         return len(self.errors) == 0

@@ -6,11 +6,7 @@ from analysis.user_apr.plot_helpers.user import plot_user
 from cache.proxy import get_account_endpoint_data
 from calc.pendle import process_pendle_yt_cut
 from config import (
-    DECIMAL_PRECISION,
     TOKEN_SUPPLY,
-    TOP_100_REFERRAL_ALLOCATION,
-    HWHYPE_BONUS_ALLOCATION,
-    DEFI_ALLOCATION,
 )
 from utils.checksum import safe_checksum_address
 

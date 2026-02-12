@@ -1,4 +1,3 @@
-from loguru import logger
 import polars as pl
 
 from calc.flat_bonus import append_flat_bonuses

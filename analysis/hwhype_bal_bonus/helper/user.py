@@ -48,7 +48,7 @@ def plot_user(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
             width=chart_width,
             height=chart_height,
             title=alt.Title(
-                text=f"hwHYPE Historical Balance Breakdown",
+                text="hwHYPE Historical Balance Breakdown",
                 subtitle=f"{TEST_WALLET}",
             ),
         )
@@ -68,7 +68,7 @@ def plot_user(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
             width=chart_width,
             height=chart_height,
             title=alt.Title(
-                text=f"hwHYPE Historical Balance Scaled Breakdown",
+                text="hwHYPE Historical Balance Scaled Breakdown",
                 subtitle=f"{TEST_WALLET}",
             ),
         )
@@ -88,7 +88,7 @@ def plot_user(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
             width=chart_width,
             height=chart_height,
             title=alt.Title(
-                text=f"hwHYPE Historical Balance USD Breakdown",
+                text="hwHYPE Historical Balance USD Breakdown",
                 subtitle=f"{TEST_WALLET}",
             ),
         )
@@ -154,7 +154,7 @@ def plot_user(hwhype_hist_df, total_hwhype_hist_df, TEST_WALLET):
         + post_snapshot
     ).properties(
         title=alt.Title(
-            text=f"Snapshot vs Historical hwHYPE Total Balance",
+            text="Snapshot vs Historical hwHYPE Total Balance",
             subtitle=f"Snapshot Date: {HWHYPE_SNAPSHOT_DATE}, Threshold: {THRESHOLD}, Eligibility: {eligibility}",
         )
     )

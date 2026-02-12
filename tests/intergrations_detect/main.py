@@ -1,5 +1,4 @@
 import polars as pl
-from loguru import logger
 
 from tests.intergrations_detect.load import load_labelled_contracts
 

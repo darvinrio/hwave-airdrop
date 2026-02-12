@@ -1,6 +1,5 @@
 import altair as alt
 import polars as pl
-from loguru import logger
 
 
 chart_width = 1000
@@ -104,4 +103,4 @@ def plot_dist(df: pl.DataFrame):
 
     combined_chart = alt.vconcat(daily_min_max, histo_cumu)
 
-    combined_chart.save(f"analysis/user_apr/html/hwave_distribution.html")
+    combined_chart.save("analysis/user_apr/html/hwave_distribution.html")

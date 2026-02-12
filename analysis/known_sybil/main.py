@@ -1,5 +1,4 @@
 from loguru import logger
-from numpy import diff
 import polars as pl
 import altair as alt
 

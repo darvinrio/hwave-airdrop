@@ -35,7 +35,7 @@ def plot_user(df, tokens_df, TEST_WALLET):
     logger.info(f"test_df: {test_tokens_df}")
 
     # test_df = test_df.filter(pl.col("protocol_id") == "euler_col_pthwhlp_1")
-    test_df.write_csv(f"analysis/user_apr/csv/tokens.csv")
+    test_df.write_csv("analysis/user_apr/csv/tokens.csv")
 
     breakdowns = [
         "latest_usd_balance",
@@ -114,7 +114,7 @@ def plot_user(df, tokens_df, TEST_WALLET):
         )
         .resolve_scale(y="independent")
         .properties(
-            title=f"User APR (clipped at 1000%)",
+            title="User APR (clipped at 1000%)",
             width=chart_width,
             height=chart_height,
         )
@@ -124,7 +124,7 @@ def plot_user(df, tokens_df, TEST_WALLET):
         (usd_balance + tokens)
         .resolve_scale(y="independent")
         .properties(
-            title=f"USD Balance Over Time",
+            title="USD Balance Over Time",
             width=chart_width,
             height=chart_height,
         )
@@ -148,4 +148,4 @@ def plot_user(df, tokens_df, TEST_WALLET):
         )
     )
 
-    grid.save(f"analysis/user_apr/html/user_usd_balance_over_time.html")
+    grid.save("analysis/user_apr/html/user_usd_balance_over_time.html")

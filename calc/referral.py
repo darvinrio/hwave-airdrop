@@ -1,5 +1,4 @@
 import polars as pl
-from loguru import logger
 from calc.sybil import label_sybil_addresses
 
 from config import DECIMAL_PRECISION
@@ -52,27 +51,31 @@ def calculate_referral_data(
     # logger.debug(total_referred_points_df.head())
 
     # join total points back to the main DataFrame
-    with_ref_df = concat_df.join(
-        total_referred_points_df, how="full", on="wallet_address", coalesce=True
-    ).with_columns(
-        # pl.col("wallet_address").fill_null(pl.col("referrer_address_right")).alias("wallet_address"),
-        pl.col("total_referred_wave").fill_null(0.0).alias("total_referred_wave"),
-        # fill nulls of following columns
-        # is_sybil,yt_defi_wave,defi_wave,bonus_eligible_defi_wave
-        pl.col("is_sybil")
-        .fill_null(pl.col("is_sybil_right"))
-        .fill_null(False)
-        .alias("is_sybil"),
-        pl.col("sybil_reason")
-        .fill_null(pl.col("sybil_reason_right"))
-        .fill_null(False)
-        .alias("sybil_reason"),
-        pl.col("yt_defi_wave").fill_null(0.0).alias("yt_defi_wave"),
-        pl.col("defi_wave").fill_null(0.0).alias("defi_wave"),
-        pl.col("bonus_eligible_defi_wave")
-        .fill_null(0.0)
-        .alias("bonus_eligible_defi_wave"),
-    ).drop("is_sybil_right", "sybil_reason_right")
+    with_ref_df = (
+        concat_df.join(
+            total_referred_points_df, how="full", on="wallet_address", coalesce=True
+        )
+        .with_columns(
+            # pl.col("wallet_address").fill_null(pl.col("referrer_address_right")).alias("wallet_address"),
+            pl.col("total_referred_wave").fill_null(0.0).alias("total_referred_wave"),
+            # fill nulls of following columns
+            # is_sybil,yt_defi_wave,defi_wave,bonus_eligible_defi_wave
+            pl.col("is_sybil")
+            .fill_null(pl.col("is_sybil_right"))
+            .fill_null(False)
+            .alias("is_sybil"),
+            pl.col("sybil_reason")
+            .fill_null(pl.col("sybil_reason_right"))
+            .fill_null(False)
+            .alias("sybil_reason"),
+            pl.col("yt_defi_wave").fill_null(0.0).alias("yt_defi_wave"),
+            pl.col("defi_wave").fill_null(0.0).alias("defi_wave"),
+            pl.col("bonus_eligible_defi_wave")
+            .fill_null(0.0)
+            .alias("bonus_eligible_defi_wave"),
+        )
+        .drop("is_sybil_right", "sybil_reason_right")
+    )
 
     print(
         with_ref_df.filter(

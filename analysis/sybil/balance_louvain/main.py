@@ -1,6 +1,4 @@
 import polars as pl
-import networkx as nx
-import numpy as np
 from loguru import logger
 from community import community_louvain
 from sklearn.metrics.pairwise import cosine_similarity
@@ -73,7 +71,7 @@ dist_df = (
 )
 
 community_assignments, community_stats = analyze_communities(partition, dist_df)
-logger.info(f"community analysis:")
+logger.info("community analysis:")
 
 community_stats.write_csv("analysis/sybil/csv/community_stats.csv")
 logger.info(community_stats)

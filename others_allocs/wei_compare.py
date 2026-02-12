@@ -17,11 +17,9 @@ Uses dual implementations (Polars Decimal + Python native) for numerical consist
 """
 
 import polars as pl
-import os
 import shutil
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Tuple
 from decimal import Decimal
 
 # Configuration
@@ -253,7 +251,7 @@ class AllocationComparison:
 
         # Summary
         summary = f"""WALLET OVERLAP SUMMARY
-Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
 
 Dataset Sizes:
 - Yonas (reference):  {len(yonas_wallets):,} wallets
@@ -501,29 +499,29 @@ Overlap:
 
         # Calculate and log statistics
         stats = f"""DIFFERENCE STATISTICS: YONAS vs {other_name.upper()}
-Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
 
 Common Wallets: {merged.height:,}
 
 Difference Counts:
-- Any DeFi difference:       {merged.filter(pl.col('defi_wei_diff') != 0).height:,}
-- Any HWHYPE difference:     {merged.filter(pl.col('hwhype_wei_diff') != 0).height:,}
-- Any Referral difference:   {merged.filter(pl.col('referral_wei_diff') != 0).height:,}
-- Any Total difference:      {merged.filter(pl.col('total_wei_diff') != 0).height:,}
+- Any DeFi difference:       {merged.filter(pl.col("defi_wei_diff") != 0).height:,}
+- Any HWHYPE difference:     {merged.filter(pl.col("hwhype_wei_diff") != 0).height:,}
+- Any Referral difference:   {merged.filter(pl.col("referral_wei_diff") != 0).height:,}
+- Any Total difference:      {merged.filter(pl.col("total_wei_diff") != 0).height:,}
 - Threshold+ differences:    {threshold_diffs.height:,}
 - Major differences:         {major_diffs.height:,}
 
 Aggregate Differences (wei):
-- Total DeFi Diff:           {merged.select(pl.col('defi_wei_diff').sum()).item()}
-- Total HWHYPE Diff:         {merged.select(pl.col('hwhype_wei_diff').sum()).item()}
-- Total Referral Diff:       {merged.select(pl.col('referral_wei_diff').sum()).item()}
-- Total Allocation Diff:     {merged.select(pl.col('total_wei_diff').sum()).item()}
+- Total DeFi Diff:           {merged.select(pl.col("defi_wei_diff").sum()).item()}
+- Total HWHYPE Diff:         {merged.select(pl.col("hwhype_wei_diff").sum()).item()}
+- Total Referral Diff:       {merged.select(pl.col("referral_wei_diff").sum()).item()}
+- Total Allocation Diff:     {merged.select(pl.col("total_wei_diff").sum()).item()}
 
 Max Absolute Differences (wei):
-- Max DeFi Diff:             {merged.select(pl.col('defi_wei_diff').abs().max()).item()}
-- Max HWHYPE Diff:           {merged.select(pl.col('hwhype_wei_diff').abs().max()).item()}
-- Max Referral Diff:         {merged.select(pl.col('referral_wei_diff').abs().max()).item()}
-- Max Total Diff:            {merged.select(pl.col('total_wei_diff').abs().max()).item()}
+- Max DeFi Diff:             {merged.select(pl.col("defi_wei_diff").abs().max()).item()}
+- Max HWHYPE Diff:           {merged.select(pl.col("hwhype_wei_diff").abs().max()).item()}
+- Max Referral Diff:         {merged.select(pl.col("referral_wei_diff").abs().max()).item()}
+- Max Total Diff:            {merged.select(pl.col("total_wei_diff").abs().max()).item()}
 """
         self.log_to_file(f"stats_yonas_vs_{other_name}.txt", stats)
         print(f"\nYonas vs {other_name.title()}:")
@@ -700,7 +698,7 @@ Max Absolute Differences (wei):
         test_wallet_diff = merged.filter(pl.col("wallet") == test_wallet)
         if test_wallet_diff.height > 0:
             row = test_wallet_diff.to_dicts()[0]
-            print(f"Test wallet differences detected:")
+            print("Test wallet differences detected:")
             # Handle None values in the difference calculations
             for col in [
                 "defi_wei_diff",

@@ -1,5 +1,3 @@
-from loguru import logger
-from numpy import size
 from sklearn.manifold import TSNE
 import polars as pl
 import altair as alt
@@ -185,8 +183,8 @@ def visualize_balances(
         .resolve_scale(y="shared")
         .properties(
             title=alt.Title(
-                text=f"Cluster Balances",
-                subtitle=f"Ignore cluster -1 and 0. Ignore addresses last seen on Aug 28, 2025.",
+                text="Cluster Balances",
+                subtitle="Ignore cluster -1 and 0. Ignore addresses last seen on Aug 28, 2025.",
             ),
         )
     )
@@ -475,14 +473,14 @@ def visualize_cluster_activity(cluster_df: pl.DataFrame):
             facet=alt.Facet("cluster:N", title="Cluster ID", columns=3),
         )
         .properties(
-            title=f"Activity Over Time",
+            title="Activity Over Time",
             width=300,
             height=200,
         )
         .resolve_scale(y="independent", x="independent")
     )
 
-    scatter_chart.save(f"analysis/sybil/balance_clustering/html/all_activity_viz.html")
+    scatter_chart.save("analysis/sybil/balance_clustering/html/all_activity_viz.html")
 
 
 def visualize_cluster_activity_summary(cluster_df: pl.DataFrame):
@@ -584,7 +582,7 @@ def visualize_cluster_activity_summary(cluster_df: pl.DataFrame):
             facet=alt.Facet("cluster:N", title="Cluster ID", columns=3),
         )
         .properties(
-            title=f"Activity Over Time",
+            title="Activity Over Time",
             width=300,
             height=200,
         )
@@ -592,5 +590,5 @@ def visualize_cluster_activity_summary(cluster_df: pl.DataFrame):
     )
 
     scatter_chart.save(
-        f"analysis/sybil/balance_clustering/html/all_activity_summary_viz.html"
+        "analysis/sybil/balance_clustering/html/all_activity_summary_viz.html"
     )

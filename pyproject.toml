@@ -19,5 +19,6 @@ dependencies = [
     "python-louvain>=0.16",
     "pyvis>=0.3.2",
     "requests>=2.32.4",
+    "ruff>=0.15.0",
     "scikit-learn>=1.7.1",
 ]

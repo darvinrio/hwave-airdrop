@@ -76,15 +76,15 @@ def analyze_all_wave_differences():
     )
 
     print(f"Found {addresses_with_wave_diffs.height} addresses with wave differences")
-    print(f"\n{'='*80}")
+    print(f"\n{'=' * 80}")
     print("DETAILED ANALYSIS OF ALL ADDRESSES WITH WAVE DIFFERENCES")
-    print(f"{'='*80}")
+    print(f"{'=' * 80}")
 
     # Analyze each address
     for i, row in enumerate(addresses_with_wave_diffs.to_dicts(), 1):
         addr = row["wallet_address"]
         print(f"\n{i:2d}. ADDRESS: {addr}")
-        print(f"    {'='*50}")
+        print(f"    {'=' * 50}")
 
         # Show wave differences
         wave_changes = []
@@ -96,7 +96,7 @@ def analyze_all_wave_differences():
             ("total_wave", "Total"),
         ]
 
-        print(f"    📊 WAVE CHANGES:")
+        print("    📊 WAVE CHANGES:")
         has_changes = False
         for col, name in columns_to_check:
             current_val = row[col]
@@ -109,13 +109,13 @@ def analyze_all_wave_differences():
                 has_changes = True
 
         if not has_changes:
-            print(f"      • No changes detected (string comparison issue)")
+            print("      • No changes detected (string comparison issue)")
 
         # Get HWHLP protocol data for this address
         hwhlp_data = hwhlp_df.filter(pl.col("wallet_address") == addr)
 
         if hwhlp_data.height > 0:
-            print(f"\n    🔬 PROTOCOL PARTICIPATION:")
+            print("\n    🔬 PROTOCOL PARTICIPATION:")
 
             # Group by sub_protocol_id and show details
             protocols = hwhlp_data.to_dicts()
@@ -147,7 +147,7 @@ def analyze_all_wave_differences():
                         import json
 
                         points_data = json.loads(data["points"])
-                        print(f"        Earn points breakdown:")
+                        print("        Earn points breakdown:")
                         for point_entry in points_data:
                             point_id = point_entry.get("point_id", "unknown")
                             points_val = point_entry.get("points", "0")
@@ -155,10 +155,10 @@ def analyze_all_wave_differences():
                     except:
                         print(f"        Raw points: {data['points']}")
         else:
-            print(f"\n    ❌ NOT FOUND in HWHLP data")
+            print("\n    ❌ NOT FOUND in HWHLP data")
 
         # Show HWAVE allocation changes
-        print(f"\n    💰 HWAVE ALLOCATION CHANGES:")
+        print("\n    💰 HWAVE ALLOCATION CHANGES:")
         hwave_columns = [
             ("defi_hwave_wei", "DeFi HWAVE"),
             ("hwhype_bonus_hwave_wei", "HWHYPE Bonus"),
@@ -175,9 +175,9 @@ def analyze_all_wave_differences():
                 print(f"      • {name:15}: {diff_hwave:+.6f} HWAVE ({diff_wei:+,} wei)")
 
     # Summary statistics
-    print(f"\n{'='*80}")
+    print(f"\n{'=' * 80}")
     print("SUMMARY STATISTICS")
-    print(f"{'='*80}")
+    print(f"{'=' * 80}")
 
     # Count by type of change
     defi_changes = addresses_with_wave_diffs.filter(
@@ -193,7 +193,7 @@ def analyze_all_wave_differences():
         pl.col("total_wave").cast(pl.Utf8) != pl.col("total_wave_backup").cast(pl.Utf8)
     ).height
 
-    print(f"Addresses with changes by column:")
+    print("Addresses with changes by column:")
     print(f"  • DeFi Wave changes:      {defi_changes}")
     print(f"  • Community Wave changes: {community_changes}")
     print(f"  • Total Wave changes:     {total_changes}")
@@ -208,7 +208,7 @@ def analyze_all_wave_differences():
     )
 
     if wave_diff_hwhlp_data.height > 0:
-        print(f"\nProtocol participation summary for wave diff addresses:")
+        print("\nProtocol participation summary for wave diff addresses:")
         protocol_counts = {}
 
         for entry in wave_diff_hwhlp_data.to_dicts():

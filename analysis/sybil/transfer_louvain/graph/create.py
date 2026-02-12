@@ -1,5 +1,4 @@
 import random
-import token
 import networkx as nx
 from networkx import DiGraph
 import polars as pl

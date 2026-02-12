@@ -1,5 +1,4 @@
 import polars as pl
-from loguru import logger
 import datetime
 
 from cache.proxy import get_account_endpoint_data

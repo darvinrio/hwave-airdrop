@@ -52,10 +52,10 @@ def analyze_comprehensive_differences():
     backup_csv = export_dir / "backup" / "final_distributed_summary.csv"
 
     analysis_header = f"""COMPREHENSIVE CSV COMPARISON ANALYSIS
-{'=' * 60}
+{"=" * 60}
 Current CSV: {current_csv}
 Backup CSV:  {backup_csv}
-Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
 
 This analysis covers:
 1. Address Set Changes (new/removed addresses)
@@ -73,7 +73,7 @@ This analysis covers:
     backup_df = pl.read_csv(backup_csv, infer_schema_length=0)
 
     file_info = f"""FILE INFORMATION
-{'=' * 30}
+{"=" * 30}
 Current CSV: {current_df.height:,} rows, {current_df.width} columns
 Backup CSV:  {backup_df.height:,} rows, {backup_df.width} columns
 
@@ -108,7 +108,7 @@ def analyze_address_changes(current_df, backup_df):
     common_addresses = current_addresses & backup_addresses
 
     address_summary = f"""ADDRESS SET SUMMARY
-{'=' * 30}
+{"=" * 30}
 New addresses (current only):    {len(only_in_current):,}
 Removed addresses (backup only): {len(only_in_backup):,}
 Common addresses:                {len(common_addresses):,}
@@ -209,7 +209,7 @@ def analyze_allocation_changes(current_df, backup_df):
     )
 
     allocation_summary = f"""ALLOCATION CHANGES SUMMARY
-{'=' * 30}
+{"=" * 30}
 Common addresses analyzed:       {merged.height:,}
 Addresses with changes:          {changed_addresses.height:,}
 Addresses unchanged:             {merged.height - changed_addresses.height:,}
@@ -279,7 +279,7 @@ Change rate:                     {(changed_addresses.height / merged.height) * 1
 
         net_changes_content = f"NET CHANGES SUMMARY\n{'=' * 30}\n\n"
         net_changes_summary = "💰 NET CHANGES SUMMARY:\n"
-        net_changes_summary += f"  HWAVE (wei-based):\n"
+        net_changes_summary += "  HWAVE (wei-based):\n"
         net_changes_summary += f"    • DeFi Allocation:    {Decimal(str(total_defi_change)) / Decimal(10**18):+.6f} HWAVE\n"
         net_changes_summary += f"    • HWHYPE Bonus:       {Decimal(str(total_hwhype_change)) / Decimal(10**18):+.6f} HWAVE\n"
         net_changes_summary += f"    • Referral Bonus:     {Decimal(str(total_referral_change)) / Decimal(10**18):+.6f} HWAVE\n"
@@ -289,7 +289,7 @@ Change rate:                     {(changed_addresses.height / merged.height) * 1
         net_changes_content += f"HWHYPE Bonus Change:       {Decimal(str(total_hwhype_change)) / Decimal(10**18):+.6f} HWAVE\n"
         net_changes_content += f"Referral Bonus Change:     {Decimal(str(total_referral_change)) / Decimal(10**18):+.6f} HWAVE\n"
         net_changes_content += f"Total Net Change:          {Decimal(str(total_overall_change)) / Decimal(10**18):+.6f} HWAVE\n\n"
-        net_changes_content += f"Raw Wei Values:\n"
+        net_changes_content += "Raw Wei Values:\n"
         net_changes_content += f"DeFi Change Wei:    {str(total_defi_change)}\n"
         net_changes_content += f"HWHYPE Change Wei:  {str(total_hwhype_change)}\n"
         net_changes_content += f"Referral Change Wei: {str(total_referral_change)}\n"
@@ -304,7 +304,7 @@ Change rate:                     {(changed_addresses.height / merged.height) * 1
         ).height
 
         if precision_changes > 0:
-            precision_summary = f"\n🔍 PRECISION ANALYSIS:\n"
+            precision_summary = "\n🔍 PRECISION ANALYSIS:\n"
             precision_summary += (
                 f"  • Changes < 0.001 HWAVE: {precision_changes:,} addresses\n"
             )
@@ -360,9 +360,9 @@ def analyze_wave_precision(current_df, backup_df):
 
     column_results = f"WAVE COLUMN PRECISION MATCHING\n{'=' * 40}\n\n"
     column_results += f"Total addresses analyzed: {total_common_addresses:,}\n\n"
-    column_results += f"📊 EXACT MATCHES BY COLUMN:\n"
+    column_results += "📊 EXACT MATCHES BY COLUMN:\n"
 
-    console_output = f"📊 EXACT MATCHES BY COLUMN:\n"
+    console_output = "📊 EXACT MATCHES BY COLUMN:\n"
     all_matches = {}
 
     for col, description in wave_columns:
@@ -396,7 +396,7 @@ def analyze_wave_precision(current_df, backup_df):
                 .to_dicts()
             )
 
-            diff_detail = f"    🔍 Differing addresses:\n"
+            diff_detail = "    🔍 Differing addresses:\n"
             diff_file_content = f"DIFFERENCES IN {description.upper()}\n{'=' * 50}\n\nTotal differences: {differences:,}\n\n"
 
             for i, addr_data in enumerate(diff_addresses):
@@ -458,7 +458,7 @@ def analyze_wave_precision(current_df, backup_df):
 
     # Calculate how many columns match for addresses that don't have perfect matches
     if total_common_addresses - all_wave_matches > 0:
-        breakdown_section = f"\n📊 BREAKDOWN OF NON-PERFECT MATCHES:\n"
+        breakdown_section = "\n📊 BREAKDOWN OF NON-PERFECT MATCHES:\n"
         print(breakdown_section)
 
         non_perfect = merged.filter(~all_wave_match_filter)
@@ -533,8 +533,8 @@ def analyze_wave_precision(current_df, backup_df):
 def create_comprehensive_summary():
     """Create a comprehensive summary of all analyses."""
     summary_content = f"""COMPREHENSIVE CSV COMPARISON - FINAL SUMMARY
-{'=' * 60}
-Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+{"=" * 60}
+Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
 
 ANALYSIS OVERVIEW:
 This comprehensive comparison analyzed differences between current and backup
