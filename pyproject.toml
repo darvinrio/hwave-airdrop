@@ -25,3 +25,8 @@ dependencies = [
     "seaborn>=0.13.2",
     "types-seaborn>=0.13.2.20251221",
 ]
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.5.1",
+]
