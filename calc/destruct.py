@@ -1,3 +1,4 @@
+from schema.sentio import POINT_LIST_STRUCT
 from calc.filter import filter_zero_point_protocols
 from loguru import logger
 import polars as pl
@@ -23,6 +24,17 @@ DEFAULT_SELECT_COLUMNS = [
 ]
 DEFAULT_GROUP_BY_COLUMNS = ["wallet_address", "is_sybil", "sybil_reason"]
 
+def extract_points(expr: pl.Expr, point_id: str) -> pl.Expr:
+    return (
+        expr.list.eval(
+            pl.when(pl.element().struct.field("point_id").eq(point_id)).then(
+                pl.element().struct.field("points").cast(pl.Float64)
+            )
+        )
+        .list.drop_nulls()
+        .list.first()   
+        .fill_null(0.0)
+    )
 
 def destruct_points_lazy(
     df: pl.LazyFrame,
@@ -46,67 +58,29 @@ def destruct_points_lazy(
         pl.DataFrame: DataFrame with destructed points.
     """
     des_df = df.with_columns(
+        pl.col("points").str.json_decode(dtype=POINT_LIST_STRUCT)
+    ).with_columns(
         [
             # Extract hype_invariant points
-            pl.col("points")
-            .str.extract(r'"point_id":"hype_invariant","points":"([^"]*)"')
-            .cast(pl.Decimal(None, DECIMAL_PRECISION))
-            .fill_null(0.0)
-            .alias("hwhype_invariant"),
+            pl.col("points").pipe(extract_points, point_id="hype_invariant").alias("hwhype_invariant"),
             # Extract hwhlp invariant points
-            pl.col("points")
-            .str.extract(r'"point_id":"invariant","points":"([^"]*)"')
-            .cast(pl.Decimal(None, DECIMAL_PRECISION))
-            .fill_null(0.0)
-            .alias("hwhlp_invariant"),
+            pl.col("points").pipe(extract_points, point_id="invariant").alias("hwhlp_invariant"),
             # Extract hwusd invariant points
-            pl.col("points")
-            .str.extract(r'"point_id":"hwusd_invariant","points":"([^"]*)"')
-            .cast(pl.Decimal(None, DECIMAL_PRECISION))
-            .fill_null(0.0)
-            .alias("hwusd_invariant"),
+            pl.col("points").pipe(extract_points, point_id="hwusd_invariant").alias("hwusd_invariant"),
             # Extract wave points
-            # pl.col("points")
-            # .str.extract(r'"point_id":"wave","points":"([^"]*)"')
-            # .cast(pl.Decimal(None, DECIMAL_PRECISION))
-            # .fill_null(0.0)
-            # .alias("wave"),
+            pl.col("points").pipe(extract_points, point_id="wave").alias("wave"),
             # # # # # # # # # # # # #
-            # Extract wave s2 points
-            pl.col("points")
-            .str.extract(r'"point_id":"wave_s2","points":"([^"]*)"')
-            .cast(pl.Decimal(None, DECIMAL_PRECISION))
-            .fill_null(0.0)
-            .alias("wave"),
+            # Extract wave s2 points    
+            pl.col("points").pipe(extract_points, point_id="wave_s2").alias("wave_s2"),
+            # # # # # # # # # # # # #
+            # Extract wave s3 points
+            pl.col("points").pipe(extract_points, point_id="wave_s3").alias("wave_s3"),
         ]
-    ).drop("points")
-
-    select_columns = DEFAULT_SELECT_COLUMNS.copy()
-    group_by_columns = DEFAULT_GROUP_BY_COLUMNS.copy()
-
-    if filter_zero_points:
-        des_df = filter_zero_point_protocols(des_df)
-
-    if label_sybil:
-        # label sybil addresses
-        des_df = label_sybil_addresses_lazy(des_df)
-    else:
-        select_columns.remove("is_sybil")
-        select_columns.remove("sybil_reason")
-        group_by_columns.remove("is_sybil")
-        group_by_columns.remove("sybil_reason")
-    if historical:
-        select_columns.append("date")
-        group_by_columns.append("date")
-    if protocol:
-        # select_columns.append("protocol_id")
-        group_by_columns.append("protocol_id")
-
-    des_df = des_df.select(select_columns)
-    des_df = des_df.group_by(group_by_columns).agg(
-        [
-            pl.col("hwhype_invariant").sum().alias("hwhype_invariant"),
-        ]
+    ).drop(
+        "points",
+        "last_update_timestamps",
+        "latest_balance",
+        "latest_balance_breakdown"
     )
 
     return des_df
