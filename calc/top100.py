@@ -27,7 +27,7 @@ def calculate_top100_points(df_with_referrals: pl.DataFrame) -> pl.DataFrame:
         )
         .filter(
             pl.col("total_referred_count") > 2,
-            pl.col("is_sybil") == False,
+            not pl.col("is_sybil"),
         )
         .with_columns(
             pl.col("total_referred_wave")

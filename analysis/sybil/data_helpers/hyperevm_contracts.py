@@ -64,7 +64,7 @@ if __name__ == "__main__":
     df = main()
     contract_df = (
         df.filter(
-            pl.col("is_contract") == True,
+            pl.col("is_contract"),
             # filter eip7702 proxy type
             pl.col("proxy_type") != "eip7702",
             # filter gnosis safe proxy

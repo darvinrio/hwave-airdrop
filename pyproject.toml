@@ -24,3 +24,8 @@ dependencies = [
     "ruff>=0.14.10",
     "scikit-learn>=1.7.1",
 ]
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.5.1",
+]

@@ -87,7 +87,7 @@ def analyze_all_wave_differences():
         print(f"    {'=' * 50}")
 
         # Show wave differences
-        wave_changes = []
+        # wave_changes = []
         columns_to_check = [
             ("defi_wave", "DeFi"),
             ("referral_bonus_wave", "Referral Bonus"),
@@ -152,7 +152,8 @@ def analyze_all_wave_differences():
                             point_id = point_entry.get("point_id", "unknown")
                             points_val = point_entry.get("points", "0")
                             print(f"          - {point_id}: {points_val}")
-                    except:
+                    except Exception as e:
+                        print(f"Error parsing earn points: {e}")
                         print(f"        Raw points: {data['points']}")
         else:
             print("\n    ❌ NOT FOUND in HWHLP data")

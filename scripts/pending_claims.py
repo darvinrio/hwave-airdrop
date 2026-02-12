@@ -76,9 +76,9 @@ pending_df = (
     .sort(pl.col("pending_claim_amount"), descending=True)
 )
 # check number of accounts matches airdrop_df and pending df is subset of airdrop_df
-assert len(pending_df) == len(airdrop_df), (
-    "Pending claims dataframe should have the same number of accounts as airdrop dataframe"
-)
+assert (
+    len(pending_df) == len(airdrop_df)
+), "Pending claims dataframe should have the same number of accounts as airdrop dataframe"
 assert pending_df.join(airdrop_df, on="account", how="inner").shape[0] == len(
     pending_df
 ), "Pending claims dataframe should be a subset of airdrop dataframe"

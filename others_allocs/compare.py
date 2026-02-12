@@ -182,7 +182,8 @@ def main():
                     if val_yonas_raw is not None
                     else Decimal(0)
                 )
-            except:
+            except Exception as e:
+                print(f"Error converting yonas value: {e}")
                 val_yonas = Decimal(0)
 
             try:
@@ -191,7 +192,8 @@ def main():
                     if val_other_raw is not None
                     else Decimal(0)
                 )
-            except:
+            except Exception as e:
+                print(f"Error converting other value: {e}")
                 val_other = Decimal(0)
 
             # Calculate difference
