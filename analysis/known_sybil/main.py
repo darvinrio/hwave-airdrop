@@ -1,5 +1,4 @@
 from loguru import logger
-from numpy import diff
 import polars as pl
 import altair as alt
 
@@ -166,7 +165,7 @@ diff_df.write_csv("analysis/known_sybil/sybil_diff.csv")
 chart_df = diff_df.select(
     pl.col("wallet_address"),
     pl.col("total_hwave_diff"),
-    pl.when(pl.col("is_sybil") == True)
+    pl.when(pl.col("is_sybil"))
     .then(pl.lit("Sybil"))
     .otherwise(pl.lit("Not Sybil"))
     .alias("is_sybil"),

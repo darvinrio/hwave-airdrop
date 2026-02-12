@@ -1,4 +1,7 @@
-from hyperlend_config import HYPERLEND_S2_SNAPSHOT_DATE_END,HYPERLEND_S2_SNAPSHOT_DATE_START
+from hyperlend_config import (
+    HYPERLEND_S2_SNAPSHOT_DATE_END,
+    HYPERLEND_S2_SNAPSHOT_DATE_START,
+)
 from hyperlend_config import S2_POINTS
 from hyperlend_config import DECIMAL_PRECISION
 from hyperlend_config import OUTPUT_DIR
@@ -8,7 +11,6 @@ from loguru import logger
 import polars as pl
 from cache.proxy import get_lazy_account_endpoint_data
 from calc.filter import filter_blacklisted_addresses_lazy
-from cache.proxy import get_hyperlend_points_data
 from tests.hyperlend.sense_checks import (
     check_blacklist_filter_results,
     check_destructed_data,
@@ -159,16 +161,19 @@ final_df.collect().write_csv(f"{OUTPUT_DIR}/7_distribution.csv")
 final_collected = final_df.collect()
 total_invariant = float(
     destructed_collected.filter(
-        pl.col("date").ge(HYPERLEND_S2_SNAPSHOT_DATE_START) & pl.col("date").le(HYPERLEND_S2_SNAPSHOT_DATE_END)
-    ).select(pl.col("hwhype_invariant").sum()).item()
+        pl.col("date").ge(HYPERLEND_S2_SNAPSHOT_DATE_START)
+        & pl.col("date").le(HYPERLEND_S2_SNAPSHOT_DATE_END)
+    )
+    .select(pl.col("hwhype_invariant").sum())
+    .item()
 )
 check_final_distribution(
     final_collected, total_distributed, total_invariant, min_ratio, max_ratio
 )
 
-final_collected.sort(["points", "hwhype_invariant", "wallet_address"], descending=[True, True, False]).write_csv(
-    f"export/hyperlend_points.csv"
-)
+final_collected.sort(
+    ["points", "hwhype_invariant", "wallet_address"], descending=[True, True, False]
+).write_csv("export/hyperlend_points.csv")
 
 # from hyperlend_test import test
 # logger.debug("TESTING...")

@@ -31,7 +31,7 @@ def compare(total_hwhype_hist_df: pl.DataFrame):
         .agg(
             pl.col("eligible").cast(pl.Boolean).all().alias("hwhype_bonus_eligibility")
         )
-        .filter(pl.col("hwhype_bonus_eligibility") == True)
+        .filter(pl.col("hwhype_bonus_eligibility"))
         .select("wallet_address")
     )
 

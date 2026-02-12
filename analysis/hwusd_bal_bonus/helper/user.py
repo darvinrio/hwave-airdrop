@@ -47,7 +47,7 @@ def plot_user(hwusd_hist_df, total_hwusd_hist_df, TEST_WALLET):
             width=chart_width,
             height=chart_height,
             title=alt.Title(
-                text=f"hwUSD Historical Balance Breakdown",
+                text="hwUSD Historical Balance Breakdown",
                 subtitle=f"{TEST_WALLET}",
             ),
         )
@@ -67,7 +67,7 @@ def plot_user(hwusd_hist_df, total_hwusd_hist_df, TEST_WALLET):
             width=chart_width,
             height=chart_height,
             title=alt.Title(
-                text=f"hwUSD Historical Balance Scaled Breakdown",
+                text="hwUSD Historical Balance Scaled Breakdown",
                 subtitle=f"{TEST_WALLET}",
             ),
         )
@@ -87,7 +87,7 @@ def plot_user(hwusd_hist_df, total_hwusd_hist_df, TEST_WALLET):
             width=chart_width,
             height=chart_height,
             title=alt.Title(
-                text=f"hwUSD Historical Balance USD Breakdown",
+                text="hwUSD Historical Balance USD Breakdown",
                 subtitle=f"{TEST_WALLET}",
             ),
         )
@@ -153,7 +153,7 @@ def plot_user(hwusd_hist_df, total_hwusd_hist_df, TEST_WALLET):
         + post_snapshot
     ).properties(
         title=alt.Title(
-            text=f"Snapshot vs Historical hwUSD Total Balance",
+            text="Snapshot vs Historical hwUSD Total Balance",
             subtitle=f"Snapshot Date: {HWUSD_SNAPSHOT_DATE}, Threshold: {HWUSD_THRESHOLD}, Eligibility: {eligibility}",
         )
     )

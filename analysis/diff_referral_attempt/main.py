@@ -1,7 +1,4 @@
 import polars as pl
-import altair as alt
-from loguru import logger
-import json
 
 from analysis.diff_referral_attempt.plot import plot_top100
 

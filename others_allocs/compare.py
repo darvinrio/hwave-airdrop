@@ -83,8 +83,8 @@ def main():
     missing_in_yonas_v_callan = callan_addrs - yonas_addrs
 
     with open(f"{log_dir}/1_address_comparison.txt", "w") as f:
-        f.write(f"Address Comparison Summary\n")
-        f.write(f"==========================\n")
+        f.write("Address Comparison Summary\n")
+        f.write("==========================\n")
         f.write(f"Total addresses in yonas_distributed: {len(yonas_addrs)}\n")
         f.write(f"Total addresses in nampham: {len(nampham_addrs)}\n")
         f.write(f"Total addresses in callan: {len(callan_addrs)}\n")
@@ -182,7 +182,8 @@ def main():
                     if val_yonas_raw is not None
                     else Decimal(0)
                 )
-            except:
+            except Exception as E:
+                print(E)
                 val_yonas = Decimal(0)
 
             try:
@@ -191,7 +192,8 @@ def main():
                     if val_other_raw is not None
                     else Decimal(0)
                 )
-            except:
+            except Exception as E:
+                print(E)
                 val_other = Decimal(0)
 
             # Calculate difference
@@ -220,7 +222,7 @@ def main():
         )
         with open(filename, "w") as f:
             f.write(f"{comparison_name} Comparison\n")
-            f.write(f"================================\n")
+            f.write("================================\n")
             f.write(f"Column yonas: {col_yonas}\n")
             f.write(f"Column {other_name}: {col_other}\n")
             f.write(f"Total addresses compared: {len(df)}\n")

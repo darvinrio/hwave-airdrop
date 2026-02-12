@@ -81,9 +81,9 @@ def check_destructed_data(df: pl.DataFrame) -> None:
     negative_invariants = (
         df.filter(pl.col("hwhype_invariant") < 0).select(pl.len()).item()
     )
-    assert negative_invariants == 0, (
-        f"Found {negative_invariants} negative invariant values!"
-    )
+    assert (
+        negative_invariants == 0
+    ), f"Found {negative_invariants} negative invariant values!"
     logger.info("✅ No negative invariants detected")
 
 
@@ -203,9 +203,9 @@ def check_points_conservation(
         (points_diff / total_available) * 100 if total_available > 0 else 0
     )
 
-    assert points_diff_pct < tolerance_pct, (
-        f"Points conservation failed! Distributed: {total_distributed}, Available: {total_available}, Diff: {points_diff} ({points_diff_pct:.4f}%)"
-    )
+    assert (
+        points_diff_pct < tolerance_pct
+    ), f"Points conservation failed! Distributed: {total_distributed}, Available: {total_available}, Diff: {points_diff} ({points_diff_pct:.4f}%)"
     logger.info(
         f"✅ Points conservation verified: {total_distributed:.2f} distributed vs {total_available:.2f} available (diff: {points_diff_pct:.6f}%)"
     )
@@ -235,24 +235,24 @@ def check_final_distribution(
     """
     wallet_count = len(df)
     unique_wallet_count = df.select(pl.col("wallet_address").n_unique()).item()
-    assert wallet_count == unique_wallet_count, (
-        f"Found duplicates! Total: {wallet_count}, Unique: {unique_wallet_count}"
-    )
+    assert (
+        wallet_count == unique_wallet_count
+    ), f"Found duplicates! Total: {wallet_count}, Unique: {unique_wallet_count}"
     logger.info(f"✅ Final distribution: {wallet_count} unique wallets")
 
     # Check for negative points
     negative_points_count = df.filter(pl.col("points") < 0).select(pl.len()).item()
-    assert negative_points_count == 0, (
-        f"Found {negative_points_count} wallets with negative points"
-    )
+    assert (
+        negative_points_count == 0
+    ), f"Found {negative_points_count} wallets with negative points"
     logger.info("✅ All wallet points are non-negative")
 
     # Verify total matches
     final_total = float(df.select(pl.col("points").sum()).item())
     final_diff = abs(final_total - expected_total)
-    assert final_diff < 0.01, (
-        f"Aggregation mismatch! Final: {final_total}, Distributed: {expected_total}"
-    )
+    assert (
+        final_diff < 0.01
+    ), f"Aggregation mismatch! Final: {final_total}, Distributed: {expected_total}"
     logger.info(
         f"✅ Final total verified: {final_total:.2f} points to {wallet_count} wallets"
     )
@@ -266,7 +266,11 @@ def check_final_distribution(
         )
 
         # Use tolerance for floating-point comparison
-        assert (min_ratio - ratio_tolerance) <= aggregated_ratio <= (max_ratio + ratio_tolerance), (
+        assert (
+            (min_ratio - ratio_tolerance)
+            <= aggregated_ratio
+            <= (max_ratio + ratio_tolerance)
+        ), (
             f"Aggregated ratio {aggregated_ratio:.10f} outside bounds "
             f"[{min_ratio:.10f}, {max_ratio:.10f}] (tolerance: {ratio_tolerance})"
         )
@@ -327,7 +331,12 @@ def run_all_checks_from_csv(
     logger.info("\n=== Checking Final Distribution ===")
     # Calculate total invariant from destructed data
     total_invariant = float(
-        destructed_df.filter(pl.col("date").ge(HYPERLEND_S2_SNAPSHOT_DATE_START) & pl.col("date").le(HYPERLEND_S2_SNAPSHOT_DATE_END)).select(pl.col("hwhype_invariant").sum()).item()
+        destructed_df.filter(
+            pl.col("date").ge(HYPERLEND_S2_SNAPSHOT_DATE_START)
+            & pl.col("date").le(HYPERLEND_S2_SNAPSHOT_DATE_END)
+        )
+        .select(pl.col("hwhype_invariant").sum())
+        .item()
     )
     check_final_distribution(
         final_df, total_distributed, total_invariant, min_ratio, max_ratio

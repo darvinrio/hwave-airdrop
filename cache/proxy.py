@@ -144,11 +144,11 @@ def get_jigsaw_mapping_data(refresh=False, cache_dir="cache/data"):
         - Logs information and warnings about data loading and fetching.
     """
     os.makedirs(cache_dir, exist_ok=True)
-    cache_path = os.path.join(cache_dir, f"3_jigsaw_mapping.csv")
+    cache_path = os.path.join(cache_dir, "3_jigsaw_mapping.csv")
     if os.path.exists(cache_path) and not refresh:
         logger.debug(f"Loading cached data from {cache_path}")
         return pl.read_csv(cache_path, infer_schema_length=0)
-    jigsaw_mapping_endpoint = f"https://endpoint.sentio.xyz/swell-network/jigsaw_1_dash/holding_address_mapping"
+    jigsaw_mapping_endpoint = "https://endpoint.sentio.xyz/swell-network/jigsaw_1_dash/holding_address_mapping"
     jigsaw_mapping_df = fetch_sentio_paginated_to_df(
         jigsaw_mapping_endpoint,
         SENTIO_API_KEY,

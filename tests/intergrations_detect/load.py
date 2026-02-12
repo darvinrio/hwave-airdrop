@@ -1,4 +1,4 @@
-from typing import Dict, Tuple
+from typing import Tuple
 import polars as pl
 from loguru import logger
 
@@ -21,9 +21,9 @@ def load_labelled() -> Tuple[pl.DataFrame, pl.DataFrame]:
     hwhlp_df = get_account_endpoint_data(
         "hwhlp_999", refresh=REFRESH, cache_dir=CACHE_DIR
     )
-    hwusd_df = get_account_endpoint_data(
-        "hwusd_999", refresh=REFRESH, cache_dir=CACHE_DIR
-    )
+    # hwusd_df = get_account_endpoint_data(
+    #     "hwusd_999", refresh=REFRESH, cache_dir=CACHE_DIR
+    # )
     # concatenate the two dataframes and add a base_asset column
     hwhlp_df = hwhlp_df.with_columns(pl.lit("hwhlp").alias("base_asset"))
     hwhype_df = hwhype_df.with_columns(pl.lit("hwhype").alias("base_asset"))
@@ -107,7 +107,7 @@ def load_labelled_contracts():
     eth_labelled_df, hy_labelled_df = load_labelled()
 
     eth_contract_df = (
-        eth_labelled_df.filter(pl.col("is_contract") == True)
+        eth_labelled_df.filter(pl.col("is_contract"))
         .sort("defi_wave", descending=True)
         .with_columns(pl.lit("ethereum").alias("chain"))
     )
@@ -116,7 +116,7 @@ def load_labelled_contracts():
     # logger.info(f"eth_contract_df: {eth_contract_df.head(3)}")
 
     hy_contract_df = (
-        hy_labelled_df.filter(pl.col("is_contract") == True)
+        hy_labelled_df.filter(pl.col("is_contract"))
         .sort("defi_wave", descending=True)
         .with_columns(pl.lit("hyperevm").alias("chain"))
     )

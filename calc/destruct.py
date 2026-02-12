@@ -1,12 +1,9 @@
 from schema.sentio import POINT_LIST_STRUCT
-from calc.filter import filter_zero_point_protocols
-from loguru import logger
 import polars as pl
 
 from calc.flat_bonus import append_flat_bonuses
 from calc.pendle import export_pendle_csv, process_pendle_yt_cut
 from calc.sybil import label_sybil_addresses
-from calc.sybil import label_sybil_addresses_lazy
 from hyperlend_config import DECIMAL_PRECISION
 
 
@@ -24,6 +21,7 @@ DEFAULT_SELECT_COLUMNS = [
 ]
 DEFAULT_GROUP_BY_COLUMNS = ["wallet_address", "is_sybil", "sybil_reason"]
 
+
 def extract_points(expr: pl.Expr, point_id: str) -> pl.Expr:
     return (
         expr.list.eval(
@@ -32,9 +30,10 @@ def extract_points(expr: pl.Expr, point_id: str) -> pl.Expr:
             )
         )
         .list.drop_nulls()
-        .list.first()   
+        .list.first()
         .fill_null(0.0)
     )
+
 
 def destruct_points_lazy(
     df: pl.LazyFrame,
@@ -57,30 +56,42 @@ def destruct_points_lazy(
     Returns:
         pl.DataFrame: DataFrame with destructed points.
     """
-    des_df = df.with_columns(
-        pl.col("points").str.json_decode(dtype=POINT_LIST_STRUCT)
-    ).with_columns(
-        [
-            # Extract hype_invariant points
-            pl.col("points").pipe(extract_points, point_id="hype_invariant").alias("hwhype_invariant"),
-            # Extract hwhlp invariant points
-            pl.col("points").pipe(extract_points, point_id="invariant").alias("hwhlp_invariant"),
-            # Extract hwusd invariant points
-            pl.col("points").pipe(extract_points, point_id="hwusd_invariant").alias("hwusd_invariant"),
-            # Extract wave points
-            pl.col("points").pipe(extract_points, point_id="wave").alias("wave"),
-            # # # # # # # # # # # # #
-            # Extract wave s2 points    
-            pl.col("points").pipe(extract_points, point_id="wave_s2").alias("wave_s2"),
-            # # # # # # # # # # # # #
-            # Extract wave s3 points
-            pl.col("points").pipe(extract_points, point_id="wave_s3").alias("wave_s3"),
-        ]
-    ).drop(
-        "points",
-        "last_update_timestamps",
-        "latest_balance",
-        "latest_balance_breakdown"
+    des_df = (
+        df.with_columns(pl.col("points").str.json_decode(dtype=POINT_LIST_STRUCT))
+        .with_columns(
+            [
+                # Extract hype_invariant points
+                pl.col("points")
+                .pipe(extract_points, point_id="hype_invariant")
+                .alias("hwhype_invariant"),
+                # Extract hwhlp invariant points
+                pl.col("points")
+                .pipe(extract_points, point_id="invariant")
+                .alias("hwhlp_invariant"),
+                # Extract hwusd invariant points
+                pl.col("points")
+                .pipe(extract_points, point_id="hwusd_invariant")
+                .alias("hwusd_invariant"),
+                # Extract wave points
+                pl.col("points").pipe(extract_points, point_id="wave").alias("wave"),
+                # # # # # # # # # # # # #
+                # Extract wave s2 points
+                pl.col("points")
+                .pipe(extract_points, point_id="wave_s2")
+                .alias("wave_s2"),
+                # # # # # # # # # # # # #
+                # Extract wave s3 points
+                pl.col("points")
+                .pipe(extract_points, point_id="wave_s3")
+                .alias("wave_s3"),
+            ]
+        )
+        .drop(
+            "points",
+            "last_update_timestamps",
+            "latest_balance",
+            "latest_balance_breakdown",
+        )
     )
 
     return des_df

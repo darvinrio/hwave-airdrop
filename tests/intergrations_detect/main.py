@@ -1,5 +1,4 @@
 import polars as pl
-from loguru import logger
 
 from tests.intergrations_detect.load import load_labelled_contracts
 
@@ -28,7 +27,7 @@ if __name__ == "__main__":
         blacklist_df, on="wallet_address", how="left"
     ).with_columns(pl.col("reason").is_null().alias("not_blacklisted"))
 
-    post_filter_df = post_blacklist_df.filter(pl.col("not_blacklisted") == True).drop(
+    post_filter_df = post_blacklist_df.filter(pl.col("not_blacklisted")).drop(
         "not_blacklisted", "reason"
     )
     post_filter_df = post_filter_df.join(

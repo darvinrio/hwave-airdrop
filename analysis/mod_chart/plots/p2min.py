@@ -1,9 +1,6 @@
-from ast import In
-from turtle import color, title, width
 import polars as pl
 import altair as alt
 
-from utils.millify import fmt_number
 
 chart_width = 500
 chart_height = 250
