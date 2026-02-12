@@ -1,7 +1,4 @@
-from encodings.punycode import T
 from pyvis.network import Network
-import networkx as nx
-import polars as pl
 
 
 def visualize_with_pyvis(
@@ -323,7 +320,7 @@ def visualize_with_pyvis(
     print(
         f"Communities visualized: {len(set(communities.get(node, -1) for node in G_filtered.nodes()))}"
     )
-    print(f"Legend: Node labels show community ID (C#), hover for details")
+    print("Legend: Node labels show community ID (C#), hover for details")
 
     return net
 

@@ -1,6 +1,5 @@
 import altair as alt
 import polars as pl
-import datetime
 
 
 def plot_date_line(date: str, label: str = "Snapshot"):

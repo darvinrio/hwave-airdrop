@@ -1,5 +1,3 @@
-from calendar import c
-from math import exp
 import polars as pl
 from loguru import logger
 import altair as alt

@@ -1,4 +1,3 @@
-from loguru import logger
 import polars as pl
 
 from s2_config import FLAG_SYBIL
