@@ -1,7 +1,6 @@
+import altair as alt
 import polars as pl
 from loguru import logger
-import altair as alt
-
 
 chart_width = 500
 chart_height = 250

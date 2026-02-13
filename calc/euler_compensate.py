@@ -1,16 +1,17 @@
-from typing import Literal
-import requests
-from calc.filter import filter_blacklisted_addresses_lazy
-from s2_config import DECIMAL_PRECISION
-from multicall import Call, Multicall
-from typing import List, Dict, Any
-from web3 import Web3
-from cchecksum._checksum import to_checksum_address
-from decimal import Decimal
-import polars as pl
 import os
+from decimal import Decimal
+from typing import Any, Dict, List, Literal
+
+import polars as pl
+import requests
+from cchecksum._checksum import to_checksum_address
 from dotenv import load_dotenv
 from loguru import logger
+from multicall import Call, Multicall
+from s2_config import DECIMAL_PRECISION
+from web3 import Web3
+
+from calc.filter import filter_blacklisted_addresses_lazy
 
 # export PYTHONPATH=$PYTHONPATH:$(pwd)
 load_dotenv()

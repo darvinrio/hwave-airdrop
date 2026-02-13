@@ -1,16 +1,17 @@
 import os
 import time
 import traceback
-from typing import Union, List, Optional, Dict, Any
-from loguru import logger
-import requests
+from typing import Any, Dict, List, Optional, Union
+
 import polars as pl
+import requests
+from loguru import logger
 from requests.exceptions import (
-    RequestException,
-    HTTPError,
-    Timeout,
     ConnectionError,
+    HTTPError,
     JSONDecodeError,
+    RequestException,
+    Timeout,
 )
 
 from utils.checksum import safe_checksum_address

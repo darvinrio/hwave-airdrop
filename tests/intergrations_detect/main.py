@@ -2,7 +2,6 @@ import polars as pl
 
 from tests.intergrations_detect.load import load_labelled_contracts
 
-
 if __name__ == "__main__":
     contract_df = load_labelled_contracts()
     contract_df = contract_df.filter(

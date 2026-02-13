@@ -1,19 +1,20 @@
-from loguru import logger
 import polars as pl
+from loguru import logger
 
 from analysis.sybil.transfer_louvain.analyze import analyze_communities
 from analysis.sybil.transfer_louvain.graph.central import export_central_nodes_csv
-from analysis.sybil.transfer_louvain.graph.filter import filter_graph_by_addresses
 from analysis.sybil.transfer_louvain.graph.create import (
     create_graph_from_polars,
     create_weighted_edges,
 )
+from analysis.sybil.transfer_louvain.graph.filter import filter_graph_by_addresses
 from analysis.sybil.transfer_louvain.graph.louvain import run_louvain_detection
-from analysis.sybil.transfer_louvain.patterns import identify_suspicious_patterns
-from analysis.sybil.transfer_louvain.graph.vis import visualize_with_pyvis
-from analysis.sybil.transfer_louvain.graph.vis import print_community_summary
+from analysis.sybil.transfer_louvain.graph.vis import (
+    print_community_summary,
+    visualize_with_pyvis,
+)
 from analysis.sybil.transfer_louvain.ignore_list import ignore_contract_list
-
+from analysis.sybil.transfer_louvain.patterns import identify_suspicious_patterns
 
 dist_df = pl.read_csv(
     "export/final_distributed_summary.csv", infer_schema_length=0

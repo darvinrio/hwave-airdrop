@@ -1,5 +1,6 @@
-from hyperlend_config import DECIMAL_PRECISION
 import polars as pl
+
+from hyperlend_config import DECIMAL_PRECISION
 
 HyperLendPoints: pl.Schema = pl.Schema(
     {

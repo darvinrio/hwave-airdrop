@@ -1,8 +1,8 @@
 import polars as pl
 from loguru import logger
+from s2_config import REFRESH
 
 from cache.proxy import get_jigsaw_mapping_data
-from s2_config import REFRESH
 
 
 def resolve_jigsaw_mapping(df: pl.DataFrame) -> pl.DataFrame:

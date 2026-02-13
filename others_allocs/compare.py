@@ -1,7 +1,8 @@
-import polars as pl
 import os
 from datetime import datetime
 from decimal import Decimal
+
+import polars as pl
 
 
 def main():

@@ -1,5 +1,5 @@
-from loguru import logger
 import polars as pl
+from loguru import logger
 
 from cache.proxy import get_hyperscan_contracts_data
 

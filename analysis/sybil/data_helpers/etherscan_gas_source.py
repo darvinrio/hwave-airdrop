@@ -1,7 +1,8 @@
-from loguru import logger
-import polars as pl
 import os
+
+import polars as pl
 from dotenv import load_dotenv
+from loguru import logger
 
 from analysis.sybil.data_helpers.etherscan_funding_source import (
     fetch_funding_sources_for_addresses,

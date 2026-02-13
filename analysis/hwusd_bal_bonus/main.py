@@ -1,10 +1,11 @@
 import datetime
+
 import polars as pl
+from s2_config import HWUSD_END_SNAPSHOT_DATE, HWUSD_SNAPSHOT_DATE, HWUSD_THRESHOLD
 
 from analysis.hwusd_bal_bonus.helper.dist import plot_dist
 from analysis.hwusd_bal_bonus.helper.stats import compare, log_stats
 from analysis.hwusd_bal_bonus.helper.user import plot_user
-from s2_config import HWUSD_END_SNAPSHOT_DATE, HWUSD_SNAPSHOT_DATE, HWUSD_THRESHOLD
 
 # export PYTHONPATH=$PYTHONPATH:$(pwd)
 

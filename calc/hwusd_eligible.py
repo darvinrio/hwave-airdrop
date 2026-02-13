@@ -1,9 +1,7 @@
-import polars as pl
-from loguru import logger
 import datetime
 
-from cache.proxy import get_account_endpoint_data
-from calc import destruct
+import polars as pl
+from loguru import logger
 from s2_config import (
     CACHE_DIR,
     HWUSD_END_SNAPSHOT_DATE,
@@ -11,6 +9,9 @@ from s2_config import (
     HWUSD_SNAPSHOT_DATE_START,
     REFRESH,
 )
+
+from cache.proxy import get_account_endpoint_data
+from calc import destruct
 
 BALANCE_SCALING_DF = pl.DataFrame(
     [

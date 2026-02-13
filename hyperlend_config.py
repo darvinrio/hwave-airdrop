@@ -43,7 +43,7 @@ set to Oct 22, 2025, 12 PM
 HYPERLEND_S2_SNAPSHOT_DATE_END = "2026-01-19 20:00:00"
 """
 end date for the hyperlend S2 snapshot period
-set to Jan 19, 2026, 8 PM 
+set to Jan 19, 2026, 8 PM
 (block 25000000 - which is at 5:33 PM)
 """
 

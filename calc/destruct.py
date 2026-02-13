@@ -1,11 +1,10 @@
-from schema.sentio import POINT_LIST_STRUCT
 import polars as pl
 
 from calc.flat_bonus import append_flat_bonuses
 from calc.pendle import export_pendle_csv, process_pendle_yt_cut
 from calc.sybil import label_sybil_addresses
 from hyperlend_config import DECIMAL_PRECISION
-
+from schema.sentio import POINT_LIST_STRUCT
 
 DEFAULT_SELECT_COLUMNS = [
     "wallet_address",

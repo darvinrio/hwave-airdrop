@@ -1,7 +1,7 @@
 # refresh local data in cache
 
-from hyperlend_config import CACHE_DIR
 from cache.proxy import get_lazy_account_endpoint_data
+from hyperlend_config import CACHE_DIR
 
 assets = ["hwhype_999", "hwhlp_999", "hwusd_999"]
 # TODO: add before and after checks in numbers and completeness

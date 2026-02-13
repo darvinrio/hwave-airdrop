@@ -1,16 +1,17 @@
-from sources.api.dune_query import fetch_dune_query_result
-from schema.hyperlend_points import HyperLendPoints
 import os
-from loguru import logger
-from dotenv import load_dotenv
-import polars as pl
 
+import polars as pl
+from dotenv import load_dotenv
+from loguru import logger
+
+from schema.hyperlend_points import HyperLendPoints
+from sources.api.dune_query import fetch_dune_query_result
 from sources.api.hyperlend_points_endpoint import fetch_hyperlend_points_for_addresses
-from sources.api.referral_map_endpoint import fetch_hyperwave_referrals_paginated_to_df
-from sources.api.sentio_endpoint import fetch_sentio_paginated_to_df
 from sources.api.hyperscan_contracts_endpoint import (
     fetch_hyperscan_contracts_paginated_to_df,
 )
+from sources.api.referral_map_endpoint import fetch_hyperwave_referrals_paginated_to_df
+from sources.api.sentio_endpoint import fetch_sentio_paginated_to_df
 
 load_dotenv()
 _sentio_key = os.getenv("SENTIO_API_KEY")

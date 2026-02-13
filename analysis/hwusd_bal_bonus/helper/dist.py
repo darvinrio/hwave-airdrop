@@ -1,8 +1,8 @@
 import datetime
-from loguru import logger
-import polars as pl
-import altair as alt
 
+import altair as alt
+import polars as pl
+from loguru import logger
 from s2_config import HWUSD_SNAPSHOT_DATE
 
 hwusd_snapshot = datetime.datetime.strptime(HWUSD_SNAPSHOT_DATE, "%Y-%m-%d %H:%M:%S")

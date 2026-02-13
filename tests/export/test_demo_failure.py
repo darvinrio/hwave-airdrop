@@ -5,6 +5,7 @@ Demo script to show test failure output
 
 import sys
 from pathlib import Path
+
 import polars as pl
 from test_export import ExportTests
 

@@ -1,16 +1,21 @@
+import sys
+
+import polars as pl
+from loguru import logger
+
+from cache.proxy import get_lazy_account_endpoint_data
+from calc.destruct import destruct_points_lazy
+from calc.filter import filter_blacklisted_addresses_lazy
 from hyperlend_config import (
+    CACHE_DIR,
+    DECIMAL_PRECISION,
+    ENABLE_DEBUG,
     HYPERLEND_S2_SNAPSHOT_DATE_END,
     HYPERLEND_S2_SNAPSHOT_DATE_START,
+    OUTPUT_DIR,
+    REFRESH,
+    S2_POINTS,
 )
-from hyperlend_config import S2_POINTS
-from hyperlend_config import DECIMAL_PRECISION
-from hyperlend_config import OUTPUT_DIR
-from calc.destruct import destruct_points_lazy
-import sys
-from loguru import logger
-import polars as pl
-from cache.proxy import get_lazy_account_endpoint_data
-from calc.filter import filter_blacklisted_addresses_lazy
 from tests.hyperlend.sense_checks import (
     check_blacklist_filter_results,
     check_destructed_data,
@@ -20,11 +25,6 @@ from tests.hyperlend.sense_checks import (
     check_points_data_integrity,
     check_ratio_calculation,
     get_ratio_bounds,
-)
-from hyperlend_config import (
-    CACHE_DIR,
-    REFRESH,
-    ENABLE_DEBUG,
 )
 
 logger.remove()

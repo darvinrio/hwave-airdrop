@@ -1,12 +1,11 @@
 import json
 import time
-from loguru import logger
 from pathlib import Path
 
 import requests
+from loguru import logger
 
 from utils.rate_limiter import RateLimiter
-
 
 hyperscan_rate_limiter = RateLimiter(max_requests_per_second=10)
 

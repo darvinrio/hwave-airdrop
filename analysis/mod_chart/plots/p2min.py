@@ -1,6 +1,5 @@
-import polars as pl
 import altair as alt
-
+import polars as pl
 
 chart_width = 500
 chart_height = 250

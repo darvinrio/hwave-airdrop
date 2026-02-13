@@ -1,8 +1,9 @@
-from typing import Dict
-from typing import List
-from hyperlend_config import OUTPUT_DIR
+from typing import Dict, List
+
 import polars as pl
 from loguru import logger
+
+from hyperlend_config import OUTPUT_DIR
 
 
 def get_blacklist_data() -> pl.DataFrame:

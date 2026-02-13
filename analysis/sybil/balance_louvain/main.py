@@ -1,6 +1,6 @@
 import polars as pl
-from loguru import logger
 from community import community_louvain
+from loguru import logger
 from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.preprocessing import StandardScaler
 
@@ -10,7 +10,6 @@ from analysis.sybil.balance_louvain.community import (
     create_graph_from_similarity,
 )
 from analysis.sybil.helpers.load import load_hist_data, pivot_data
-
 
 # export PYTHONPATH=$PYTHONPATH:$(pwd)
 

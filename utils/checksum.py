@@ -1,5 +1,5 @@
-from loguru import logger
 from cchecksum import to_checksum_address
+from loguru import logger
 
 
 def safe_checksum_address(address):

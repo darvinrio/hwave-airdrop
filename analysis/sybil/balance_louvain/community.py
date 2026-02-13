@@ -1,5 +1,5 @@
-import polars as pl
 import networkx as nx
+import polars as pl
 
 
 def create_features(df: pl.DataFrame) -> pl.DataFrame:

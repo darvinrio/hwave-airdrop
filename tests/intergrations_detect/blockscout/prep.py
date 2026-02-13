@@ -1,15 +1,16 @@
-from typing import Dict
-import polars as pl
-from loguru import logger
 import json
 from pathlib import Path
+from typing import Dict
+
+import polars as pl
+from loguru import logger
+from s2_config import CACHE_DIR, REFRESH
 
 from cache.proxy import get_account_endpoint_data
-from s2_config import CACHE_DIR, REFRESH
+from tests.intergrations_detect.blockscout.helpers.constants import info_dict
 from tests.intergrations_detect.blockscout.utils.address_info import (
     get_blockscout_endpoint_address_info,
 )
-from tests.intergrations_detect.blockscout.helpers.constants import info_dict
 
 REFRESH_TOKENS_HOLDERS = False
 

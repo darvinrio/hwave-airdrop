@@ -1,9 +1,10 @@
 import datetime
+
 import altair as alt
 import polars as pl
+from s2_config import HWUSD_END_SNAPSHOT_DATE, HWUSD_SNAPSHOT_DATE, HWUSD_THRESHOLD
 
 from analysis.hwusd_bal_bonus.helper.plot import plot_date_line
-from s2_config import HWUSD_END_SNAPSHOT_DATE, HWUSD_SNAPSHOT_DATE, HWUSD_THRESHOLD
 
 chart_width = 500
 chart_height = 200

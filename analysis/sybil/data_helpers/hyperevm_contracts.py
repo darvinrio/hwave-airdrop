@@ -1,8 +1,9 @@
-from typing import Dict, List
-from loguru import logger
-import polars as pl
 import json
 from pathlib import Path
+from typing import Dict, List
+
+import polars as pl
+from loguru import logger
 
 
 def prep_label_df(address_info: List[Dict]):

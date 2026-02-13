@@ -1,5 +1,5 @@
-from loguru import logger
 import polars as pl
+from loguru import logger
 from sklearn.cluster import DBSCAN
 from sklearn.preprocessing import StandardScaler
 
@@ -12,7 +12,6 @@ from analysis.sybil.balance_clustering.vis import (
 )
 from analysis.sybil.balance_louvain.community import create_features
 from analysis.sybil.helpers.load import load_hist_data, pivot_data
-
 
 df = load_hist_data()
 df = df.filter(pl.col("protocol_sub_protocol").str.contains("pendleyt"))

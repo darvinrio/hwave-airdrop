@@ -1,11 +1,11 @@
-from analysis.pending.dune_schema import HWAVE_CLAIMS_OUTPUT_SCHEMA
-from analysis.pending.dune_schema import S2_AIRDROP_SCHEMA
 from decimal import Decimal
-import polars as pl
-from loguru import logger
+
 import matplotlib.pyplot as plt
 import numpy as np
+import polars as pl
+from loguru import logger
 
+from analysis.pending.dune_schema import HWAVE_CLAIMS_OUTPUT_SCHEMA, S2_AIRDROP_SCHEMA
 from cache.proxy import get_dune_query_result
 from utils.checksum import safe_checksum_address
 from utils.millify import fmt_number

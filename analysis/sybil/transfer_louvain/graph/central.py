@@ -1,6 +1,7 @@
 from typing import List
-from networkx import DiGraph
+
 import polars as pl
+from networkx import DiGraph
 
 
 def export_central_nodes_csv(

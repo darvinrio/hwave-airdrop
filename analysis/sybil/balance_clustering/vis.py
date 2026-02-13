@@ -1,6 +1,6 @@
-from sklearn.manifold import TSNE
-import polars as pl
 import altair as alt
+import polars as pl
+from sklearn.manifold import TSNE
 
 chart_width = 500
 chart_height = 300

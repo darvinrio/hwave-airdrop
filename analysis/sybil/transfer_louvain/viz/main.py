@@ -1,6 +1,8 @@
 from typing import Dict
+
 from networkx import DiGraph
 from pyvis.network import Network
+
 from analysis.sybil.transfer_louvain.viz.constants import physics_options
 
 

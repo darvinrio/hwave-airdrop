@@ -2,7 +2,6 @@ import polars as pl
 
 from analysis.mod_chart.plots.p2min import plot_2min
 
-
 # export PYTHONPATH=$PYTHONPATH:$(pwd)
 
 

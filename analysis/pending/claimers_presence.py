@@ -1,9 +1,11 @@
-from utils.millify import fmt_number
+from datetime import datetime
+
 import polars as pl
 from loguru import logger
+
 from analysis.pending.dune_schema import CLAIMERS_LAST_ACTIVE_SCHEMA
 from cache.proxy import get_dune_query_result
-from datetime import datetime
+from utils.millify import fmt_number
 
 # export PYTHONPATH=$PYTHONPATH:$(pwd)
 

@@ -1,5 +1,5 @@
-from loguru import logger
 import polars as pl
+from loguru import logger
 
 from analysis.sybil.source_louvain.create import create_weighted_edges
 from analysis.sybil.transfer_louvain.graph.central import export_central_nodes_csv
@@ -10,7 +10,6 @@ from analysis.sybil.transfer_louvain.graph.filter import (
 )
 from analysis.sybil.transfer_louvain.graph.louvain import run_louvain_detection
 from analysis.sybil.transfer_louvain.viz.main import visualize
-
 
 dist_df = pl.read_csv(
     "export/final_distributed_summary.csv", infer_schema_length=0

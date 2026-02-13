@@ -1,5 +1,5 @@
-from dune_client.client import DuneClient
 import polars as pl
+from dune_client.client import DuneClient
 
 
 def fetch_dune_query_result(

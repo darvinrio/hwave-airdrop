@@ -3,18 +3,19 @@ import os
 import time
 import traceback
 from pathlib import Path
-from typing import List, Optional, Dict, Any
-from loguru import logger
-import requests
+from typing import Any, Dict, List, Optional
+
 import polars as pl
-from requests.exceptions import (
-    RequestException,
-    HTTPError,
-    Timeout,
-    ConnectionError,
-    JSONDecodeError,
-)
+import requests
 from dotenv import load_dotenv
+from loguru import logger
+from requests.exceptions import (
+    ConnectionError,
+    HTTPError,
+    JSONDecodeError,
+    RequestException,
+    Timeout,
+)
 
 from utils.rate_limiter import RateLimiter
 

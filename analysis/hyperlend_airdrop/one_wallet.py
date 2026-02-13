@@ -1,8 +1,9 @@
-from utils.millify import fmt_number
+import matplotlib.pyplot as plt
 import polars as pl
 import seaborn as sns
-import matplotlib.pyplot as plt
 from loguru import logger
+
+from utils.millify import fmt_number
 
 
 def create_wallet_plot(

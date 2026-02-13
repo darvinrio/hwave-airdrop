@@ -1,15 +1,8 @@
 import sys
-from loguru import logger
-import polars as pl
 
-from cache.proxy import get_account_endpoint_data, get_referral_map_data
-from calc import destruct, hwhype_eligible
-from calc.community import calculate_community_bonus
-from calc.filter import filter_blacklisted_addresses
-from calc.jigsaw import resolve_jigsaw_mapping
-from calc.linear_distribute import linear_distribute_token
-from calc.referral import calculate_referral_data
-from calc.top100 import calculate_top100_points
+import polars as pl
+from loguru import logger
+
 from archive.config import (
     CACHE_DIR,
     DEFI_ALLOCATION,
@@ -19,6 +12,14 @@ from archive.config import (
     REFRESH_COMMUNITY,
     TOP_100_REFERRAL_ALLOCATION,
 )
+from cache.proxy import get_account_endpoint_data, get_referral_map_data
+from calc import destruct, hwhype_eligible
+from calc.community import calculate_community_bonus
+from calc.filter import filter_blacklisted_addresses
+from calc.jigsaw import resolve_jigsaw_mapping
+from calc.linear_distribute import linear_distribute_token
+from calc.referral import calculate_referral_data
+from calc.top100 import calculate_top100_points
 from utils.df_stats import log_rows, log_summarize_metrics
 from utils.merkle_tree import generate_merkle_root_and_store_leaves
 from utils.millify import fmt_number

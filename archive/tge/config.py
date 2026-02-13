@@ -24,7 +24,7 @@ snapshot timestamp for the community data
 """
 
 REFERRAL_COMMUNITY_NO_REFERRAL_BOOST = False
-""" 
+"""
 if true, 0.05 referral code boost will not be applied to referral based communities
 if true, internally -> 0.05 multiplier is subtracted from referral based communities
 """

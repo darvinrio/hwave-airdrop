@@ -1,9 +1,9 @@
+import polars as pl
 from faster_eth_abi.utils.numeric import Decimal
-from utils.millify import fmt_number
 from loguru import logger
 from s2_config import DECIMAL_PRECISION
-import polars as pl
 
+from utils.millify import fmt_number
 
 # logger.remove()
 logger.add("logs/overflow.log", rotation="1 MB", retention="7 days", level="DEBUG")

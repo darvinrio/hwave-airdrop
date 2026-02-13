@@ -1,16 +1,17 @@
 import time
 import traceback
-from typing import Union, List
-from loguru import logger
-import requests
-import polars as pl
+from typing import List, Union
+
 import jmespath
+import polars as pl
+import requests
+from loguru import logger
 from requests.exceptions import (
-    RequestException,
-    HTTPError,
-    Timeout,
     ConnectionError,
+    HTTPError,
     JSONDecodeError,
+    RequestException,
+    Timeout,
 )
 
 from utils.checksum import safe_checksum_address

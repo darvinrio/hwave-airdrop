@@ -9,12 +9,13 @@ All results are logged to files for detailed review.
 Usage: python tests/comprehensive_csv_comparison.py
 """
 
-import sys
 import os
 import shutil
-from pathlib import Path
+import sys
 from datetime import datetime
 from decimal import Decimal
+from pathlib import Path
+
 import polars as pl
 
 # Add the project root to the path
@@ -545,7 +546,7 @@ CSV files across three main dimensions:
    - Addresses removed from backup file
    - Common addresses between files
 
-2. HWAVE ALLOCATION CHANGES  
+2. HWAVE ALLOCATION CHANGES
    - Wei-based token allocation differences
    - Top changes by magnitude
    - Net changes across all allocation types
@@ -562,7 +563,7 @@ All detailed results have been saved to individual log files in:
 
 KEY FILES:
 - address_summary.txt - Address set change overview
-- allocation_summary.txt - HWAVE allocation change summary  
+- allocation_summary.txt - HWAVE allocation change summary
 - top_10_changes.txt - Largest allocation changes
 - net_changes.txt - Total net changes across all allocations
 - wave_column_analysis.txt - Wave precision matching details

@@ -1,7 +1,7 @@
 import polars as pl
-from calc.sybil import label_sybil_addresses
-
 from s2_config import DECIMAL_PRECISION
+
+from calc.sybil import label_sybil_addresses
 
 
 def calculate_referral_data(

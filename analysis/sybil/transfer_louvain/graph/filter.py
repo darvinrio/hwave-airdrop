@@ -1,6 +1,7 @@
 from typing import Dict, List, Tuple
-from networkx import DiGraph
+
 import networkx as nx
+from networkx import DiGraph
 
 
 def filter_graph_exclude_addresses(

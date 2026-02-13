@@ -1,7 +1,8 @@
 import random
+
 import networkx as nx
-from networkx import DiGraph
 import polars as pl
+from networkx import DiGraph
 
 
 def create_weighted_edges(df: pl.DataFrame) -> pl.DataFrame:

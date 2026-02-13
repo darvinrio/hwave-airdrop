@@ -1,9 +1,10 @@
-from decimal import Decimal
 import json
 import os
+from decimal import Decimal
 from pathlib import Path
-from multiproof import StandardMerkleTree
+
 import polars as pl
+from multiproof import StandardMerkleTree
 
 
 def generate_merkle_root_and_store_leaves(

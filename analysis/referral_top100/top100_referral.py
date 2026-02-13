@@ -1,5 +1,5 @@
-import polars as pl
 import altair as alt
+import polars as pl
 
 airdrop_amount = 0.01 * 1e9
 chart_width = 500

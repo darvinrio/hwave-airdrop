@@ -1,5 +1,4 @@
 import polars as pl
-
 from s2_config import DECIMAL_PRECISION
 
 POINT_CLIPPING = 40e6

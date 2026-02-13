@@ -1,5 +1,5 @@
-import polars as pl
 import altair as alt
+import polars as pl
 
 from utils.millify import fmt_number
 

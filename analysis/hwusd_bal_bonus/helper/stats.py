@@ -1,5 +1,5 @@
-from loguru import logger
 import polars as pl
+from loguru import logger
 
 
 def log_stats(total_hwusd_hist_df: pl.DataFrame):

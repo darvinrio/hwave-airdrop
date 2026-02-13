@@ -1,16 +1,17 @@
+from datetime import datetime
+
 import polars as pl
 from loguru import logger
-
-from cache.proxy import get_referral_map_data
 from s2_config import (
+    COMMUNITY_SNAPSHOT_TIMESTAMP,
     DECIMAL_PRECISION,
     REFERRAL_COMMUNITY_NO_REFERRAL_BOOST,
-    COMMUNITY_SNAPSHOT_TIMESTAMP,
 )
+
+from cache.proxy import get_referral_map_data
 from sources.api.fetch_endpoint import fetch_and_parse_to_df
 from sources.api.hyperscan_holders_endpoint import fetch_hyperscan_paginated_to_df
 from utils.checksum import safe_checksum_address
-from datetime import datetime
 
 
 def refresh_community_data():

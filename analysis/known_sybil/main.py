@@ -1,6 +1,6 @@
-from loguru import logger
-import polars as pl
 import altair as alt
+import polars as pl
+from loguru import logger
 
 known_df: pl.DataFrame = pl.concat(
     [

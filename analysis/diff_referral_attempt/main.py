@@ -2,7 +2,6 @@ import polars as pl
 
 from analysis.diff_referral_attempt.plot import plot_top100
 
-
 airdrop_amount = 0.01 * 1e9
 
 latest_df = pl.read_csv("output/3_destructed.csv")

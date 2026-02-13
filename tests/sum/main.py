@@ -1,5 +1,6 @@
-import polars as pl
 import json
+
+import polars as pl
 
 export_df = pl.read_csv("export/final_distributed_summary.csv", infer_schema_length=0)
 # cols:

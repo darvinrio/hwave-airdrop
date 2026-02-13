@@ -1,7 +1,8 @@
+import matplotlib.pyplot as plt
 import polars as pl
 import seaborn as sns
-import matplotlib.pyplot as plt
 from loguru import logger
+
 from hyperlend_config import DECIMAL_PRECISION
 
 ratio_df = (

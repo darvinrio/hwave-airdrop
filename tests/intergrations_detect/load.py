@@ -1,10 +1,11 @@
 from typing import Tuple
+
 import polars as pl
 from loguru import logger
+from s2_config import CACHE_DIR, REFRESH
 
 from cache.proxy import get_account_endpoint_data
 from calc.destruct import destruct_points
-from s2_config import CACHE_DIR, REFRESH
 from tests.intergrations_detect.blockscout.prep import (
     fetch_addresses_info,
     prep_label_df,

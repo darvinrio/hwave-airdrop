@@ -1,6 +1,6 @@
+import matplotlib.pyplot as plt
 import polars as pl
 import seaborn as sns
-import matplotlib.pyplot as plt
 from loguru import logger
 
 ratio_df = pl.scan_csv("./output/hyperlend/5_ratio.csv").collect().sort("epoch")

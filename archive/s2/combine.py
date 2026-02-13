@@ -1,8 +1,10 @@
 from decimal import Decimal
-from calc.euler_compensate import get_euler_compensation
-from utils.merkle_tree import generate_merkle_root_and_store_leaves
+
 import polars as pl
 from loguru import logger
+
+from calc.euler_compensate import get_euler_compensation
+from utils.merkle_tree import generate_merkle_root_and_store_leaves
 
 ONE_REWARD_TOKEN_WEI_DECIMAL = Decimal("1000000000000000000")
 schema = pl.Schema(

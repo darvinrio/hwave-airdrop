@@ -1,8 +1,9 @@
 from typing import Optional
-from loguru import logger
-import requests
+
 import polars as pl
-from requests.exceptions import RequestException, HTTPError, Timeout, ConnectionError
+import requests
+from loguru import logger
+from requests.exceptions import ConnectionError, HTTPError, RequestException, Timeout
 
 
 def fetch_hyperlend_points_for_address(
