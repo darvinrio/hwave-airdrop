@@ -32,3 +32,31 @@ dependencies = [
 dev = [
     "pre-commit>=4.5.1",
 ]
+
+[tool.ruff]
+# Set the target Python version
+target-version = "py310"
+
+# Set line length to match formatter
+line-length = 88
+
+[tool.ruff.lint]
+# Enable only essential rules: basic errors and import sorting
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes (unused imports, undefined names, etc.)
+    "W",   # pycodestyle warnings
+    "I",   # isort (import sorting) - this fixes your original issue!
+]
+
+# Ignore rules that conflict with the formatter
+ignore = [
+    "E501",    # Line too long (let formatter handle this)
+]
+
+# Allow auto-fixing for all enabled rules
+fixable = ["ALL"]
+
+[tool.ruff.lint.isort]
+# Configure import sorting for your project structure
+known-first-party = ["utils", "analysis", "cache", "schema"]
