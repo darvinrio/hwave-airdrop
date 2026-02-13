@@ -26,10 +26,10 @@ Run distribution calculation:
 uv run s2_main.py
 ```
 
-Lint code:
+Lint and Formatcode:
 
 ```sh
-uv run black .
+uv run pre-commit run --all-files
 ```
 
 ## 3. Distribution Rules
