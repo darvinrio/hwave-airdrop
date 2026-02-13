@@ -1,10 +1,10 @@
-from schema.dune import HWAVE_CLAIMS_RESULT_SCHEMA
 from decimal import Decimal
 import polars as pl
 from loguru import logger
 import matplotlib.pyplot as plt
 import numpy as np
 
+from schema.dune import HWAVE_CLAIMS_RESULT_SCHEMA
 from cache.proxy import get_dune_query_result
 from utils.checksum import safe_checksum_address
 from utils.millify import fmt_number
@@ -133,8 +133,8 @@ price_agg_df = price_df.group_by("pending_claim_amount_usd_log10_rounded").agg(
     pl.col("pending_claim_amount_hwave").sum().alias("total_pending_hwave"),
     pl.col("pending_claim_amount_usd").sum().alias("total_pending_usd"),
 )
-price_df.write_csv("output/unclaimed/pending_claims_with_price.csv")
-price_agg_df.write_csv("output/unclaimed/pending_claims_price_analysis.csv")
+price_df.write_csv("analysis/pending/unclaimed/pending_claims_with_price.csv")
+price_agg_df.write_csv("analysis/pending/unclaimed/pending_claims_price_analysis.csv")
 
 # Plot histogram and CDF of price_agg_df
 logger.info("Creating histogram and CDF plots")
@@ -203,7 +203,9 @@ ax2.text(
 
 plt.tight_layout()
 plt.savefig(
-    "output/unclaimed/pending_claims_distribution.png", dpi=300, bbox_inches="tight"
+    "analysis/pending/unclaimed/pending_claims_distribution.png",
+    dpi=300,
+    bbox_inches="tight",
 )
-logger.info("Saved plots to output/unclaimed/pending_claims_distribution.png")
+logger.info("Saved plots to analysis/pending/unclaimed/pending_claims_distribution.png")
 plt.close()
