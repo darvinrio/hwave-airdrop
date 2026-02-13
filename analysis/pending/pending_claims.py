@@ -1,12 +1,11 @@
-from analysis.pending.schema import HWAVE_CLAIMS_OUTPUT_SCHEMA
-from analysis.pending.schema import S2_AIRDROP_SCHEMA
+from analysis.pending.dune_schema import HWAVE_CLAIMS_OUTPUT_SCHEMA
+from analysis.pending.dune_schema import S2_AIRDROP_SCHEMA
 from decimal import Decimal
 import polars as pl
 from loguru import logger
 import matplotlib.pyplot as plt
 import numpy as np
 
-from schema.dune import HWAVE_CLAIMS_RESULT_SCHEMA
 from cache.proxy import get_dune_query_result
 from utils.checksum import safe_checksum_address
 from utils.millify import fmt_number
@@ -16,7 +15,6 @@ from utils.millify import fmt_number
 claimed_df = (
     get_dune_query_result(
         query_id=6661918,
-        schema_overrides=HWAVE_CLAIMS_RESULT_SCHEMA,
         timestamp_cols=["evt_block_time"],
     )
     .cast(HWAVE_CLAIMS_OUTPUT_SCHEMA)
