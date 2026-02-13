@@ -4,24 +4,6 @@ import polars as pl
 from schema.dune import HWAVE_CLAIMS_RESULT_SCHEMA, DUNE_TIMESTAMP_FORMAT
 
 
-def fetch_hwave_claims(DUNE_API_KEY: str) -> pl.DataFrame:
-    dune = DuneClient(DUNE_API_KEY)
-    query_result = dune.get_latest_result(6661918)
-    # https://dune.com/queries/6661918
-    result = query_result.result
-    if result is None:
-        raise ValueError("Query result is None")
-    rows = result.rows
-    df = pl.DataFrame(rows, schema_overrides=HWAVE_CLAIMS_RESULT_SCHEMA)
-    df = df.with_columns(
-        pl.col("evt_block_time")
-        .str.to_datetime("%Y-%m-%d %H:%M:%S%.3f UTC")
-        .cast(pl.Datetime),
-        pl.col("amount").cast(pl.Decimal(None, 0)),
-    )
-    return df
-
-
 def fetch_dune_query_result(
     DUNE_API_KEY: str,
     query_id: int,

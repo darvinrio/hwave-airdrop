@@ -1,4 +1,4 @@
-from sources.api.dune_fetch_claims import fetch_dune_query_result
+from sources.api.dune_query import fetch_dune_query_result
 from schema.hyperlend_points import HyperLendPoints
 import os
 from loguru import logger
