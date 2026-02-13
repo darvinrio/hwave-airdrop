@@ -1,8 +1,6 @@
 from dune_client.client import DuneClient
 import polars as pl
 
-from schema.dune import HWAVE_CLAIMS_RESULT_SCHEMA, DUNE_TIMESTAMP_FORMAT
-
 
 def fetch_dune_query_result(
     DUNE_API_KEY: str,
@@ -10,13 +8,14 @@ def fetch_dune_query_result(
     schema_overrides: pl.Schema | None = None,
     timestamp_cols: list[str] | None = None,
 ) -> pl.LazyFrame:
+    DUNE_TIMESTAMP_FORMAT = "%Y-%m-%d %H:%M:%S%.3f UTC"
     dune = DuneClient(DUNE_API_KEY)
     query_result = dune.get_latest_result(query_id)
     result = query_result.result
     if result is None:
         raise ValueError("Query result is None")
     rows = result.rows
-    df = pl.LazyFrame(rows, infer_schema_length=0, schema_overrides=schema_overrides)
+    df = pl.LazyFrame(rows, infer_schema_length=None, schema_overrides=schema_overrides)
     if timestamp_cols is not None:
         date_changes = [
             pl.col(col).str.to_datetime(DUNE_TIMESTAMP_FORMAT).cast(pl.Datetime)
@@ -33,6 +32,6 @@ if __name__ == "__main__":
     if _dune_key is None:
         raise ValueError("DUNE_API_KEY not found in environment variables")
     DUNE_API_KEY: str = _dune_key
-    df = fetch_dune_query_result(DUNE_API_KEY, 6661918, HWAVE_CLAIMS_RESULT_SCHEMA)
+    df = fetch_dune_query_result(DUNE_API_KEY, 6661918)
     print(df)
     df.collect().write_csv("hwave_claims.csv")
