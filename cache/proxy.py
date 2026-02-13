@@ -1,3 +1,4 @@
+from sources.api.dune_fetch_claims import fetch_dune_query_result
 from schema.hyperlend_points import HyperLendPoints
 import os
 from loguru import logger
@@ -242,18 +243,34 @@ def get_hyperlend_points_data(
     return pl.scan_csv(cache_path, schema=HyperLendPoints)
 
 
-def get_dune_hwave_claims(refresh=False, cache_dir="cache/data"):
+def get_dune_query_result(
+    query_id: int,
+    refresh: bool = False,
+    cache_dir: str = "cache/dune",
+    schema_overrides: pl.Schema | None = None,
+    timestamp_cols: list[str] | None = None,
+) -> pl.LazyFrame:
     os.makedirs(cache_dir, exist_ok=True)
-    cache_path = os.path.join(cache_dir, "6_dune_hwave_claims.csv")
+    cache_path = os.path.join(cache_dir, f"{query_id}.csv")
     if os.path.exists(cache_path) and not refresh:
         logger.debug(f"Loading cached data from {cache_path}")
-        return pl.read_csv(cache_path, infer_schema_length=0)
-    from sources.api.dune_fetch_claims import fetch_hwave_claims
+        return pl.scan_csv(
+            cache_path, infer_schema_length=0, schema_overrides=schema_overrides
+        )
 
-    claims_df = fetch_hwave_claims(DUNE_API_KEY)
+    claims_df = fetch_dune_query_result(
+        query_id=query_id,
+        DUNE_API_KEY=DUNE_API_KEY,
+        schema_overrides=schema_overrides,
+        timestamp_cols=timestamp_cols,
+    ).collect()
+
     if claims_df.is_empty():
         logger.warning("Dune hwave claims query return empty df, not updating data")
-        return None
+        return pl.LazyFrame(schema_overrides=schema_overrides)
+
     claims_df.write_csv(cache_path)
     logger.info(f"Fetched and cached data to {cache_path}")
-    return pl.read_csv(cache_path, infer_schema_length=0)
+    return pl.scan_csv(
+        cache_path, infer_schema_length=0, schema_overrides=schema_overrides
+    )

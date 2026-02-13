@@ -1,16 +1,17 @@
+from schema.dune import HWAVE_CLAIMS_RESULT_SCHEMA
 from decimal import Decimal
 import polars as pl
 from loguru import logger
 import matplotlib.pyplot as plt
 import numpy as np
 
-from cache.proxy import get_dune_hwave_claims
+from cache.proxy import get_dune_query_result
 from utils.checksum import safe_checksum_address
 from utils.millify import fmt_number
 
 # export PYTHONPATH=$PYTHONPATH:$(pwd)
 
-HWAVE_CLAIMS_RESULT_SCHEMA = pl.Schema(
+HWAVE_CLAIMS_OUTPUT_SCHEMA = pl.Schema(
     {
         "account": pl.String,
         "amount": pl.Decimal(None, 0),
@@ -20,13 +21,18 @@ HWAVE_CLAIMS_RESULT_SCHEMA = pl.Schema(
 )
 
 claimed_df = (
-    get_dune_hwave_claims()
-    .cast(HWAVE_CLAIMS_RESULT_SCHEMA)
+    get_dune_query_result(
+        query_id=6661918,
+        schema_overrides=HWAVE_CLAIMS_RESULT_SCHEMA,
+        timestamp_cols=["evt_block_time"],
+    )
+    .cast(HWAVE_CLAIMS_OUTPUT_SCHEMA)
     .with_columns(
         pl.col("account").map_elements(safe_checksum_address, return_dtype=pl.String)
     )
 )
-logger.info(f"Got {len(claimed_df)} claimed records from Dune")
+row_count = claimed_df.select(pl.len()).collect().item()
+logger.info(f"Got {row_count} claimed records from Dune")
 logger.info(f"sample records: {claimed_df.head(3)}")
 
 # aggregate by account
@@ -35,14 +41,15 @@ agg_claims_df = claimed_df.group_by("account").agg(
     pl.col("amount").sum().alias("total_claimed_amount"),
     pl.col("evt_block_time").max().alias("last_claim_time"),
 )
+agg_claims_df_row_count = agg_claims_df.select(pl.len()).collect().item()
 logger.info(
-    f"Aggregated claimed records by account, total {len(agg_claims_df)} accounts"
+    f"Aggregated claimed records by account, total {agg_claims_df_row_count} accounts"
 )
-logger.info(f"sample aggregated records: {agg_claims_df.head(3)}")
+logger.info(f"sample aggregated records: {agg_claims_df.head(3).collect()}")
 
 S2_AIRDROP_SCHEMA = pl.Schema(
     {
-        "account": pl.String,
+        "wallet_address": pl.String,
         "s1_hwave": pl.Decimal(None, 0),
         "s2_hwave": pl.Decimal(None, 0),
         "euler_compensation": pl.Decimal(None, 0),
@@ -53,16 +60,20 @@ S2_AIRDROP_SCHEMA = pl.Schema(
     }
 )
 # combined airdrop data
-airdrop_df = pl.read_csv(
-    "export/combined_distributed_summary.csv", schema_overrides=S2_AIRDROP_SCHEMA
-).select("account", "total_hwave_wei")
+airdrop_df = (
+    pl.read_csv(
+        "export/combined_distributed_summary.csv", schema_overrides=S2_AIRDROP_SCHEMA
+    )
+    .rename({"wallet_address": "account"})
+    .select("account", "total_hwave_wei")
+)
 logger.info(
     f"Got {len(airdrop_df)} airdrop records from export/combined_distributed_summary.csv"
 )
 logger.info(f"sample airdrop records: {airdrop_df.head(3)}")
 
 pending_df = (
-    airdrop_df.join(agg_claims_df, on="account", how="left")
+    airdrop_df.join(agg_claims_df.collect(), on="account", how="left")
     .with_columns(
         (pl.col("total_hwave_wei") - pl.col("total_claimed_amount").fill_null(0)).alias(
             "pending_claim_amount"

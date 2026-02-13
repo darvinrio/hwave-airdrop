@@ -18,6 +18,7 @@ cache/hyperscan_address_info
 cache/ethereum_address_info
 cache/transfers
 cache/hyperevm_funding
+cache/dune
 output
 output_combined
 s1_output
